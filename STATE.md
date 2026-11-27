@@ -241,3 +241,75 @@ Inspecting the initial rendered `entry.png` (`1024 × 1024`) and downscaled `pre
 - **Programmatic counts:** **40 stories** (`24 KEEP`, `1 PROMOTED`, `12 REPLACE`, `3 NEW` — 25 retained from revisi-1 + 15 freshly replaced/new) • **12 regions** (`N. AMER 6, W. EUR 5, M. EAST 4, E. EUR 3, E. ASIA 3, SE ASIA 3, S. ASIA 3, S.S. AFR 3, OCEANIA 3, GLOBAL 3, N. AFR 2, LATAM 2`) • **17 scenes** (`3 BIG + 14 small`, all 12 regions & 10 beats represented) • **10 beats** (`Politics 6, Economy 5, Tech 5, Diplomacy 5, Conflict 4, Trade 4, Climate 3, Health 3, Culture 3, Disaster 2`; max `15.0% < 20%`) • **40 status badges** (`16 OFFICIAL, 11 CONFIRMED, 10 REPORTED, 3 CLAIM, 0 UNVERIFIED`).
 - **Full 40-story source table, Render-Number Audit Protocol, and DeepSeek + Neon build order:** see `BLUEPRINT.md` §8.5–§8.7.
 
+---
+
+## 9. REVISION v3 — Finisher Pass (diisi finisher)
+
+> **Completed:** 27 Nov 2026 (~22:30 WIB / 15:30 UTC) — **Antigravity Neon (Finisher)**  
+> **Base Build Commit:** `e02404ef4778835559e6a831ea4e46eec8fea891` (`e02404e`, *"Revisi-2 news-image-20261127: 9-band triptych, lead 126M Jumat, numbers strip, 3 hero besar"*)  
+> **Blueprint Reference:** `66b3b7c` (`BLUEPRINT.md` §8)  
+> **Git Status:** No commits or pushes made (left strictly to coordinator per instructions).
+
+### 9.1 Blueprint vs. Build Audit & Targeted Finisher Changes
+
+Line-by-line comparison of `main.ts` (`e02404e`) against `BLUEPRINT.md` §8.2–§8.6 confirmed all 40 stories, 3 hero headlines/sublines, 6 Numbers Strip tiles, 5 named `DATE CHECK` exclusions, 6 UTC timeline nodes, and Band 8 Markets/Weather/Snapshot metrics matched the blueprint verbatim. However, full-resolution (`1024 px`) crop inspection of the `e02404e` render caught **8 concrete layout/visual/guard defects** that were fixed with targeted edits in `main.ts` (authored strictly via file-edit tools — zero shell `$` expansion):
+
+1. **Universal `assertTextFits()` guard (`main.ts` Part 3 & Part 6):** Added `assertTextFits()` and routed every remaining unguarded `renderText()` call across Bands 1–9 and the 3 BIG hero scenes through `fitBoxText` / `assertTextFits` (per `BLUEPRINT.md` §8.5 #3; `clipped=0`).
+2. **Band 1 Masthead vertical clearance:** Adjusted nameplate (`22.5 px`), side metadata (`9.8`/`8.8 px`), and navy date ribbon (`18.0 px`) vertical offsets so no glyphs touch the gold rules at `y=38` or `y=62.5`; routed the 3-story strapline through `fitBoxText`.
+3. **Band 2 Numbers Strip collision & bottom-border bleed fix:** Raised eyebrow cleanly to `y=84.5` (`9.8 px`), gave the 6 tiles `tileY=96.5`, `tileH=48.0` (`>= 12 px` inner L/R padding), and routed `tile.label` and `tile.sub` through `fitBoxText` so `$12.9B` no longer touches `ONLINE FRI` and sublabel descenders (`US Black Fri (NRF est.)`, `Nikkei +2.1% (58,711)`, `1 seat short (NZ EC)`) stay cleanly inside the bottom tile border.
+4. **Band 3 Hero art & copy spacing polish:**
+   - **Hero 1 (`hero_black_friday`):** Fixed vertical overlap between `SHOPPERS` and `$12.9B ONLINE` inside the right plaque (`SHOPPERS` at `y+57.5`, `$12.9B ONLINE` at `y+71.2` in bright `#E2E8F0` at `9.0 px`, `>= 8.6 px` currency floor).
+   - **Hero 2 (`hero_st_petersburg`):** Added brighter `#38BDF8` radar sweep rings, subtle skyline rim highlight + lit windows, incoming drone trajectory line, dark-crimson backing disc + gold ring behind white `45` (dramatically improving `300 px` contrast), and dark gold-text badge behind `DRONES DOWN`.
+   - **Hero 3 (`hero_un_hunger`):** Refined globe landmass + graticule + crimson hotspot pings (Sudan/Yemen/Sahel), added subtle gold-framed dark backing plaque behind `16 / HOTSPOTS`, and detailed the drooping gold wheat stalk with grain husks.
+   - **Hero card typography:** Enlarged headlines to `15.2 px` (`1` crisp bold line), expanded sublines to `10.2 px` (`maxLines: 2`) instead of squished condensed single lines, and moved source captions to `heroY+162.5` with clean bottom padding inside `y=322`.
+5. **Band 4 — 12 Color-Coded Rounded Region Pills (`BLUEPRINT.md` §8.4):** Upgraded the `STORIES BY REGION` legend from plain text to 12 rounded color-bordered pills (`3 × 4`, filling `band4Y+20.5..81`), eliminating bottom whitespace and fulfilling §8.4 verbatim.
+6. **Band 5 — Featured Illustrated Reports collision fix & 3 small-scene upgrades:**
+   - Tightened Band 5 status pill height (`10.6 px`) and moved headlines to `cy+17.0` (`maxSize: 10.4`) and details to `cy+42.2` (`maxSize: 8.6`), eliminating top pill/headline contact, headline/detail descender collisions, and bottom-border touches across all 14 scene cards.
+   - Fixed `schiphol_turtles` (centered `'26'` cleanly inside a full turtle shell with legs/head instead of hanging below the shell), upgraded `opec_pressure` (high-contrast steel-ribbed barrel + crimson pressure arrow + centered gold `$`), and clarified `hanoi_trade` (3 bloc flags + globe + gold accord bridge).
+   - Widened Slot 15 (`COVERAGE BY BEAT (10)`) row pitch (`9.0 px`, `7.9 px` text) so beat labels no longer touch vertically.
+7. **Band 6 — Critical Wire Brief pill/headline collision fix + Badge Audit polish:**
+   - Fixed the overlap where Band 6 status pills (`cy+3.5..15.5`) collided with headlines (`cy+14.5`) across all 23 wire brief cards: reduced pill height to `10.2 px` (`cy+2.8..13.0`), moved headlines to `cy+15.0` (`minSize: 8.6` preserving `$12B-$15B` above the `8.6 px` currency floor), and details to `cy+27.2` (`maxSize: 8.6` preserving `~$97` at `8.6 px`).
+   - Added hairline divider and color-coded status dots (`OFFICIAL`, `CONFIRMED`, `REPORTED`, `CLAIM`) inside Slot 24 (`STATUS BADGE AUDIT`).
+8. **Band 7 UTC Timeline collision fix & Band 8/9 polish:**
+   - Fixed Band 7 collisions where `01:30*` and `04:00*` collided with `FRIDAY 27 NOV 2026 — THE DAY IN UTC` and all 6 timestamps touched the circular timeline pins: added a tinted `11.8 px` header strip (`tlY+1..12.8`), placed UTC timestamps cleanly at `tlY+14.3` (`9.2 px`), pins at `tlY+29.2` (`r=3.8`), and labels at `tlY+34.8` (`9.2 px`).
+   - Added crisp `2 px` top navy rules and balanced vertical spacing to Band 8's 3 modules; routed both Band 9 footer lines through `fitBoxText`.
+9. **Documentation synced:** Rewrote `README.md` from stale v2 (7-band / `183M/$1T`) to the full Revisi-2 9-band specification and 40-story table; appended this `STATE.md` §9 audit log.
+
+### 9.2 Dual Render, Determinism & Programmatic Verification
+
+- **Outputs rendered:** `/home/hatch/workspace/v3-work/fin-a/entry.png` and `/home/hatch/workspace/v3-work/fin-b/entry.png`
+- **Byte-identical (`cmp`):** **YES** (`cmp` exit 0 — strictly identical across 2 independent runs)
+- **Dimensions & Format:** `1024 × 1024` px, 8-bit RGB PNG (`PIL verify: (1024, 1024) RGB`)
+- **File Size:** **`692,450` bytes** (`676.2 KiB`, strictly `<= 1,048,576` bytes; `14,190` bytes smaller than build commit `e02404e`'s `706,640` bytes)
+- **Programmatic Counts (stdout):**
+  - `stories=40`, `regions=12`, `scenes=17` (`3 BIG + 14 small`), `beats=10`, `official=16`, `confirmed=11`, `reported=10`, `claim=3`, `unverified=0`, **`clipped=0`**
+  - **Regions (`12`):** `N. AMER=6`, `W. EUR=5`, `E. EUR=3`, `M. EAST=4`, `E. ASIA=3`, `SE ASIA=3`, `S. ASIA=3`, `S.S. AFR=3`, `N. AFR=2`, `LATAM=2`, `OCEANIA=3`, `GLOBAL=3` (sum = `40`)
+  - **Beats (`10`):** `Politics=6`, `Economy=5`, `Tech=5`, `Diplomacy=5`, `Conflict=4`, `Trade=4`, `Climate=3`, `Health=3`, `Culture=3`, `Disaster=2` (sum = `40`, max `15.0% < 20%`)
+- **Currency-String Source Grep (`main.ts`):** Confirmed intact on all lines — `$12.9B` (L1139, L1153, L1549, L1772), `$12B-$15B` (L1445), `$3,660` (L1544), `$97` (L1527, L1544).
+- **Forbidden-String Grep (`main.ts` & `README.md`):** **`0` matches** for `183M`, `182.7M`, `$1T`, `$1.01T`, `47.5B`, `Q2 2027`.
+
+### 9.3 Character-by-Character Render-Number Audit Log (`1024 × 1024` PNG, per `BLUEPRINT.md` §8.5 #5)
+
+Every number below was visually transcribed character-by-character from `/home/hatch/workspace/v3-work/fin-a/entry.png` and its 3 full-resolution crops (`fin-crop-top.png`, `fin-crop-mid.png`, `fin-crop-bot.png`) and verified against `BLUEPRINT.md` §8.2–§8.6 and `STATE.md` §8:
+
+| Band | Section | Numbers Transcribed Verbatim from PNG Pixels | Match vs §8.5/§8.6 | Verdict |
+|---|---|---|---|---|
+| **Band 1** | Masthead, Date Ribbon & 3-Story Strapline | `13` (`PRE-13 NOV`), `40` (`40 VERIFIED STORIES`), `27`, `2026` (`FRIDAY, 27 NOVEMBER 2026`), `12`, `17`, `10` (`12 REGIONS • 17 SCENES • 10 BEATS`), `3`, `126M`, `45`, `16` (`TOP 3 TODAY: BLACK FRIDAY 126M SHOPPERS • 45 DRONES HIT ST. PETERSBURG • UN WARNS 16 HUNGER HOTSPOTS`) | Exact 1:1 | **PASS** |
+| **Band 2** | "THE DAY IN NUMBERS — FRIDAY 27 NOV ONLY" | Eyebrow `27`; Tile 1 **`126M`**; Tile 2 **`$12.9B`** (leading `$1` sharp), `+9.2%`; Tile 3 **`45`**; Tile 4 **`+4.3%`**, `+2.1%`, `58,711`; Tile 5 **`65/130`**, `1` (`1 seat short`); Tile 6 **`16`** | Exact 1:1; zero clipping | **PASS** |
+| **Band 3** | 3 BIG Hero Scenes (Art Plaques + Headlines + Sublines + Sources) | Hero 1: plaque **`126M`**, **`$12.9B`** (`$12.9B ONLINE`), headline **`126M`**, subline **`126M`**, **`$12.9B`**, **`+9.2%`**, source `27`, `2026`. Hero 2: starburst **`45`**, headline **`45`**, source `27`. Hero 3: plaque **`16`**, headline **`16`**, source `27`. Zero `183M`/`$1T`/`$1.01T`/`2.9B`/`.01T`. | Exact 1:1; leading `$` & digits sharp | **PASS** |
+| **Band 4** | World Map Pins, 12 Region Pills & `DATE CHECK` | Map pins: `6, 2, 3, 5, 3, 2, 4, 3, 3, 3, 3, 3` (sum `40`). Region pills: `12`, `40`, `N. America 6`, `W. Europe 5`, `E. Europe 3`, `Middle East 4`, `East Asia 3`, `SE Asia 3`, `South Asia 3`, `Sub-Sah. Afr. 3`, `North Africa 2`, `Latin Amer. 2`, `Oceania 3`, `Global 3` (sum `40`). Date Check: `27`, `40`, `27`, `2026`, `25-26`, `26`, `2`, `26`, `10`, `26`, `26`, `25`. | Exact 1:1; 5 named exclusions verified | **PASS** |
+| **Band 5** | 14 Illustrated Small Scenes (`G1`–`G14`) + `COVERAGE BY BEAT (10)` | Eyebrow `14`, `10`. G2 `11`, `20+`; G3 scene `26`, head `26`; G4 `6`; G5 `11`, `11`; G6 `1` (`F1`), `1` (`FP1`); G7 `+4.3%`, `+2.1%`, `58,711`, `+3.7%`; G8 `300` (`GB300`); G10 `16` (`Dec 16`); G11 `12,021`, `5,904`; G12 `14`; G13 scene `$`, detail `2.8M`. Beat Card: `10`, `6, 5, 5, 5, 4, 4, 3, 3, 3, 2` (sum `40`). | Exact 1:1; zero collisions | **PASS** |
+| **Band 6** | 23 Global Wire Briefs (`G15`–`G37`) + `STATUS BADGE AUDIT` | Eyebrow `23`, `12`. G15 `+1.8%`, `+2%`, `1pm`; G17 `660K`; G18 `12`; G19 `3` (`Q3`), `-0.2%`, `-0.1%`; G20 `29`; G25 `48h`; G28 **`$12B-$15B`** (both `$` intact), `2027`; G30 `25`, `2018`; G34 `1`, `65/130`, `7`; G35 `5-12`, `108`, `3rd`, `20` (`T20`), `2-1`; G36 `0940`; G37 `2nd`, **`~$97`**. Badge Audit: `16 OFFICIAL`, `11 CONFIRMED`, `10 REPORTED`, `3 CLAIM`, `0 UNVERIFIED` (sum `40`). | Exact 1:1; zero pill collisions | **PASS** |
+| **Band 7** | UTC Timeline (`FRIDAY 27 NOV 2026 — THE DAY IN UTC`) | Header `27`, `2026`. Nodes: `01:30*` (`65/130`), `04:00*` (`45`), `06:00` (`+2.1%`), `09:30*`, `12:30*` (`T20`), `18:00` (`1pm`). | Exact 1:1; zero header/pin overlap | **PASS** |
+| **Band 8** | Markets / Weather & Energy / Global Snapshot | Markets: `27`, `+2.1%`, `58,711`, `+4.3%`, `+3.7%`, `+1.8%`, `+2%`, **`>$3,660`**, **`~$97`**. Weather: `660K`. Snapshot: `126M`, **`$12.9B`**, `16`, `12,021`. | Exact 1:1; all `$` signs intact | **PASS** |
+| **Band 9** | Footer | Line 1: `27`, `2026`. Line 2: `27`, `2026`, `40`, `12`, `17`, `3`, `14`, `10`, `3`, `0`. | Exact 1:1; totals match all bands | **PASS** |
+
+- **Forbidden strings across entire PNG:** **ZERO** occurrences of `183M`, `182.7M`, `$1T`, `$1.01T`, `47.5B`, `Q2 2027`, `2.9B`, or `.01T`. Pre-27 Nov events (`Macy's`, `Kuwait`, `Gaza 10`, `Bangchak`, `Savasleyka`) appear ONLY inside Band 4 `DATE CHECK • EXCLUDED (25-26 NOV)`.
+
+### 9.4 Dual-Scale Visual Inspection Notes (`1024 px` & `300 px`)
+
+- **`1024 × 1024 px` (`fin-a/entry.png` + `fin-crop-top/mid/bot.png`):** Every band boundary, hairline rule, status pill, rounded region pill, map pin, vector illustration, and text box renders cleanly with zero overlaps, zero clipping (`clipped=0`), zero garbled glyphs, and crisp leading `$` symbols on every currency figure (`$12.9B`, `$12B-$15B`, `>$3,660`, `~$97`).
+- **`300 × 300 px` (`fin-preview-300.png`):** `THE WORLD IN ONE DAY`, `FRIDAY, 27 NOVEMBER 2026`, all 6 Band 2 numerals (`126M`, `$12.9B`, `45`, `+4.3%`, `65/130`, `16`), and all 3 BIG hero scenes and titles (`BLACK FRIDAY: 126M SHOP TODAY`, `45 DRONES HIT ST. PETERSBURG`, `UN: 16 HUNGER HOTSPOTS WORSEN`) read cleanly and distinctly at thumbnail scale, with clear visual separation of all 9 bands.
+- **Ready for Coordinator Handoff:** Repo is clean for coordinator (`Muse`) bundle, kit `check`, multimodal duel, git commit (`AbralDevv`), push, and submission.
+
+

@@ -1047,6 +1047,20 @@ function fitBoxText(
   return { size: chosenSize, lines: chosenLines, clipped: !fitted };
 }
 
+function assertTextFits(
+  surf: RasterSurface,
+  text: string,
+  x: number,
+  y: number,
+  maxW: number,
+  style: TextStyle,
+): { width: number; clipped: boolean } {
+  const width = measureString(text, style);
+  const clipped = width > maxW + 0.5;
+  renderText(surf, text, x, y, style);
+  return { width, clipped };
+}
+
 // ============================================================================
 
 // ============================================================================
@@ -1663,8 +1677,13 @@ type SmallSceneKind =
   | 'opec_pressure'
   | 'heatwave';
 
-function drawHeroBlackFriday(surf: RasterSurface, x: number, y: number, w: number, h: number): void {
+function drawHeroBlackFriday(
+  surf: RasterSurface, x: number, y: number, w: number, h: number, onCheck?: (res: { clipped: boolean }) => void,
+): void {
   // Black Friday hero v3: bags + cart + SALE/DEAL tags + bold '126M' plaque + '$12.9B ONLINE'.
+  const chk = (res: { clipped: boolean }): void => {
+    if (onCheck) onCheck(res);
+  };
   surf.clipRegion(x, y, w, h, () => {
     surf.gradV(x, y, w, h, parseHex('#0B1628'), parseHex('#1E293B'));
     surf.circle(x + 48, y + 46, 40, parseHex('#F5D06B'), 0.13);
@@ -1684,9 +1703,9 @@ function drawHeroBlackFriday(surf: RasterSurface, x: number, y: number, w: numbe
     surf.rect(x + 56, y + 29, 6, 52, parseHex('#7F1D1D'), 0.55);
     surf.circle(x + 32.5, y + 33.5, 1.8, PALETTE.gold);
     surf.circle(x + 51.5, y + 33.5, 1.8, PALETTE.gold);
-    renderText(surf, '%', x + 42, y + 46, {
+    chk(assertTextFits(surf, '%', x + 42, y + 46, 26, {
       size: 19, color: PALETTE.white, align: 'center', weight: 1.9,
-    });
+    }));
 
     // ---- 2. HANGING SALE TAGS (center x+88..x+150) ----
     surf.line(x + 100, y, x + 100, y + 14, 1.3, parseHex('#E2E8F0'), 0.9);
@@ -1699,9 +1718,9 @@ function drawHeroBlackFriday(surf: RasterSurface, x: number, y: number, w: numbe
       1.2, parseHex('#92400E'), 0.9, true,
     );
     surf.circle(x + 100, y + 16, 2.2, parseHex('#0B1628'));
-    renderText(surf, 'SALE', x + 122, y + 11, {
+    chk(assertTextFits(surf, 'SALE', x + 122, y + 11, 34, {
       size: 10.2, color: parseHex('#7F1D1D'), align: 'center', weight: 1.9, tracking: 0.02,
-    });
+    }));
     // Secondary crimson DEAL tag
     surf.line(x + 146, y, x + 146, y + 28, 1.1, parseHex('#CBD5E1'), 0.85);
     surf.polygon(
@@ -1713,9 +1732,9 @@ function drawHeroBlackFriday(surf: RasterSurface, x: number, y: number, w: numbe
       1.1, PALETTE.white, 0.9, true,
     );
     surf.circle(x + 148, y + 29.5, 1.6, PALETTE.white);
-    renderText(surf, 'DEAL', x + 141, y + 31, {
+    chk(assertTextFits(surf, 'DEAL', x + 141, y + 31, 22, {
       size: 7.4, color: PALETTE.white, align: 'center', weight: 1.75, scaleX: 0.88,
-    });
+    }));
 
     // ---- 3. SHOPPING CART (center-bottom x+150..x+208, y+46..y+88) ----
     surf.roundRect(x + 162, y + 44, 15, 15, 1.5, parseHex('#2563EB'));
@@ -1736,43 +1755,49 @@ function drawHeroBlackFriday(surf: RasterSurface, x: number, y: number, w: numbe
     surf.circle(x + 196, y + 83.5, 4.4, PALETTE.gold);
     surf.circle(x + 196, y + 83.5, 2.0, parseHex('#0F172A'));
 
-    // ---- 4. BIG '126M' RETAIL CALLOUT PLAQUE (right x+214..x+310, y+6..y+86) ----
-    surf.roundRect(x + 214, y + 6, 96, 80, 4, parseHex('#0A1324'), 0.96);
-    surf.roundFrame(x + 214, y + 6, 96, 80, 4, 1.6, PALETTE.gold);
-    surf.rect(x + 215.5, y + 7.5, 93, 15, parseHex('#DC2626'));
-    renderText(surf, 'BLACK FRIDAY', x + 262, y + 10.5, {
-      size: 9.2, color: PALETTE.white, align: 'center', weight: 1.75, tracking: 0.04, scaleX: 0.92,
-    });
-    renderText(surf, '126M', x + 262, y + 27, {
-      size: 27, color: PALETTE.white, align: 'center', weight: 2.05, tracking: 0.02, scaleX: 0.96,
-    });
-    surf.rect(x + 230, y + 58, 64, 1.8, PALETTE.gold);
-    renderText(surf, 'SHOPPERS', x + 262, y + 63, {
-      size: 11.2, color: PALETTE.gold, align: 'center', weight: 1.75, tracking: 0.05,
-    });
-    renderText(surf, '$12.9B ONLINE', x + 262, y + 73.5, {
-      size: 8.8, color: parseHex('#CBD5E1'), align: 'center', weight: 1.5, tracking: 0.03,
-    });
+    // ---- 4. BIG '126M' RETAIL CALLOUT PLAQUE (right x+212..x+310, y+5..y+87) ----
+    surf.roundRect(x + 212, y + 5, 98, 82, 4, parseHex('#0A1324'), 0.96);
+    surf.roundFrame(x + 212, y + 5, 98, 82, 4, 1.6, PALETTE.gold);
+    surf.rect(x + 213.5, y + 6.5, 95, 14, parseHex('#DC2626'));
+    chk(assertTextFits(surf, 'BLACK FRIDAY', x + 261, y + 9.2, 88, {
+      size: 8.8, color: PALETTE.white, align: 'center', weight: 1.75, tracking: 0.04, scaleX: 0.94,
+    }));
+    chk(assertTextFits(surf, '126M', x + 261, y + 24.5, 86, {
+      size: 25, color: PALETTE.white, align: 'center', weight: 2.05, tracking: 0.02, scaleX: 0.96,
+    }));
+    surf.rect(x + 227, y + 53.5, 68, 1.5, PALETTE.gold);
+    chk(assertTextFits(surf, 'SHOPPERS', x + 261, y + 57.5, 86, {
+      size: 9.8, color: PALETTE.gold, align: 'center', weight: 1.75, tracking: 0.05,
+    }));
+    chk(assertTextFits(surf, '$12.9B ONLINE', x + 261, y + 71.2, 88, {
+      size: 9.0, color: parseHex('#E2E8F0'), align: 'center', weight: 1.55, tracking: 0.02,
+    }));
   });
   surf.frame(x, y, w, h, 1, PALETTE.ruleDark);
 }
 
-function drawHeroStPetersburg(surf: RasterSurface, x: number, y: number, w: number, h: number): void {
+function drawHeroStPetersburg(
+  surf: RasterSurface, x: number, y: number, w: number, h: number, onCheck?: (res: { clipped: boolean }) => void,
+): void {
   // St. Petersburg drone swarm: radar rings + spire skyline + '45' intercept burst + jet.
+  const chk = (res: { clipped: boolean }): void => {
+    if (onCheck) onCheck(res);
+  };
   surf.clipRegion(x, y, w, h, () => {
-    surf.gradV(x, y, w, h, parseHex('#0A0F1E'), parseHex('#1E293B'));
+    surf.gradV(x, y, w, h, parseHex('#0B1328'), parseHex('#1E293B'));
 
-    const rx0 = x + 34, ry0 = y + 18;
-    const ringRadii = [12, 24, 36];
+    const rx0 = x + 44, ry0 = y + 32;
+    const ringRadii = [12, 23, 35];
     for (let i = 0; i < ringRadii.length; i++) {
-      surf.ring(rx0, ry0, ringRadii[i], 1.1, parseHex('#334155'), 0.35 + i * 0.12);
+      surf.ring(rx0, ry0, ringRadii[i], 1.15, parseHex('#38BDF8'), 0.28 + i * 0.10);
     }
-    surf.line(rx0, ry0, rx0 + 34, ry0 - 18, 1, parseHex('#475569'), 0.30);
-    surf.line(rx0, ry0, rx0 + 36, ry0 + 10, 1, parseHex('#475569'), 0.22);
+    surf.line(rx0 - 35, ry0, rx0 + 35, ry0, 0.9, parseHex('#38BDF8'), 0.26);
+    surf.line(rx0, ry0 - 26, rx0, ry0 + 26, 0.9, parseHex('#38BDF8'), 0.26);
+    surf.line(rx0, ry0, rx0 + 30, ry0 - 19, 1.4, parseHex('#7DD3FC'), 0.65);
 
-    // Spire skyline silhouette along the bottom
-    const base = y + h, ink = parseHex('#0B1220');
-    surf.polygon([
+    // Spire skyline silhouette along the bottom with crisp horizon rim
+    const base = y + h, ink = parseHex('#09101E');
+    const skyline: Vec2[] = [
       [x, base], [x, base - 18], [x + 18, base - 18], [x + 18, base - 30],
       [x + 26, base - 46], [x + 34, base - 30], [x + 34, base - 20],
       [x + 56, base - 20], [x + 56, base - 12], [x + 78, base - 12],
@@ -1782,33 +1807,44 @@ function drawHeroStPetersburg(surf: RasterSurface, x: number, y: number, w: numb
       [x + 196, base - 16], [x + 196, base - 10], [x + 250, base - 10],
       [x + 250, base - 20], [x + 262, base - 38], [x + 274, base - 20],
       [x + 274, base - 12], [x + w, base - 12], [x + w, base],
-    ], ink, 0.96);
-    // Gold dome on the tallest spire
-    surf.rect(x + 61, base - 24, 2, 14, parseHex('#D4A537'), 1);
-    surf.circle(x + 62, base - 26, 7, parseHex('#D4A537'), 1);
-    surf.line(x + 62, base - 33, x + 62, base - 38, 1, parseHex('#D4A537'), 1);
+    ];
+    surf.polygon(skyline, ink, 0.96);
+    surf.polyline(skyline.slice(1, -1), 1.0, parseHex('#475569'), 0.65);
+    // St. Isaac gold dome + lit skyline windows
+    surf.rect(x + 61, base - 24, 2, 14, parseHex('#EAB308'), 1);
+    surf.circle(x + 62, base - 26, 7, parseHex('#EAB308'), 1);
+    surf.line(x + 62, base - 33, x + 62, base - 39, 1.3, PALETTE.gold, 1);
+    for (const [wx, wy] of [[24, 12], [28, 12], [84, 14], [138, 14], [260, 12]] as const) {
+      surf.rect(x + wx, base - wy, 2.2, 2.2, PALETTE.gold, 0.75);
+    }
 
-    // Drone intercept burst with bold '45'
-    const cx = x + w * 0.64, cy = y + 38;
+    // Incoming drone trajectory dashed trail + intercept burst with bold '45'
+    const cx = x + 198, cy = y + 36;
+    surf.line(x + 96, y + 18, cx - 22, cy - 5, 1.5, parseHex('#F97316'), 0.75);
     const star: Vec2[] = [];
     for (let i = 0; i < 16; i++) {
       const a = (Math.PI / 8) * i - Math.PI / 2;
-      const r = i % 2 === 0 ? 20 : 8;
+      const r = i % 2 === 0 ? 22 : 11;
       star.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
     }
     for (let i = 0; i < 8; i++) {
       const a = (Math.PI / 4) * i + Math.PI / 8;
       surf.line(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24,
-        cx + Math.cos(a) * 33, cy + Math.sin(a) * 33, 1.5, parseHex('#F97316'), 0.85);
+        cx + Math.cos(a) * 32, cy + Math.sin(a) * 32, 1.5, parseHex('#F97316'), 0.85);
     }
     surf.polygon(star, parseHex('#EA580C'), 0.95);
-    surf.circle(cx, cy, 10, parseHex('#F97316'), 0.9);
-    surf.ring(cx, cy, 21, 3, parseHex('#B91C1C'), 1);
-    renderText(surf, '45', cx, cy - 13, { size: 26, color: PALETTE.white, align: 'center', weight: 2.0 });
-    renderText(surf, 'DRONES DOWN', cx, cy + 34, { size: 9, color: PALETTE.white, align: 'center', weight: 1.4, tracking: 0.06 });
+    surf.circle(cx, cy, 17, parseHex('#991B1B'), 0.96);
+    surf.ring(cx, cy, 19.5, 2.4, PALETTE.gold, 0.95);
+    chk(assertTextFits(surf, '45', cx, cy - 11.5, 34, {
+      size: 23, color: PALETTE.white, align: 'center', weight: 2.1,
+    }));
+    surf.roundRect(cx - 42, cy + 31, 84, 14, 2.5, parseHex('#0A1324'), 0.88);
+    chk(assertTextFits(surf, 'DRONES DOWN', cx, cy + 33.8, 78, {
+      size: 8.8, color: PALETTE.gold, align: 'center', weight: 1.65, tracking: 0.05,
+    }));
 
-    // NATO jet silhouette top-right
-    const jx = x + w - 52, jy = y + 14;
+    // Interceptor jet silhouette top-right
+    const jx = x + w - 46, jy = y + 14;
     surf.polygon([
       [jx, jy + 2], [jx + 20, jy + 5], [jx + 24, jy + 7], [jx + 20, jy + 9],
       [jx + 2, jy + 10], [jx - 2, jy + 16], [jx - 5, jy + 10], [jx - 16, jy + 8],
@@ -1818,28 +1854,41 @@ function drawHeroStPetersburg(surf: RasterSurface, x: number, y: number, w: numb
   surf.frame(x, y, w, h, 1, PALETTE.ruleDark);
 }
 
-function drawHeroUnHunger(surf: RasterSurface, x: number, y: number, w: number, h: number): void {
+function drawHeroUnHunger(
+  surf: RasterSurface, x: number, y: number, w: number, h: number, onCheck?: (res: { clipped: boolean }) => void,
+): void {
   // UN hunger hotspots: globe + crimson warning shield + bold '16' + grain stalk.
+  const chk = (res: { clipped: boolean }): void => {
+    if (onCheck) onCheck(res);
+  };
   surf.clipRegion(x, y, w, h, () => {
-    surf.gradV(x, y, w, h, parseHex('#1C1917'), parseHex('#44403C'));
-    surf.circle(x + 52, y + 46, 34, parseHex('#F5D06B'), 0.10);
+    surf.gradV(x, y, w, h, parseHex('#1C1917'), parseHex('#3F3A36'));
+    surf.circle(x + 52, y + 46, 36, parseHex('#F5D06B'), 0.11);
 
-    // Globe (left) with Africa arc highlighted in amber
+    // Globe (left) with Africa/Middle East hunger arc highlighted in amber
     const gx = x + 52, gy = y + 46;
-    surf.circle(gx, gy, 30, parseHex('#2563EB'), 0.92);
-    surf.circle(gx, gy, 30, parseHex('#1E3A8A'), 0.35);
+    surf.circle(gx, gy, 30, parseHex('#1D4ED8'), 0.94);
+    surf.circle(gx, gy, 30, parseHex('#1E3A8A'), 0.30);
+    // Subtle graticule arcs
+    surf.line(gx - 30, gy, gx + 30, gy, 0.8, parseHex('#93C5FD'), 0.45);
+    surf.line(gx, gy - 30, gx, gy + 30, 0.8, parseHex('#93C5FD'), 0.40);
+    // Africa + Middle East hotspot landmass
     surf.polygon([
-      [gx - 2, gy - 24], [gx + 12, gy - 18], [gx + 14, gy - 2],
-      [gx + 6, gy + 14], [gx - 2, gy + 26], [gx - 10, gy + 8], [gx - 12, gy - 10],
-    ], parseHex('#D97706'));
+      [gx - 4, gy - 20], [gx + 10, gy - 17], [gx + 18, gy - 10], [gx + 12, gy + 2],
+      [gx + 5, gy + 18], [gx - 3, gy + 23], [gx - 10, gy + 7], [gx - 13, gy - 8],
+    ], parseHex('#F59E0B'));
+    // Americas western edge
     surf.polygon([
-      [gx - 26, gy - 12], [gx - 14, gy - 18], [gx - 8, gy - 6], [gx - 18, gy + 2],
-    ], parseHex('#65A30D'), 0.9);
-    surf.ring(gx, gy, 30, 1.6, parseHex('#93C5FD'), 0.9);
-    surf.line(gx - 30, gy, gx + 30, gy, 0.8, parseHex('#93C5FD'), 0.5);
+      [gx - 26, gy - 14], [gx - 17, gy - 18], [gx - 15, gy - 4], [gx - 21, gy + 6], [gx - 26, gy - 2],
+    ], parseHex('#65A30D'), 0.92);
+    // Crimson hotspot pings on Sudan/Yemen/Sahel
+    surf.circle(gx + 3, gy - 3, 3.2, parseHex('#DC2626'));
+    surf.circle(gx + 11, gy - 7, 2.6, parseHex('#DC2626'));
+    surf.circle(gx - 6, gy - 4, 2.4, parseHex('#DC2626'));
+    surf.ring(gx, gy, 30, 1.7, parseHex('#93C5FD'), 0.92);
 
     // Crimson warning shield (center)
-    const shx = x + 128, shy = y + 12;
+    const shx = x + 122, shy = y + 14;
     surf.polygon([
       [shx, shy], [shx + 44, shy], [shx + 44, shy + 34],
       [shx + 22, shy + 58], [shx, shy + 34],
@@ -1847,23 +1896,26 @@ function drawHeroUnHunger(surf: RasterSurface, x: number, y: number, w: number, 
     surf.polyline([
       [shx, shy], [shx + 44, shy], [shx + 44, shy + 34],
       [shx + 22, shy + 58], [shx, shy + 34],
-    ], 1.6, PALETTE.white, 0.95, true);
+    ], 1.7, PALETTE.white, 0.95, true);
     surf.rect(shx + 19.5, shy + 12, 5, 24, PALETTE.white);
     surf.circle(shx + 22, shy + 43, 3.2, PALETTE.white);
 
-    // Bold '16' callout (right) + grain stalk
-    renderText(surf, '16', x + 252, y + 22, {
-      size: 30, color: PALETTE.white, align: 'center', weight: 2.05, tracking: 0.02,
-    });
-    surf.rect(x + 228, y + 56, 48, 1.8, PALETTE.gold);
-    renderText(surf, 'HOTSPOTS', x + 252, y + 61, {
-      size: 11.2, color: PALETTE.gold, align: 'center', weight: 1.75, tracking: 0.05,
-    });
-    // Empty grain stalk silhouette (drooping head, lower-right)
-    surf.polyline([[x + 296, y + 86], [x + 300, y + 66], [x + 296, y + 52]], 1.8, PALETTE.gold, 0.9);
-    surf.polyline([[x + 300, y + 66], [x + 290, y + 58], [x + 284, y + 60]], 1.4, PALETTE.gold, 0.85);
-    surf.polyline([[x + 300, y + 66], [x + 310, y + 58], [x + 312, y + 62]], 1.4, PALETTE.gold, 0.85);
-    surf.circle(x + 296, y + 50, 2.2, PALETTE.gold, 0.9);
+    // Bold '16' callout plaque (right) + drooping grain stalk
+    surf.roundRect(x + 194, y + 11, 84, 70, 4, parseHex('#141210'), 0.82);
+    surf.roundFrame(x + 194, y + 11, 84, 70, 4, 1.3, PALETTE.gold, 0.85);
+    chk(assertTextFits(surf, '16', x + 236, y + 19, 66, {
+      size: 30, color: PALETTE.white, align: 'center', weight: 2.1, tracking: 0.02,
+    }));
+    surf.rect(x + 208, y + 54.5, 56, 1.6, PALETTE.gold);
+    chk(assertTextFits(surf, 'HOTSPOTS', x + 236, y + 60.5, 74, {
+      size: 10.6, color: PALETTE.gold, align: 'center', weight: 1.75, tracking: 0.05,
+    }));
+    // Drooping wheat stalk silhouette (far right)
+    surf.polyline([[x + 296, y + 86], [x + 299, y + 56], [x + 293, y + 36], [x + 286, y + 26]], 1.9, PALETTE.gold, 0.92);
+    for (const [hx, hy] of [[296, 46], [294, 39], [290, 32], [286, 26]] as const) {
+      surf.ellipse(x + hx - 4, y + hy + 1, 3.2, 1.6, PALETTE.gold, 0.88);
+      surf.ellipse(x + hx + 4, y + hy - 1, 3.2, 1.6, PALETTE.gold, 0.88);
+    }
   });
   surf.frame(x, y, w, h, 1, PALETTE.ruleDark);
 }
@@ -2003,11 +2055,18 @@ function drawSmallScene(
         break;
       }
       case 'schiphol_turtles': {
-        surf.gradV(x, y, size, size, parseHex('#475569'), parseHex('#94A3B8'));
-        surf.ellipse(x + 17, y + 24, 11, 8, parseHex('#16A34A'));
-        surf.polygon([[x + 26, y + 21], [x + 33, y + 18], [x + 33, y + 27]], parseHex('#22C55E'));
-        surf.circle(x + 31, y + 34, 4, parseHex('#EAB308'));
-        renderText(surf, '26', x + 17, y + 25, { size: 8.6, color: PALETTE.white, align: 'center', weight: 1.9 });
+        surf.gradV(x, y, size, size, parseHex('#334155'), parseHex('#64748B'));
+        // Turtle legs + head + domed shell with centered '26'
+        surf.circle(x + 11, y + 29, 3.0, parseHex('#15803D'));
+        surf.circle(x + 25, y + 29, 3.0, parseHex('#15803D'));
+        surf.circle(x + 33, y + 21, 4.2, parseHex('#22C55E'));
+        surf.circle(x + 34.8, y + 19.8, 1.1, parseHex('#0F172A'));
+        surf.ellipse(x + 18, y + 21, 12, 9.5, parseHex('#16A34A'));
+        surf.ellipse(x + 18, y + 21, 10, 7.5, parseHex('#15803D'));
+        surf.circle(x + 34, y + 34, 4.2, parseHex('#EAB308'));
+        assertTextFits(surf, '26', x + 18, y + 16.5, 20, {
+          size: 8.8, color: PALETTE.white, align: 'center', weight: 1.9,
+        });
         break;
       }
       case 'nvidia_chips': {
@@ -2023,22 +2082,32 @@ function drawSmallScene(
         break;
       }
       case 'hanoi_trade': {
-        surf.gradV(x, y, size, size, parseHex('#F6F3EC'), parseHex('#E7E5E4'));
-        surf.rect(x + 6, y + 8, 16, 3, parseHex('#DC2626'));
-        surf.rect(x + 6, y + 14, 13, 3, parseHex('#2563EB'));
-        surf.rect(x + 6, y + 20, 10, 3, parseHex('#EAB308'));
-        surf.circle(x + 31, y + 27, 7, parseHex('#0EA5E9'), 0.9);
-        surf.polyline([[x + 9, y + 35], [x + 15, y + 29], [x + 21, y + 35]], 1.5, parseHex('#334155'));
-        surf.polyline([[x + 17, y + 35], [x + 23, y + 29], [x + 29, y + 35]], 1.5, parseHex('#334155'));
+        surf.gradV(x, y, size, size, parseHex('#F8FAFC'), parseHex('#E2E8F0'));
+        // Three bloc flags (ASEAN / CPTPP / EU) + globe + accord bridge
+        surf.rect(x + 5, y + 7, 15, 3.5, parseHex('#DC2626'));
+        surf.rect(x + 5, y + 12.5, 15, 3.5, parseHex('#1D4ED8'));
+        surf.rect(x + 5, y + 18, 15, 3.5, parseHex('#D97706'));
+        surf.circle(x + 31, y + 15, 7.5, parseHex('#0284C7'));
+        surf.line(x + 23.5, y + 15, x + 38.5, y + 15, 0.9, PALETTE.white, 0.7);
+        surf.line(x + 31, y + 7.5, x + 31, y + 22.5, 0.9, PALETTE.white, 0.7);
+        surf.roundRect(x + 6, y + 28, 30, 9, 2, parseHex('#0F2942'));
+        surf.line(x + 11, y + 32.5, x + 31, y + 32.5, 2.0, PALETTE.gold);
+        surf.circle(x + 11, y + 32.5, 2.1, PALETTE.gold);
+        surf.circle(x + 31, y + 32.5, 2.1, PALETTE.gold);
         break;
       }
       case 'opec_pressure': {
-        surf.gradV(x, y, size, size, parseHex('#111827'), parseHex('#374151'));
-        surf.rect(x + 13, y + 16, 16, 20, parseHex('#0B0B0B'));
-        surf.roundRect(x + 13, y + 12, 16, 6, 3, parseHex('#1F2937'));
-        surf.polyline([[x + 33, y + 6], [x + 33, y + 18]], 2, parseHex('#EF4444'));
-        surf.polyline([[x + 29, y + 14], [x + 33, y + 19], [x + 37, y + 14]], 2, parseHex('#EF4444'));
-        renderText(surf, '$', x + 33, y + 32, { size: 9, color: parseHex('#EAB308'), align: 'center', weight: 1.9 });
+        surf.gradV(x, y, size, size, parseHex('#0F172A'), parseHex('#334155'));
+        // High-contrast steel oil barrel + red pressure arrow + crisp gold '$'
+        surf.roundRect(x + 7, y + 10, 17, 25, 2.5, parseHex('#1E293B'));
+        surf.frame(x + 7, y + 10, 17, 25, 1.2, parseHex('#94A3B8'));
+        surf.rect(x + 7, y + 16, 17, 2.2, parseHex('#CBD5E1'));
+        surf.rect(x + 7, y + 26, 17, 2.2, parseHex('#CBD5E1'));
+        surf.polyline([[x + 32, y + 6], [x + 32, y + 19]], 2.2, parseHex('#EF4444'));
+        surf.polyline([[x + 28, y + 15], [x + 32, y + 20], [x + 36, y + 15]], 2.2, parseHex('#EF4444'));
+        assertTextFits(surf, '$', x + 32, y + 25, 12, {
+          size: 10.5, color: PALETTE.gold, align: 'center', weight: 2.0,
+        });
         break;
       }
 
@@ -2119,15 +2188,16 @@ function computeDatasetStats(): Omit<RenderMetrics, 'clippedBoxes'> {
   };
 }
 
-function drawStatusPill(surf: RasterSurface, badge: BadgeKind, rightX: number, y: number, fontSz = 8.4): number {
+function drawStatusPill(
+  surf: RasterSurface, badge: BadgeKind, rightX: number, y: number, fontSz = 8.4, pillH = 12,
+): number {
   const label = badge;
   const fill = BADGE_COLORS[badge];
   const tw = measureString(label, { size: fontSz, weight: 1.6, tracking: 0.03 });
   const pillW = Math.ceil(tw + 7);
-  const pillH = 12;
   const px = rightX - pillW;
   surf.roundRect(px, y, pillW, pillH, 2.5, fill);
-  renderText(surf, label, px + pillW * 0.5, y + 2.0, {
+  renderText(surf, label, px + pillW * 0.5, y + (pillH - fontSz) * 0.5 - 0.1, {
     size: fontSz,
     color: PALETTE.white,
     align: 'center',
@@ -2149,73 +2219,88 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
   // ==========================================================================
   // BAND 1: MASTHEAD + NAVY DATE RIBBON + 3-STORY STRAPLINE (y = 6..84)
   // ==========================================================================
-  surf.rect(MARGIN_X, 6, CONTENT_W, 2.5, PALETTE.ink);
-  surf.rect(MARGIN_X, 10, CONTENT_W, 1, PALETTE.ink);
+  surf.rect(MARGIN_X, 5.5, CONTENT_W, 2.2, PALETTE.ink);
+  surf.rect(MARGIN_X, 9.0, CONTENT_W, 1, PALETTE.ink);
 
-  renderText(surf, 'GLOBAL EDITION', MARGIN_X + 2, 14.5, {
-    size: 10.5, color: PALETTE.inkMid, weight: 1.45, tracking: 0.06,
-  });
-  renderText(surf, 'ALL TIME ZONES • VERIFIED WIRES', MARGIN_X + 2, 28, {
-    size: 9.5, color: PALETTE.inkMuted, weight: 1.15,
-  });
-  renderText(surf, 'ONE DAY IN PRINT', MARGIN_X + CONTENT_W - 2, 14.5, {
-    size: 10.5, color: PALETTE.inkMid, align: 'right', weight: 1.45, tracking: 0.06,
-  });
-  renderText(surf, 'SINGLE-DAY SCOPE • ZERO PRE-13 NOV', MARGIN_X + CONTENT_W - 2, 28, {
-    size: 9.5, color: PALETTE.inkMuted, align: 'right', weight: 1.15,
-  });
-  renderText(surf, 'THE WORLD IN ONE DAY', CANVAS_W * 0.5, 12.5, {
-    size: 24, color: PALETTE.ink, align: 'center', weight: 1.8, serif: true, tracking: 0.05,
-  });
+  trackFit(assertTextFits(surf, 'GLOBAL EDITION', MARGIN_X + 2, 13.0, 240, {
+    size: 9.8, color: PALETTE.inkMid, weight: 1.45, tracking: 0.06,
+  }));
+  trackFit(assertTextFits(surf, 'ALL TIME ZONES • VERIFIED WIRES', MARGIN_X + 2, 25.5, 270, {
+    size: 8.8, color: PALETTE.inkMuted, weight: 1.15,
+  }));
+  trackFit(assertTextFits(surf, 'ONE DAY IN PRINT', MARGIN_X + CONTENT_W - 2, 13.0, 240, {
+    size: 9.8, color: PALETTE.inkMid, align: 'right', weight: 1.45, tracking: 0.06,
+  }));
+  trackFit(assertTextFits(surf, 'SINGLE-DAY SCOPE • ZERO PRE-13 NOV', MARGIN_X + CONTENT_W - 2, 25.5, 280, {
+    size: 8.8, color: PALETTE.inkMuted, align: 'right', weight: 1.15,
+  }));
+  trackFit(assertTextFits(surf, 'THE WORLD IN ONE DAY', CANVAS_W * 0.5, 11.8, 430, {
+    size: 22.5, color: PALETTE.ink, align: 'center', weight: 1.8, serif: true, tracking: 0.05,
+  }));
 
   surf.rect(MARGIN_X, 38, CONTENT_W, 26, PALETTE.navy);
   surf.rect(MARGIN_X, 38, CONTENT_W, 1.5, PALETTE.goldMuted);
   surf.rect(MARGIN_X, 62.5, CONTENT_W, 1.5, PALETTE.goldMuted);
-  renderText(surf, 'FRIDAY, 27 NOVEMBER 2026', CANVAS_W * 0.5, 42.5, {
-    size: 19, color: PALETTE.white, align: 'center', weight: 1.8, tracking: 0.06,
-  });
-  renderText(surf, `${stats.totalStories} VERIFIED STORIES`, MARGIN_X + 12, 46.5, {
-    size: 11, color: PALETTE.gold, weight: 1.55, tracking: 0.04,
-  });
-  renderText(
-    surf,
-    `${stats.activeRegions} REGIONS • ${stats.totalScenes} SCENES • ${stats.activeBeats} BEATS`,
-    MARGIN_X + CONTENT_W - 12,
-    46.5,
-    { size: 11, color: PALETTE.gold, align: 'right', weight: 1.55, tracking: 0.04 },
+  trackFit(assertTextFits(surf, 'FRIDAY, 27 NOVEMBER 2026', CANVAS_W * 0.5, 42.2, 460, {
+    size: 18.0, color: PALETTE.white, align: 'center', weight: 1.85, tracking: 0.06,
+  }));
+  trackFit(assertTextFits(surf, `${stats.totalStories} VERIFIED STORIES`, MARGIN_X + 12, 46.2, 240, {
+    size: 10.6, color: PALETTE.gold, weight: 1.55, tracking: 0.04,
+  }));
+  trackFit(
+    assertTextFits(
+      surf,
+      `${stats.activeRegions} REGIONS • ${stats.totalScenes} SCENES • ${stats.activeBeats} BEATS`,
+      MARGIN_X + CONTENT_W - 12,
+      46.2,
+      290,
+      { size: 10.6, color: PALETTE.gold, align: 'right', weight: 1.55, tracking: 0.04 },
+    ),
   );
 
-  renderText(surf, 'TOP 3 TODAY: BLACK FRIDAY 126M SHOPPERS • 45 DRONES HIT ST. PETERSBURG • UN WARNS 16 HUNGER HOTSPOTS', CANVAS_W * 0.5, 68.5, {
-    size: 11, color: PALETTE.ink, align: 'center', weight: 1.5, tracking: 0.02,
-  });
+  trackFit(
+    fitBoxText(
+      surf,
+      'TOP 3 TODAY: BLACK FRIDAY 126M SHOPPERS • 45 DRONES HIT ST. PETERSBURG • UN WARNS 16 HUNGER HOTSPOTS',
+      MARGIN_X + 4,
+      67.5,
+      CONTENT_W - 8,
+      13,
+      { maxSize: 10.6, minSize: 9.0, maxLines: 1, align: 'center', color: PALETTE.ink, weight: 1.5, tracking: 0.02 },
+    ),
+  );
 
   // ==========================================================================
-  // BAND 2: THE DAY IN NUMBERS — 6 FRIDAY-ONLY TILES (y = 88..144)
+  // BAND 2: THE DAY IN NUMBERS — 6 FRIDAY-ONLY TILES (y = 84.5..144.5)
   // ==========================================================================
-  renderText(surf, 'THE DAY IN NUMBERS — FRIDAY 27 NOV ONLY', MARGIN_X, 88, {
-    size: 11, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
-  });
+  trackFit(assertTextFits(surf, 'THE DAY IN NUMBERS — FRIDAY 27 NOV ONLY', MARGIN_X, 84.5, 420, {
+    size: 9.8, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
+  }));
   const tileW = 161;
-  const tileH = 44;
+  const tileH = 48.0;
   const tileGap = 6;
-  const tileY = 100;
+  const tileY = 96.5;
   for (let i = 0; i < NUMBERS_STRIP.length; i++) {
     const tile = NUMBERS_STRIP[i];
     const tx = MARGIN_X + i * (tileW + tileGap);
     surf.rect(tx, tileY, tileW, tileH, PALETTE.card);
     surf.frame(tx, tileY, tileW, tileH, 1, PALETTE.rule);
-    surf.rect(tx, tileY, tileW, 3, parseHex(tile.color));
+    surf.rect(tx, tileY, tileW, 2.5, parseHex(tile.color));
     trackFit(
-      fitBoxText(surf, tile.big, tx + 12, tileY + 4, tileW - 24, 21, {
-        maxSize: 19.5, minSize: 15, maxLines: 1, align: 'center', color: PALETTE.ink, weight: 1.95, tracking: 0.02,
+      fitBoxText(surf, tile.big, tx + 12, tileY + 4.8, tileW - 24, 21, {
+        maxSize: 18.8, minSize: 15, maxLines: 1, align: 'center', color: PALETTE.ink, weight: 1.92, tracking: 0.02,
       }),
     );
-    renderText(surf, tile.label, tx + tileW * 0.5, tileY + 26, {
-      size: 9.2, color: PALETTE.ink, align: 'center', weight: 1.7, tracking: 0.04,
-    });
-    renderText(surf, tile.sub, tx + tileW * 0.5, tileY + 36, {
-      size: 8.4, color: PALETTE.inkMuted, align: 'center', weight: 1.15, tracking: 0.01,
-    });
+    trackFit(
+      fitBoxText(surf, tile.label, tx + 12, tileY + 27.2, tileW - 24, 10, {
+        maxSize: 8.8, minSize: 7.8, maxLines: 1, align: 'center', color: PALETTE.ink, weight: 1.68, tracking: 0.035,
+      }),
+    );
+    trackFit(
+      fitBoxText(surf, tile.sub, tx + 12, tileY + 37.2, tileW - 24, 9.5, {
+        maxSize: 8.2, minSize: 7.4, maxLines: 1, align: 'center', color: PALETTE.inkMuted, weight: 1.15, tracking: 0.01,
+      }),
+    );
   }
 
   // ==========================================================================
@@ -2236,30 +2321,32 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
     surf.frame(hx, heroY, heroCardW, heroCardH, 1, PALETTE.rule);
     surf.rect(hx, heroY, heroCardW, 3, reg.color);
 
-    renderText(surf, `${hero.region} • ${beat.shortLabel.toUpperCase()}`, hx + 8, heroY + 7, {
-      size: 10.5, color: reg.color, weight: 1.7, tracking: 0.03,
-    });
-    drawStatusPill(surf, hero.badge, hx + heroCardW - 6, heroY + 5, 8.4);
+    trackFit(assertTextFits(surf, `${hero.region} • ${beat.shortLabel.toUpperCase()}`, hx + 8, heroY + 7, 230, {
+      size: 10.2, color: reg.color, weight: 1.7, tracking: 0.03,
+    }));
+    drawStatusPill(surf, hero.badge, hx + heroCardW - 6, heroY + 5, 8.2, 12);
 
     const artX = hx + 6;
-    const artY = heroY + 22;
-    if (hero.scene === 'hero_black_friday') drawHeroBlackFriday(surf, artX, artY, heroArtW, heroArtH);
-    else if (hero.scene === 'hero_st_petersburg') drawHeroStPetersburg(surf, artX, artY, heroArtW, heroArtH);
-    else if (hero.scene === 'hero_un_hunger') drawHeroUnHunger(surf, artX, artY, heroArtW, heroArtH);
+    const artY = heroY + 21;
+    if (hero.scene === 'hero_black_friday') drawHeroBlackFriday(surf, artX, artY, heroArtW, heroArtH, trackFit);
+    else if (hero.scene === 'hero_st_petersburg') drawHeroStPetersburg(surf, artX, artY, heroArtW, heroArtH, trackFit);
+    else if (hero.scene === 'hero_un_hunger') drawHeroUnHunger(surf, artX, artY, heroArtW, heroArtH, trackFit);
 
     trackFit(
-      fitBoxText(surf, hero.headline, hx + 8, heroY + 118, heroCardW - 16, 32, {
-        maxSize: 14.5, minSize: 12, maxLines: 2, lineHeight: 1.22, color: PALETTE.ink, weight: 1.8, tracking: 0.02,
+      fitBoxText(surf, hero.headline, hx + 8, heroY + 117.5, heroCardW - 16, 20, {
+        maxSize: 15.2, minSize: 12.0, maxLines: 1, color: PALETTE.ink, weight: 1.85, tracking: 0.02,
       }),
     );
     trackFit(
-      fitBoxText(surf, hero.subline, hx + 8, heroY + 152, heroCardW - 16, 12, {
-        maxSize: 10, minSize: 8.6, maxLines: 1, color: PALETTE.inkMid, weight: 1.2, tracking: 0.01,
+      fitBoxText(surf, hero.subline, hx + 8, heroY + 137.5, heroCardW - 16, 23, {
+        maxSize: 10.2, minSize: 8.8, maxLines: 2, lineHeight: 1.16, color: PALETTE.inkMid, weight: 1.2, tracking: 0.01,
       }),
     );
-    renderText(surf, hero.source, hx + 8, heroY + 166, {
-      size: 8.4, color: PALETTE.inkMuted, weight: 1.1, tracking: 0.01,
-    });
+    trackFit(
+      fitBoxText(surf, hero.source, hx + 8, heroY + 162.5, heroCardW - 16, 10, {
+        maxSize: 8.4, minSize: 7.6, maxLines: 1, color: PALETTE.inkMuted, weight: 1.1, tracking: 0.01,
+      }),
+    );
   }
 
   // ==========================================================================
@@ -2299,47 +2386,54 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
       const rad = 4.6 + Math.min(2.6, cnt * 0.42);
       surf.circle(px, py, rad + 1.1, PALETTE.white);
       surf.circle(px, py, rad, info.color);
-      renderText(surf, String(cnt), px, py - 3.6, {
+      trackFit(assertTextFits(surf, String(cnt), px, py - 3.6, 12, {
         size: 7.4, color: PALETTE.white, align: 'center', weight: 1.75,
-      });
+      }));
     }
   });
   surf.frame(mapX, mapY, mapW, mapH, 1, PALETTE.ruleDark);
 
-  const legX = mapX + mapW + 10;
+  const legX = mapX + mapW + 8;
   const legW = mapCardW - mapW - 20;
-  renderText(
-    surf,
-    `STORIES BY REGION (${stats.activeRegions} REGIONS • ${stats.totalStories} TOTAL)`,
-    legX,
-    band4Y + 5,
-    { size: 10, color: PALETTE.navy, weight: 1.65, tracking: 0.04 },
+  trackFit(
+    assertTextFits(
+      surf,
+      `STORIES BY REGION (${stats.activeRegions} REGIONS • ${stats.totalStories} TOTAL)`,
+      legX,
+      band4Y + 5,
+      legW,
+      { size: 9.8, color: PALETTE.navy, weight: 1.65, tracking: 0.04 },
+    ),
   );
   surf.rect(legX, band4Y + 17, legW, 1, PALETTE.rule);
-  const legColW = Math.floor(legW / 3);
+  const pillGapX = 4;
+  const pillW = Math.floor((legW - pillGapX * 2) / 3);
+  const pillH = 13.5;
   for (let i = 0; i < REGION_ORDER.length; i++) {
     const rKey = REGION_ORDER[i];
     const info = REGION_META[rKey];
     const col = i % 3;
     const row = Math.floor(i / 3);
-    const rx = legX + col * legColW;
-    const ry = band4Y + 21 + row * 12.8;
-    surf.circle(rx + 4, ry + 5, 3.6, info.color);
-    renderText(surf, info.fullName, rx + 11, ry + 0.5, {
-      size: 9.8, color: PALETTE.ink, weight: 1.25, tracking: 0.015,
-    });
-    renderText(surf, String(stats.regionCounts[rKey]), rx + legColW - 10, ry + 0.5, {
-      size: 10, color: info.color, align: 'right', weight: 1.7,
-    });
+    const rx = legX + col * (pillW + pillGapX);
+    const ry = band4Y + 20.5 + row * 15.2;
+    surf.roundRect(rx, ry, pillW, pillH, 3.0, PALETTE.paperAlt);
+    surf.roundFrame(rx, ry, pillW, pillH, 3.0, 0.85, info.color, 0.45);
+    surf.circle(rx + 6.5, ry + pillH * 0.5, 3.2, info.color);
+    trackFit(assertTextFits(surf, info.fullName, rx + 12.5, ry + 2.2, pillW - 27, {
+      size: 9.0, color: PALETTE.ink, weight: 1.3, tracking: 0.01,
+    }));
+    trackFit(assertTextFits(surf, String(stats.regionCounts[rKey]), rx + pillW - 5.5, ry + 2.0, 14, {
+      size: 9.4, color: info.color, align: 'right', weight: 1.8,
+    }));
   }
 
   // Right: DATE CHECK with NAMED exclusions
   surf.rect(dateCardX, band4Y, dateCardW, band4H, PALETTE.dateTint);
   surf.frame(dateCardX, band4Y, dateCardW, band4H, 1, PALETTE.ruleDark);
   surf.rect(dateCardX, band4Y, 4.5, band4H, PALETTE.navy);
-  renderText(surf, 'DATE CHECK • FRI 27 NOV ONLY', dateCardX + 11, band4Y + 5, {
-    size: 10.2, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
-  });
+  trackFit(assertTextFits(surf, 'DATE CHECK • FRI 27 NOV ONLY', dateCardX + 11, band4Y + 5, dateCardW - 18, {
+    size: 10.0, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
+  }));
   surf.rect(dateCardX + 11, band4Y + 17.5, dateCardW - 18, 1, PALETTE.ruleDark, 0.6);
   trackFit(
     fitBoxText(
@@ -2352,40 +2446,40 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
       { maxSize: 9.6, minSize: 8.6, maxLines: 1, color: PALETTE.ink, weight: 1.15, tracking: 0.01 },
     ),
   );
-  renderText(surf, 'EXCLUDED (25-26 NOV):', dateCardX + 11, band4Y + 34, {
-    size: 9.4, color: PALETTE.crimson, weight: 1.7, tracking: 0.02,
-  });
+  trackFit(assertTextFits(surf, 'EXCLUDED (25-26 NOV):', dateCardX + 11, band4Y + 34, 180, {
+    size: 9.2, color: PALETTE.crimson, weight: 1.7, tracking: 0.02,
+  }));
   trackFit(
     fitBoxText(
       surf,
       EXCLUDED_26NOV_EVENTS.join(' • '),
       dateCardX + 11,
-      band4Y + 46,
+      band4Y + 45.5,
       dateCardW - 17,
       22,
-      { maxSize: 9, minSize: 8.2, maxLines: 2, lineHeight: 1.16, color: PALETTE.ink, weight: 1.15, tracking: 0.01 },
+      { maxSize: 9.0, minSize: 8.2, maxLines: 2, lineHeight: 1.16, color: PALETTE.ink, weight: 1.15, tracking: 0.01 },
     ),
   );
   // Badge key row (4 mini pills)
-  const keyY = band4Y + 71;
+  const keyY = band4Y + 70.5;
   const keyLabels: readonly BadgeKind[] = ['OFFICIAL', 'CONFIRMED', 'REPORTED', 'CLAIM'];
   let keyX = dateCardX + 11;
   for (const b of keyLabels) {
     const tw = measureString(b, { size: 7.6, weight: 1.6, tracking: 0.02 });
     const pw = Math.ceil(tw + 7);
     surf.roundRect(keyX, keyY, pw, 11, 2.5, BADGE_COLORS[b]);
-    renderText(surf, b, keyX + pw * 0.5, keyY + 1.6, {
+    trackFit(assertTextFits(surf, b, keyX + pw * 0.5, keyY + 1.6, pw - 2, {
       size: 7.6, color: PALETTE.white, align: 'center', weight: 1.65, tracking: 0.02,
-    });
+    }));
     keyX += pw + 5;
   }
 
   // ==========================================================================
   // BAND 5: FEATURED ILLUSTRATED REPORTS — 14 SCENES + BEAT CARD (y = 416..626)
   // ==========================================================================
-  renderText(surf, 'FEATURED ILLUSTRATED REPORTS — 14 SCENES • 10 BEATS', MARGIN_X, 416, {
-    size: 10, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
-  });
+  trackFit(assertTextFits(surf, 'FEATURED ILLUSTRATED REPORTS — 14 SCENES • 10 BEATS', MARGIN_X, 416, 480, {
+    size: 9.8, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
+  }));
   const featY = 428;
   const featCellW = 196;
   const featCellH = 63;
@@ -2401,10 +2495,10 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
       // Slot 15: COVERAGE BY BEAT programmatic summary card
       surf.rect(cx, cy, featCellW, featCellH, PALETTE.paperAlt);
       surf.frame(cx, cy, featCellW, featCellH, 1, PALETTE.rule);
-      renderText(surf, 'COVERAGE BY BEAT (10)', cx + 7, cy + 4, {
-        size: 10.5, color: PALETTE.navy, weight: 1.7, tracking: 0.03,
-      });
-      surf.rect(cx + 7, cy + 16, featCellW - 14, 1, PALETTE.rule);
+      trackFit(assertTextFits(surf, 'COVERAGE BY BEAT (10)', cx + 7, cy + 3.5, featCellW - 14, {
+        size: 9.6, color: PALETTE.navy, weight: 1.7, tracking: 0.03,
+      }));
+      surf.rect(cx + 7, cy + 14.5, featCellW - 14, 1, PALETTE.rule);
       const beatPairs: readonly (readonly [BeatKey, number])[] = [
         ['Politics', stats.beatCounts.Politics],
         ['Economy', stats.beatCounts.Economy],
@@ -2421,15 +2515,15 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
         const [bKey, cnt] = beatPairs[i];
         const bCol = i % 2;
         const bRow = Math.floor(i / 2);
-        const bx = cx + 7 + bCol * 95;
-        const by = cy + 19 + bRow * 8.8;
-        surf.circle(bx + 3, by + 3.5, 2.6, BEAT_META[bKey].color);
-        renderText(surf, BEAT_META[bKey].shortLabel, bx + 8, by, {
-          size: 8.4, color: PALETTE.ink, weight: 1.2, tracking: 0.01,
-        });
-        renderText(surf, String(cnt), bx + 88, by, {
-          size: 8.6, color: BEAT_META[bKey].color, align: 'right', weight: 1.7,
-        });
+        const bx = cx + 7 + bCol * 94;
+        const by = cy + 16.5 + bRow * 9.0;
+        surf.circle(bx + 3, by + 3.8, 2.5, BEAT_META[bKey].color);
+        trackFit(assertTextFits(surf, BEAT_META[bKey].shortLabel, bx + 8, by, 70, {
+          size: 7.9, color: PALETTE.ink, weight: 1.25, tracking: 0.01,
+        }));
+        trackFit(assertTextFits(surf, String(cnt), bx + 87, by, 14, {
+          size: 8.2, color: BEAT_META[bKey].color, align: 'right', weight: 1.75,
+        }));
       }
       continue;
     }
@@ -2437,20 +2531,20 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
     const reg = REGION_META[sc.region];
     surf.rect(cx, cy, featCellW, featCellH, PALETTE.card);
     surf.frame(cx, cy, featCellW, featCellH, 1, PALETTE.rule);
-    surf.rect(cx, cy, featCellW, 2.5, reg.color);
-    renderText(surf, sc.region, cx + 5, cy + 5, {
-      size: 10, color: reg.color, weight: 1.7, tracking: 0.03,
-    });
-    drawStatusPill(surf, sc.badge, cx + featCellW - 4, cy + 4.5, 8.0);
-    drawSmallScene(surf, sc.scene as SmallSceneKind, cx + 5, cy + 17, 42, reg.color);
+    surf.rect(cx, cy, featCellW, 2.2, reg.color);
+    trackFit(assertTextFits(surf, sc.region, cx + 5, cy + 3.8, 100, {
+      size: 9.2, color: reg.color, weight: 1.7, tracking: 0.03,
+    }));
+    drawStatusPill(surf, sc.badge, cx + featCellW - 4, cy + 3.2, 7.4, 10.6);
+    drawSmallScene(surf, sc.scene as SmallSceneKind, cx + 5, cy + 17.5, 42, reg.color);
     trackFit(
-      fitBoxText(surf, sc.headline, cx + 52, cy + 16, featCellW - 57, 26, {
-        maxSize: 11, minSize: 9.5, maxLines: 2, lineHeight: 1.2, color: PALETTE.ink, weight: 1.7, tracking: 0.015,
+      fitBoxText(surf, sc.headline, cx + 52, cy + 17.0, featCellW - 57, 23.5, {
+        maxSize: 10.4, minSize: 8.8, maxLines: 2, lineHeight: 1.15, color: PALETTE.ink, weight: 1.7, tracking: 0.015,
       }),
     );
     trackFit(
-      fitBoxText(surf, sc.detail, cx + 52, cy + 41, featCellW - 57, 20, {
-        maxSize: 9.2, minSize: 8.2, maxLines: 2, lineHeight: 1.1, color: PALETTE.inkMid, weight: 1.15, tracking: 0.01,
+      fitBoxText(surf, sc.detail, cx + 52, cy + 42.2, featCellW - 57, 18.8, {
+        maxSize: 8.6, minSize: 7.8, maxLines: 2, lineHeight: 1.12, color: PALETTE.inkMid, weight: 1.15, tracking: 0.01,
       }),
     );
   }
@@ -2458,9 +2552,9 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
   // ==========================================================================
   // BAND 6: GLOBAL WIRE BRIEFS — 23 BRIEFS + BADGE AUDIT (y = 630..886)
   // ==========================================================================
-  renderText(surf, 'GLOBAL WIRE BRIEFS — 23 STORIES • ALL 12 REGIONS', MARGIN_X, 630, {
-    size: 10, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
-  });
+  trackFit(assertTextFits(surf, 'GLOBAL WIRE BRIEFS — 23 STORIES • ALL 12 REGIONS', MARGIN_X, 630, 480, {
+    size: 9.8, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
+  }));
   const wireY = 642;
   const wireCellW = 246;
   const wireCellH = 38;
@@ -2476,15 +2570,26 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
       // Slot 24: STATUS BADGE AUDIT programmatic tally card
       surf.rect(cx, cy, wireCellW, wireCellH, PALETTE.paperAlt);
       surf.frame(cx, cy, wireCellW, wireCellH, 1, PALETTE.rule);
-      renderText(surf, 'STATUS BADGE AUDIT', cx + 7, cy + 3.5, {
-        size: 10, color: PALETTE.navy, weight: 1.7, tracking: 0.03,
-      });
-      renderText(surf, `${stats.officialCount} OFFICIAL • ${stats.confirmedCount} CONFIRMED`, cx + 7, cy + 15.5, {
-        size: 8.8, color: PALETTE.ink, weight: 1.3, tracking: 0.01,
-      });
-      renderText(surf, `${stats.reportedCount} REPORTED • ${stats.claimCount} CLAIM • ${stats.unverifiedCount} UNVERIFIED`, cx + 7, cy + 26.5, {
-        size: 8.8, color: PALETTE.ink, weight: 1.3, tracking: 0.01,
-      });
+      trackFit(assertTextFits(surf, 'STATUS BADGE AUDIT', cx + 7, cy + 3.2, wireCellW - 14, {
+        size: 9.4, color: PALETTE.navy, weight: 1.7, tracking: 0.03,
+      }));
+      surf.rect(cx + 7, cy + 13.8, wireCellW - 14, 1, PALETTE.rule);
+      surf.circle(cx + 10.5, cy + 19.8, 2.4, BADGE_COLORS.OFFICIAL);
+      trackFit(assertTextFits(surf, `${stats.officialCount} OFFICIAL`, cx + 16, cy + 16.0, 88, {
+        size: 8.4, color: PALETTE.ink, weight: 1.4, tracking: 0.01,
+      }));
+      surf.circle(cx + 112.5, cy + 19.8, 2.4, BADGE_COLORS.CONFIRMED);
+      trackFit(assertTextFits(surf, `${stats.confirmedCount} CONFIRMED`, cx + 118, cy + 16.0, 120, {
+        size: 8.4, color: PALETTE.ink, weight: 1.4, tracking: 0.01,
+      }));
+      surf.circle(cx + 10.5, cy + 30.8, 2.4, BADGE_COLORS.REPORTED);
+      trackFit(assertTextFits(surf, `${stats.reportedCount} REPORTED`, cx + 16, cy + 27.0, 82, {
+        size: 8.4, color: PALETTE.ink, weight: 1.4, tracking: 0.01,
+      }));
+      surf.circle(cx + 95.5, cy + 30.8, 2.4, BADGE_COLORS.CLAIM);
+      trackFit(assertTextFits(surf, `${stats.claimCount} CLAIM • ${stats.unverifiedCount} UNVERIFIED`, cx + 101, cy + 27.0, 140, {
+        size: 8.4, color: PALETTE.ink, weight: 1.4, tracking: 0.01,
+      }));
       continue;
     }
     const wb = WIRE_BRIEFS[slot];
@@ -2492,20 +2597,20 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
     const beat = BEAT_META[wb.beat];
     surf.rect(cx, cy, wireCellW, wireCellH, PALETTE.card);
     surf.frame(cx, cy, wireCellW, wireCellH, 1, PALETTE.rule);
-    surf.rect(cx, cy, wireCellW, 2, reg.color);
-    drawBeatIcon(surf, wb.beat, cx + 10, cy + 8.5, beat.color);
-    renderText(surf, `${wb.region} • ${beat.shortLabel.toUpperCase()}`, cx + 19, cy + 4.5, {
-      size: 9.5, color: reg.color, weight: 1.6, tracking: 0.02,
-    });
-    drawStatusPill(surf, wb.badge, cx + wireCellW - 4, cy + 3.5, 8.0);
+    surf.rect(cx, cy, wireCellW, 1.8, reg.color);
+    drawBeatIcon(surf, wb.beat, cx + 9.5, cy + 7.8, beat.color);
+    trackFit(assertTextFits(surf, `${wb.region} • ${beat.shortLabel.toUpperCase()}`, cx + 18, cy + 3.8, 160, {
+      size: 8.5, color: reg.color, weight: 1.6, tracking: 0.02,
+    }));
+    drawStatusPill(surf, wb.badge, cx + wireCellW - 4, cy + 2.8, 7.2, 10.2);
     trackFit(
-      fitBoxText(surf, wb.headline, cx + 6, cy + 14.5, wireCellW - 12, 12, {
-        maxSize: 10.4, minSize: 8.6, maxLines: 1, color: PALETTE.ink, weight: 1.7, tracking: 0.015,
+      fitBoxText(surf, wb.headline, cx + 6, cy + 15.0, wireCellW - 12, 10.8, {
+        maxSize: 9.8, minSize: 8.6, maxLines: 1, color: PALETTE.ink, weight: 1.7, tracking: 0.015,
       }),
     );
     trackFit(
-      fitBoxText(surf, wb.detail, cx + 6, cy + 27, wireCellW - 12, 10, {
-        maxSize: 8.8, minSize: 7.6, maxLines: 1, color: PALETTE.inkMid, weight: 1.15, tracking: 0.01,
+      fitBoxText(surf, wb.detail, cx + 6, cy + 27.2, wireCellW - 12, 9.5, {
+        maxSize: 8.6, minSize: 7.8, maxLines: 1, color: PALETTE.inkMid, weight: 1.15, tracking: 0.01,
       }),
     );
   }
@@ -2516,30 +2621,32 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
   const tlY = 890;
   const tlH = 46;
   surf.rect(MARGIN_X, tlY, CONTENT_W, tlH, PALETTE.paperAlt);
+  surf.rect(MARGIN_X + 4, tlY + 1, CONTENT_W - 5, 11.8, parseHex('#E5E1D6'));
+  surf.line(MARGIN_X + 4, tlY + 12.8, MARGIN_X + CONTENT_W - 1, tlY + 12.8, 0.8, PALETTE.rule);
   surf.frame(MARGIN_X, tlY, CONTENT_W, tlH, 1, PALETTE.rule);
   surf.rect(MARGIN_X, tlY, 4, tlH, PALETTE.navy);
-  renderText(surf, 'FRIDAY 27 NOV 2026 — THE DAY IN UTC', MARGIN_X + 12, tlY + 4, {
-    size: 11, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
-  });
-  renderText(surf, 'Times approximate where marked *', MARGIN_X + CONTENT_W - 10, tlY + 4, {
-    size: 10, color: PALETTE.inkMuted, align: 'right', weight: 1.1,
-  });
+  trackFit(assertTextFits(surf, 'FRIDAY 27 NOV 2026 — THE DAY IN UTC', MARGIN_X + 12, tlY + 2.4, 380, {
+    size: 9.2, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
+  }));
+  trackFit(assertTextFits(surf, 'Times approximate where marked *', MARGIN_X + CONTENT_W - 10, tlY + 2.8, 260, {
+    size: 8.6, color: PALETTE.inkMuted, align: 'right', weight: 1.15,
+  }));
   const axisX0 = MARGIN_X + 76;
   const axisX1 = MARGIN_X + CONTENT_W - 76;
-  const axisY = tlY + 30;
+  const axisY = tlY + 29.2;
   surf.line(axisX0, axisY, axisX1, axisY, 1.4, PALETTE.navy, 0.85);
   for (let i = 0; i < UTC_TIMELINE.length; i++) {
     const node = UTC_TIMELINE[i];
     const nx = axisX0 + (i * (axisX1 - axisX0)) / (UTC_TIMELINE.length - 1);
     const reg = REGION_META[node.region];
-    surf.circle(nx, axisY, 4.6, reg.color);
-    surf.circle(nx, axisY, 2.0, PALETTE.white);
-    renderText(surf, node.utc, nx, tlY + 16, {
-      size: 10.5, color: PALETTE.ink, align: 'center', weight: 1.7,
-    });
-    renderText(surf, node.label, nx, tlY + 34.5, {
-      size: 10.5, color: PALETTE.inkMid, align: 'center', weight: 1.25,
-    });
+    surf.circle(nx, axisY, 3.8, reg.color);
+    surf.circle(nx, axisY, 1.7, PALETTE.white);
+    trackFit(assertTextFits(surf, node.utc, nx, tlY + 14.3, 120, {
+      size: 9.2, color: PALETTE.ink, align: 'center', weight: 1.7,
+    }));
+    trackFit(assertTextFits(surf, node.label, nx, tlY + 34.8, 155, {
+      size: 9.2, color: PALETTE.inkMid, align: 'center', weight: 1.3,
+    }));
   }
 
   // ==========================================================================
@@ -2559,17 +2666,18 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
     const mx = MARGIN_X + i * (modW + modGap);
     surf.rect(mx, modY, modW, modH, PALETTE.card);
     surf.frame(mx, modY, modW, modH, 1, PALETTE.rule);
-    renderText(surf, mod.title, mx + 8, modY + 3.5, {
-      size: 10, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
-    });
+    surf.rect(mx, modY, modW, 2, PALETTE.navy);
+    trackFit(assertTextFits(surf, mod.title, mx + 8, modY + 4.2, modW - 16, {
+      size: 9.5, color: PALETTE.navy, weight: 1.7, tracking: 0.04,
+    }));
     trackFit(
-      fitBoxText(surf, mod.line1, mx + 8, modY + 15.5, modW - 16, 12, {
-        maxSize: 10.5, minSize: 8.8, maxLines: 1, color: PALETTE.ink, weight: 1.35, tracking: 0.01,
+      fitBoxText(surf, mod.line1, mx + 8, modY + 16.5, modW - 16, 11.5, {
+        maxSize: 10.2, minSize: 8.6, maxLines: 1, color: PALETTE.ink, weight: 1.35, tracking: 0.01,
       }),
     );
     trackFit(
-      fitBoxText(surf, mod.line2, mx + 8, modY + 28, modW - 16, 12, {
-        maxSize: 10.5, minSize: 8.8, maxLines: 1, color: PALETTE.ink, weight: 1.35, tracking: 0.01,
+      fitBoxText(surf, mod.line2, mx + 8, modY + 29.2, modW - 16, 11.5, {
+        maxSize: 10.2, minSize: 8.6, maxLines: 1, color: PALETTE.ink, weight: 1.35, tracking: 0.01,
       }),
     );
   }
@@ -2578,15 +2686,27 @@ function renderBroadsheet(): { surface: RasterSurface; metrics: RenderMetrics } 
   // BAND 9: FOOTER (y = 988..1018)
   // ==========================================================================
   surf.rect(MARGIN_X, 988, CONTENT_W, 1.5, PALETTE.ink);
-  renderText(surf, 'Sources: AP, Reuters, BBC, NPR, Bloomberg, NRF, Adobe, UN FAO/WFP, BoM, Microsoft (verified Fri 27 Nov 2026). [CLAIM] = attributed assertion.', MARGIN_X, 992.5, {
-    size: 10.5, color: PALETTE.ink, weight: 1.15, tracking: 0.01,
-  });
-  renderText(
-    surf,
-    `FRIDAY, 27 NOVEMBER 2026 • ${stats.totalStories} STORIES • ${stats.activeRegions} REGIONS • ${stats.totalScenes} SCENES (3 BIG + 14 SMALL) • ${stats.activeBeats} BEATS • ${stats.claimCount} CLAIM / ${stats.unverifiedCount} UNVERIFIED`,
-    CANVAS_W * 0.5,
-    1005.5,
-    { size: 10, color: PALETTE.inkMuted, align: 'center', weight: 1.2, tracking: 0.02 },
+  trackFit(
+    fitBoxText(
+      surf,
+      'Sources: AP, Reuters, BBC, NPR, Bloomberg, NRF, Adobe, UN FAO/WFP, BoM, Microsoft (verified Fri 27 Nov 2026). [CLAIM] = attributed assertion.',
+      MARGIN_X,
+      992.5,
+      CONTENT_W,
+      12,
+      { maxSize: 10.5, minSize: 8.8, maxLines: 1, color: PALETTE.ink, weight: 1.15, tracking: 0.01 },
+    ),
+  );
+  trackFit(
+    fitBoxText(
+      surf,
+      `FRIDAY, 27 NOVEMBER 2026 • ${stats.totalStories} STORIES • ${stats.activeRegions} REGIONS • ${stats.totalScenes} SCENES (3 BIG + 14 SMALL) • ${stats.activeBeats} BEATS • ${stats.claimCount} CLAIM / ${stats.unverifiedCount} UNVERIFIED`,
+      MARGIN_X,
+      1005.5,
+      CONTENT_W,
+      12,
+      { maxSize: 10.0, minSize: 8.6, maxLines: 1, align: 'center', color: PALETTE.inkMuted, weight: 1.2, tracking: 0.02 },
+    ),
   );
 
   return {
