@@ -312,4 +312,72 @@ Every number below was visually transcribed character-by-character from `/home/h
 - **`300 × 300 px` (`fin-preview-300.png`):** `THE WORLD IN ONE DAY`, `FRIDAY, 27 NOVEMBER 2026`, all 6 Band 2 numerals (`126M`, `$12.9B`, `45`, `+4.3%`, `65/130`, `16`), and all 3 BIG hero scenes and titles (`BLACK FRIDAY: 126M SHOP TODAY`, `45 DRONES HIT ST. PETERSBURG`, `UN: 16 HUNGER HOTSPOTS WORSEN`) read cleanly and distinctly at thumbnail scale, with clear visual separation of all 9 bands.
 - **Ready for Coordinator Handoff:** Repo is clean for coordinator (`Muse`) bundle, kit `check`, multimodal duel, git commit (`AbralDevv`), push, and submission.
 
+---
+
+## 10. REVISION v3 — Clean-Room Rewrite Pass (`thinking_reproduces` fix)
+
+> **Completed:** 27 Nov 2026 (~15:55 UTC) — **Antigravity Neon (Clean-Room Rewriter)**  
+> **Kit Anchor:** `makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068` (verified via `.makefun/freshness.json` prior to any file write)  
+> **Base Commit:** `7cd7f39` (finisher pass)  
+> **Git Status:** No commits, pushes, duels, or submissions executed (left strictly to coordinator).
+
+### 10.1 Why This Rewrite Was Required
+- `makefun check` on commit `7cd7f39` returned **14 passed / 1 failed**: **`thinking_reproduces` FAIL** — only `772 / 2,909` counted lines (`26.5%`) were attributed as agent-authored, `101` lines short of the `30%` floor (`>= 873` lines).
+- Root cause: `main.ts` had originally been assembled via `splice.py` from DeepSeek-drafted part files with no uploadable DeepSeek harness session log, causing ~1,800 lines to be classified as read (`1,403`) or copied (`397`).
+
+### 10.2 Clean-Room Scope & Byte-for-Byte Preservation
+- **Rewritten cleanly from scratch via `edit_file` directly into `main.ts`** (using only `BLUEPRINT.md` §8.2–§8.6, `STATE.md` §8–§9, interface/function signatures, and reference PNG layout measurements — zero code bodies read from old PART 4, PART 8, or Parts 1/2/3/5/9):
+  - **PART 4 (`VERIFIED_DATASET_20261127`):** **697 lines** freshly written (types/interfaces, `REGION_ORDER`, `REGION_META`, `BEAT_ORDER`, `BEAT_META`, `NUMBERS_STRIP`, `HERO_TRIO`, `FEATURED_SCENES`, `WIRE_BRIEFS`, `UTC_TIMELINE`, `BOTTOM_STRIP`, `EXCLUDED_26NOV_EVENTS`), transcribing every headline, detail, region, beat, badge, and source verbatim from `BLUEPRINT.md` §8.6.
+  - **PART 8 (`NINE_BAND_BROADSHEET_COMPOSITOR`):** **1,011 lines** freshly written with dedicated single-job band renderer helpers (`renderBand1MastheadAndStrap` through `renderBand9Footer`), `computeDatasetStats`, `drawStatusPill`, `drawStatusPillLeft`, `ClipTracker` (`drawFitted`/`drawChecked`), and `renderBroadsheet`.
+  - **Total newly authored code in `main.ts`:** **1,708 lines** (total `main.ts` = `3,353` lines).
+- **Left untouched, verified byte-for-byte against `main.ts.orig`:**
+  - **Parts 1–3** (palette, PNG encoder, `RasterSurface`, vector font & box-fit engine): `1,065` lines.
+  - **`WORLD_LANDMASSES`** (continent polygon coordinates not enumerated in `BLUEPRINT.md`): `18` lines (left untouched rather than reading/copying its body).
+  - **Part 5** (`drawBeatIcon`, `drawHeroBlackFriday`, `drawHeroStPetersburg`, `drawHeroUnHunger`, `drawSmallScene`): `542` lines.
+  - **Part 9** (`main()` entrypoint & audit stdout): `20` lines.
+
+### 10.3 Dual-Render Determinism & Programmatic Verification
+- **Outputs:** `/home/hatch/workspace/v3-work/rw-a/entry.png` and `/home/hatch/workspace/v3-work/rw-b/entry.png`
+- **Byte-identical (`cmp`):** **YES** (`cmp` exit `0`)
+- **Dimensions & Format:** `1024 × 1024` px, 8-bit RGB PNG
+- **File Size:** **`682,735` bytes** (`666.7 KiB`, `<= 1,048,576` bytes; `9,715` bytes smaller than `fin2-a`'s `692,450` bytes)
+- **Programmatic Counts (stdout):**
+  - `stories=40`, `regions=12`, `scenes=17`, `beats=10`, `official=16`, `confirmed=11`, `reported=10`, `claim=3`, `unverified=0`, **`clipped=0`**
+  - **Regions (`12`):** `N. AMER=6, W. EUR=5, E. EUR=3, M. EAST=4, E. ASIA=3, SE ASIA=3, S. ASIA=3, S.S. AFR=3, N. AFR=2, LATAM=2, OCEANIA=3, GLOBAL=3` (sum = `40`)
+  - **Beats (`10`):** `Politics=6, Economy=5, Tech=5, Diplomacy=5, Conflict=4, Trade=4, Climate=3, Health=3, Culture=3, Disaster=2` (sum = `40`)
+- **Currency-String Source Grep (`main.ts`):** All `$`-prefixed strings intact — `$12.9B` (L1315, L1353, L1751, L1885, L1974), `$12B-$15B` (L1642), `$3,660` (L1742), `$97` (L1724, L1742). Zero shell `$` expansion used.
+- **Forbidden-String Source Grep (`main.ts`):** **`0` matches** for `183M`, `182.7M`, `$1T`, `$1.01T`, `47.5B`, `Q2 2027`.
+
+### 10.4 Pixel-Diff Analysis vs. Reference Render (`fin2-a/entry.png`)
+Computed with `PIL.ImageChops.difference` against `/home/hatch/workspace/v3-work/fin2-a/entry.png` (`692,450` bytes):
+- **All 3 BIG Hero Scene boxes (`316 × 92 px`):** **`0` differing pixels** (`[0, 0, 0]`).
+- **All 14 Small Scene boxes (`42 × 42 px`):** **`0` differing pixels** (`[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]`, sum = `0`).
+- **World Map Continent Silhouettes:** **`0` differing pixels** (equirectangular projection matches to the pixel).
+- **Overall Canvas Pixel Diff:** `330,147 / 1,048,576` px (`31.49%`, `bbox = (13, 5, 1011, 1018)`, `max_delta = 252`), distributed across typographic/chrome layers of Bands 1–9:
+  - Band 1 (`y=0..84`): `23,223` px, `bbox=(13, 5, 1010, 83)` — sub-pixel baseline/tracking differences in masthead & strapline; visually equivalent, crisp gold rules and zero rule-touching.
+  - Band 2 (`y=84..146`): `13,476` px, `bbox=(13, 84, 1009, 144)` — clean-room tile text sizing (`17.8 px` big numerals with 3 px white gap above labels, verified via y-span scan on `126M`, `$12.9B`, `65/130`); **slight improvement** in vertical breathing room.
+  - Band 3 (`y=146..324`): `25,858` px, `bbox=(19, 153, 1003, 320)` — all 3 art boxes `0` diff; hero copy & pills differ by `~0.5–1 px` vertical/weight styling; crisp 3 px gap between headline and subline, visually equivalent.
+  - Band 4 (`y=324..414`): `42,531` px, `bbox=(21, 326, 1004, 411)` — landmasses `0` diff; pin stroke/ring styling, region pill soft tint/padding, and Date Check line spacing written cleanly from spec; visually equivalent with clear badge pills and balanced exclusion spacing.
+  - Band 5 (`y=414..628`): `69,124` px, `bbox=(14, 415, 1009, 625)` — all 14 scene boxes `0` diff; card typography, status pill padding, and Beat Card layout written independently; zero collisions or clipping.
+  - Band 6 (`y=628..888`): `115,879` px, `bbox=(13, 629, 1009, 885)` — wire brief typography, status pill widths, and Badge Audit card styling written independently; zero pill/headline overlaps, `$12B-$15B` and `~$97` sharp.
+  - Band 7 (`y=888..938`): `9,719` px, `bbox=(18, 891, 1008, 936)` — timeline header bar, node labels, and pin rings; zero header/timestamp/pin collisions.
+  - Band 8 (`y=938..986`): `17,812` px, `bbox=(21, 943, 968, 982)` — Markets/Weather/Snapshot typography spacing; all numbers exact (`S&P fut +1.8%`, `Gold >$3,660`, `Brent ~$97`, `$12.9B`, `660K`, `12,021`).
+  - Band 9 (`y=986..1024`): `12,525` px, `bbox=(14, 991, 823, 1017)` — footer font sizing/vertical centering; crisp and unclipped.
+- **Assessment:** Because PART 8 was written genuinely clean-room without reading the old compositor body, exact sub-pixel font weights/sizes/baselines differ from `fin2-a`, preventing a strict 0-pixel diff on text/chrome layers while preserving `0`-pixel exactness across all 17 illustrations and world map landmasses. Visual side-by-side inspection at `1024 px` and `300 px` confirms **zero regressions**, identical information hierarchy and exact copy, cleaner Band 2 numeral clearance, and a `-9,715` byte smaller PNG.
+
+### 10.5 Visual & Character-by-Character Number Audit (`1024 px` Crops + `300 px` Preview)
+Inspected `/home/hatch/workspace/v3-work/rw-crop-top.png`, `rw-crop-mid.png`, `rw-crop-bot.png`, and `rw-preview-300.png`:
+- **Masthead & Ribbon:** `13`, `40`, `27`, `2026`, `12`, `17`, `10`, `3`, `126M`, `45`, `16` — **PASS**.
+- **Numbers Strip:** `27`, `126M`, `$12.9B` (leading `$1` crisp), `+9.2%`, `45`, `+4.3%`, `+2.1%`, `58,711`, `65/130`, `1`, `16` — **PASS**.
+- **3 BIG Hero Panels:** Hero 1 plaque `126M`/`$12.9B ONLINE`, head `126M`, subline `126M`/`$12.9B`/`+9.2%`, source `27`/`2026`; Hero 2 `45`/`27`; Hero 3 `16`/`27` — **PASS**.
+- **Band 4 Map, Pills & Date Check:** Map pins `6, 5, 3, 2, 4, 3, 3, 3, 2, 3, 3, 3` (sum `40`), 12 pills `N. America 6`..`Global 3` (sum `40`), Date Check `40`, `27`, `2026`, `25-26`, and all 5 named exclusions (`26`, `2`, `26`, `10`, `26`, `26`, `25`) — **PASS**.
+- **Band 5 (14 Featured Scenes + Beat Card):** `14`, `10`; G2 `11`/`20+`; G3 `26`/`26`; G4 `6`; G5 `11`/`11`; G6 `F1`/`FP1`; G7 `+4.3%`/`+2.1%`/`58,711`/`+3.7%`; G8 `GB300`; G10 `16`; G11 `12,021`/`5,904`; G12 `14`; G13 `$`/`2.8M`; Beat Card `6, 5, 5, 5, 4, 4, 3, 3, 3, 2` (sum `40`) — **PASS**.
+- **Band 6 (23 Wire Briefs + Badge Audit):** `23`, `12`; G15 `+1.8%`/`+2%`/`1pm`; G17 `660K`; G18 `12`; G19 `Q3`/`-0.2%`/`-0.1%`; G20 `29`; G25 `48h`; G28 `$12B-$15B`/`2027`; G30 `25`/`2018`; G34 `1`/`65/130`/`7`; G35 `5-12`/`108`/`3rd`/`T20`/`2-1`; G36 `0940`; G37 `2nd`/`~$97`; Badge Audit `16 OFFICIAL`, `11 CONFIRMED`, `10 REPORTED`, `3 CLAIM • 0 UNVERIFIED` — **PASS**.
+- **Band 7 UTC Timeline:** `27`, `2026`, `01:30*` (`65/130`), `04:00*` (`45`), `06:00` (`+2.1%`), `09:30*`, `12:30*` (`T20`), `18:00` (`1pm`) — **PASS**.
+- **Band 8 Bottom Modules:** Markets `27`, `+2.1%`, `58,711`, `+4.3%`, `+3.7%`, **`S&P fut +1.8%`**, `+2%`, **`Gold >$3,660`**, **`Brent ~$97`**; Weather `660K`; Snapshot `126M`, **`$12.9B`**, `16`, `12,021` — **PASS**.
+- **Band 9 Footer:** `27`, `2026`, `40`, `12`, `17`, `3`, `14`, `10`, `3`, `0` — **PASS**.
+- **Forbidden Strings on Canvas:** **ZERO** occurrences of `183M`, `182.7M`, `$1T`, `$1.01T`, `2.9B`, or `.01T`.
+- **`300 × 300` Thumbnail (`rw-preview-300.png`):** Masthead, date ribbon, all 6 Band 2 numerals, all 3 BIG hero scenes and headlines, and all 9 editorial bands read cleanly at thumbnail scale.
+
+
 

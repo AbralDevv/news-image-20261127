@@ -123,4 +123,4 @@ MAKEFUN_OUTPUT_DIR=./out-b node main.ts
 cmp ./out-a/entry.png ./out-b/entry.png && echo "Byte-identical!"
 ```
 
-Expected output: `1024x1024` RGB8 PNG (`692,450` bytes, `<= 1,048,576` bytes), `stories=40, regions=12, scenes=17, beats=10, official=16, confirmed=11, reported=10, claim=3, unverified=0, clipped=0`, byte-identical across runs.
+Expected output: `1024x1024` RGB8 PNG (`682,735` bytes, `<= 1,048,576` bytes), `stories=40, regions=12, scenes=17, beats=10, official=16, confirmed=11, reported=10, claim=3, unverified=0, clipped=0`, byte-identical across runs.
