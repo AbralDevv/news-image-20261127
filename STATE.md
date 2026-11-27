@@ -172,3 +172,72 @@ Inspecting the initial rendered `entry.png` (`1024 × 1024`) and downscaled `pre
 - **Visual Inspection Verdict (`1024 px` & `300 px`):**
   - **1024 × 1024 px:** All 7 bands render cleanly with zero clipped or garbled glyphs, zero overlapping cells, clean 2-line wrapping on Date Check bullet 1 and `#13` detail, crisp new scenes (`black_friday_hero`, `wall_street`, `spain_vote`, `heatwave`), and consistent programmatic totals across masthead, map pins/legend, beat card, and footer.
   - **300 × 300 px (`preview-300.png`):** Masthead (`THE WORLD IN ONE DAY`), navy date ribbon (`FRIDAY, 27 NOVEMBER 2026`), hero scene silhouettes (bags, cart, `SALE` tag, giant `183M`), and lead headline (`BLACK FRIDAY: 183M SHOPPERS` / `126M OUT TODAY; $1T SEASON`) all remain immediately legible at thumbnail scale. Zero defects requiring re-render.
+
+---
+
+## 8. REVISION v3 — Blueprint Revisi Ke-2 (analysis before build)
+
+> **Written:** 27 Nov 2026 (~21:45 WIB / 14:45 UTC) — **Antigravity Neon (Blueprint Architect)**  
+> **Trigger:** 21:36 WIB Gemini/Neon 2-way duel loss (`0–2`, margin 2 both directions) of Revisi-1 (`e3de0643`) vs v4.1, plus 21:33–21:35 WIB real-image cross-check of 12–0 Top 1–3 leaders (`#1 @mang` 38 stories, `#2 @axzeesix` 36 stories, `#3 @alpha-zett "Honest Meridian"`).  
+> **Rule:** Analysis & live Tier-1 verification completed BEFORE any `main.ts` build (no code touched in this session).
+
+### 8.1 Analysis Before Build (3 Mandatory Points)
+
+#### (1) GAP
+- **Contradictory multi-day hero (Criteria #1, #3, #4):** Revisi-1 headlined `BLACK FRIDAY: 183M SHOPPERS / 126M OUT TODAY; $1T SEASON` while its own subline admitted `183M` is the 5-day Thanksgiving weekend total and `$1.01T` is the 2-month Nov–Dec holiday forecast. Multi-day projections presented as Friday headlines broke Criterion #3 and Criterion #4.
+- **Garbled / left-clipped numbers in render (Criteria #3, #5):** Duel verdict read `"2.9B online"` (instead of `$12.9B online`) and `"season .01T"` (instead of `$1.01T`) — missing leading `$1` characters, compounded by `main.ts` rendering a 40-char telemetry line via raw `renderText` at `9.4 px` (`scaleX: 0.92`) with no width-fit assertion, thin `$`+`1` strokes, and shell `$1` expansion risk if unquoted strings ever enter build scripts.
+- **Flat 5×8 spreadsheet layout vs. Top 1–3 winners (Criteria #2, #3, #5):** Revisi-1 had no "Day in Numbers" strip, only 1 retail hero above 39 tiny uniform cells, and a bare "zero pre-13 Nov" attestation. Top 1–3 winners (all 12–0) lead with a big **Day in Numbers strip**, **3 BIG hero scenes** on top, ~10–14 small scenes, region pills + map with pins, UTC timeline, an explicit **DATE CHECK that NAMES excluded 26 Nov events**, and clean epistemic status badges (`OFFICIAL / CONFIRMED / REPORTED / CLAIM`). Our v4.1 baseline ranked only `#17,609 / 25,527` in 1126 — beating it proves nothing.
+- **12+ pre-27 Nov / unverified leaks caught inside Revisi-1 via live verification (Criterion #1):** Live web verification exposed that Revisi-1 still carried: `#2` Trump "fake GDP" post (**26 Nov**), `#4` Judge Cooper birthright ruling (**25 Nov**), `#5` Iowa 5-ton lead blast (**25 Nov**), `#10` Spain Canary Islands 120 UME mobilization (**26 Nov**), `#14` Ukraine Savasleyka 5 warplanes (**24–25 Nov**, announced **25 Nov**), `#15` Netanyahu Mossad Doha team (**unverified for 27 Nov**), `#16` Iraq Kurdistan borders closed (**26 Nov**), `#18` USTR Section 301 announcement (**25 Nov**), `#20` HK Tai Po 1st anniversary (**26 Nov**), `#21` China Fujian barge bridge (**1 Nov – mid-Nov**), `#22` Indonesia Bogor mine flood (**23 Nov**), `#23` Thailand Bangchak blast & 4-unit shutdown (**26 Nov**), `#30` South Africa pilot crash in DRC (**22 Nov**), and `#34` Peru solar (**19–27 Nov**).
+
+#### (2) IMPROVE
+- **Lead Hero:** Switch to a **3-BIG-Hero Triptych** led by clean Friday-only **Hero 1 (`BLACK FRIDAY: 126M SHOP TODAY` — NRF `126M` Fri + Adobe `$12.9B` online Fri est.; `183M` and `$1.01T` completely purged)**, balanced globally by **Hero 2 (`45 DRONES HIT ST. PETERSBURG` — Fri AM swarm halting Pulkovo Airport & hitting Tula plant)** and **Hero 3 (`UN: 16 HUNGER HOTSPOTS WORSEN` — FAO/WFP Fri release)**.
+- **Numbers Strip:** Add a dedicated 6-tile **"THE DAY IN NUMBERS" strip** of strictly Friday-only verified figures (`126M`, `$12.9B`, `45`, `+4.3%`, `65/130`, `16`) with `>= 12 px` inner L/R padding (`>= 26 px` from outer canvas edges) and hard `6-char` numeral caps.
+- **Layout Overhaul:** Replace the flat 5×8 grid with 9 editorial bands (`1024 × 1024`, `MARGIN_X = 14`, `CONTENT_W = 996` dividing evenly into 6/5/4/3 integer columns): Masthead + Date Ribbon + 3-Story Strapline → 6-Tile Numbers Strip → 3 BIG Hero Scenes (`316 × 92 px` art) → Map + 12 Region Pills + Named-Exclusion `DATE CHECK` → 14 Illustrated Small Scenes (`42 × 42 px` + 10-Beat Card) → 23 Wide 4-Col Wire Briefs (`246 × 38 px` + Status Badge Audit Card) → UTC Timeline → Markets/Weather/Snapshot → Footer.
+- **Dataset & Badges:** Purge all 14 pre-27 Nov / weak slots from Revisi-1; lock 40 live-verified Friday 27 Nov stories across **12 regions** (all `>= 2`), **10 beats** (max `15.0% < 20%`), **17 scenes** (3 BIG + 14 small covering all 12 regions & 10 beats), and full 4-tier status badges (`16 OFFICIAL`, `11 CONFIRMED`, `10 REPORTED`, `3 CLAIM`, `0 UNVERIFIED`).
+
+#### (3) CHANGE HOW WE BUILD
+- **Verify-first date lock:** Every story and figure verified live to Fri 27 Nov 2026 BEFORE any code is written; pre-27 Nov events are excluded and listed by name inside `DATE CHECK`.
+- **No multi-day totals in headlines/tiles:** Ban `183M`, `$1T`, `$1.01T`, and multi-day forecasts; label Friday estimates (`NRF est.`, `Adobe Fri est.`) with `[REPORTED]` pills.
+- **Render-Number Audit Protocol (mandatory for builder + finisher):** File-tool writes only (never unquoted bash heredocs that strip `$1`); stronger `$` glyph (`adv: 0.66`); width-checked `fitBoxText` / `assertFits` on every text draw (`clipped=0`); mandatory character-by-character PNG readback of every number at `1024 px` + `300 px` visual QA before handoff to Muse.
+
+---
+
+### 8.2 Lead Decision & Live Verification Log
+
+- **Chosen Lead:** **Option (b) — `"BLACK FRIDAY: 126M SHOP TODAY"`** (Hero 1 of 3-BIG-Hero Triptych).
+- **Exact Hero Copy & Verified Sources:**
+  - **Hero 1 (`N. AMER` • Economy • `[REPORTED]`):** `BLACK FRIDAY: 126M SHOP TODAY` — `NRF est. 126M Fri shoppers; Adobe sees $12.9B online (+9.2%).`
+    - `126M`: NRF & Prosper Insights 2026 survey (`nrf.com`, planned Black Friday shoppers specifically — NOT 182.7M 5-day weekend total).
+    - `$12.9B` / `+9.2%`: Adobe Analytics 2026 Black Friday forecast (`adobe.com`, Friday online spend specifically — NOT $47.5B Cyber Week or $1.013T season).
+  - **Hero 2 (`E. EUR` • Conflict • `[CONFIRMED]`):** `45 DRONES HIT ST. PETERSBURG` — `Fri AM swarm halts Pulkovo Airport, hits Tula rubber plant.`
+    - `45`: Leningrad Gov. Alexander Drozdenko via Meduza, RBC-UA, United24, Kyiv Post, AA (overnight/Fri AM 27 Nov 2026).
+  - **Hero 3 (`GLOBAL` • Health • `[OFFICIAL]`):** `UN: 16 HUNGER HOTSPOTS WORSEN` — `FAO/WFP Fri alert: Sudan, Yemen, Nigeria worst hit as aid drops.`
+    - `16`: UN FAO & WFP *Hunger Hotspots* report released Fri 27 Nov 2026 (`wfp.org`, `reliefweb.int`, Reuters, WaPo).
+- **Why Hard-News Kuwait / Gaza Candidates Were Excluded from Hero & Numbers Strip (Live Verified):**
+  - **Kuwait drone strike (2 Italian Rheinmetall techs killed):** Confirmed **Thu 26 Nov 2026** (CNN, Defense Post, AA, The Hindu). Excluded by name in `DATE CHECK`.
+  - **Gaza strikes (10 Palestinians killed, incl. Khaled Abu Nada):** Confirmed **overnight into Thu 26 Nov 2026** (AP, Al Arabiya, Times of Israel, New Indian Express). Excluded by name in `DATE CHECK`. (Friday's separate Rimal apartment strike wounding civilians is covered as Grid Brief `#G24`.)
+  - **US East Coast storm `800,000` outages:** Confirmed `800K–900K+` was **Thu night (26 Nov)** peak; Friday morning lingering outages dropped to **`~660,000`** (Washington Post, CBS News, PBS, PowerOutage.us). Excluded from Numbers Strip; Macy's 100th parade postponement (26 Nov) listed by name in `DATE CHECK`; Friday morning `660K` grid restoration covered faithfully in Grid Brief `#G17`.
+
+---
+
+### 8.3 "THE DAY IN NUMBERS" Strip Summary (6 Friday-Only Tiles)
+
+| Tile | Numeral (<=6 ch) | Label L1 | Sublabel L2 | Verified Fri 27 Nov Source |
+|---:|---|---|---|---|
+| 1 | `126M` | `FRI SHOPPERS` | `US Black Fri (NRF est.)` | NRF & Prosper Insights 2026 |
+| 2 | `$12.9B` | `ONLINE FRI` | `+9.2% (Adobe Fri est.)` | Adobe Analytics 2026 |
+| 3 | `45` | `DRONES HIT` | `St. Petersburg Fri AM` | Gov. Drozdenko / Meduza / AA |
+| 4 | `+4.3%` | `KOSPI SURGE` | `Nikkei +2.1% (58,711)` | AP / Bloomberg / Trading Econ. |
+| 5 | `65/130` | `NZ FINAL VOTE` | `1 seat short (NZ EC)` | NZ Electoral Commission / Guardian |
+| 6 | `16` | `HUNGER ZONES` | `UN FAO/WFP Fri alert` | UN FAO & WFP (27 Nov release) |
+
+- **Anti-clipping spec:** `6 × 161 px` tiles (`gx = 6 px`, `CONTENT_W = 996 px`, `MARGIN_X = 14 px`), `>= 12 px` inner L/R padding (`>= 26 px` from outer canvas edge), numerals `18.5–19.5 px` bold (`>= 33 px` free breathing room per side).
+
+---
+
+### 8.4 Layout & Dataset Summary (9 Bands, `1024 × 1024` Exact)
+
+- **Vertical bands (`1024 px` exact):** `6` pad + **Band 1** Masthead/Date/3-Story Strapline (`78 px`, `y=6..84`) + `4` + **Band 2** Day in Numbers Strip (`56 px`, `y=88..144`) + `4` + **Band 3** 3 BIG Hero Scenes (`174 px`, `y=148..322`, `3 × 328×174` cards with `316×92` art) + `4` + **Band 4** Map + 12 Region Pills (`612×86`) & Named-Exclusion `DATE CHECK` (`376×86`, `y=326..412`) + `4` + **Band 5** 14 Illustrated Small Scenes + 10-Beat Card (`210 px`, `y=416..626`, `3×5` of `196×63`) + `4` + **Band 6** 23 Wide Wire Briefs + Status Badge Tally (`256 px`, `y=630..886`, `6×4` of `246×38`) + `4` + **Band 7** UTC Timeline (`46 px`, `y=890..936`) + `4` + **Band 8** Markets/Weather/Snapshot (`44 px`, `y=940..984`, `3 × 328×44`) + `4` + **Band 9** Footer (`30 px`, `y=988..1018`) + `6` pad.
+- **Programmatic counts:** **40 stories** (`24 KEEP`, `1 PROMOTED`, `12 REPLACE`, `3 NEW` — 25 retained from revisi-1 + 15 freshly replaced/new) • **12 regions** (`N. AMER 6, W. EUR 5, M. EAST 4, E. EUR 3, E. ASIA 3, SE ASIA 3, S. ASIA 3, S.S. AFR 3, OCEANIA 3, GLOBAL 3, N. AFR 2, LATAM 2`) • **17 scenes** (`3 BIG + 14 small`, all 12 regions & 10 beats represented) • **10 beats** (`Politics 6, Economy 5, Tech 5, Diplomacy 5, Conflict 4, Trade 4, Climate 3, Health 3, Culture 3, Disaster 2`; max `15.0% < 20%`) • **40 status badges** (`16 OFFICIAL, 11 CONFIRMED, 10 REPORTED, 3 CLAIM, 0 UNVERIFIED`).
+- **Full 40-story source table, Render-Number Audit Protocol, and DeepSeek + Neon build order:** see `BLUEPRINT.md` §8.5–§8.7.
+
