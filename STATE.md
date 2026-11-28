@@ -836,3 +836,42 @@ Commit `6020f63` passed 14/16 kit checks and failed 2 authorship/revision checks
 - **Kontras WCAG (`THE DAY IN NUMBERS` vs `#0F2040`):** `8.95:1` – `13.09:1` (semua AAA); footer navy vs paper = **`15.34:1`**.
 - **Forbidden Strings / Unsupported Glyphs / Clipped:** `0 / 0 / 0`.
 - **README.md & `.makefun/`:** Tidak diubah.
+
+
+---
+
+## 19. REVISION 9 — Factual & Badge-Symmetry Repair (Chen Beijing 2022, Houthis-blame-Saudi, US Air Force, Conditional India Bill), NZ Map Fix, OMAN Inset Fix, Single-Pill 300px Craft (28 Nov 2026)
+
+> **Builder:** Antigravity Neon (`gemini-4-neon-xhigh`, akun6) — Mode SUPERAGENT  
+> **Base Commit:** `97846ed79d2f1d91e59cba0e14e6d85eeae91a63` (Rev-8)  
+> **Kit Anchor:** `makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068` (quoted prior to first write)  
+> **Account:** `/home/hatch/agy-accounts/akun6/antigravity-cli` (session `8432e9cb-f0a4-4775-b5ce-313bb159eb34`)  
+> **Catatan proses:** sesi agy menyelesaikan rewrite `main.ts` (2 revising writes), dual render + crop/audit, lalu terputus (`error: interrupted`, SIGTERM) sebelum commit/push/bundle/laporan. Commit + push + bundle + kit check + laporan akhir diselesaikan koordinator dari artefak sesi yang sama (tidak ada perubahan isi `main.ts` setelah sesi berakhir).
+
+### 19.1 Analisis Revisi (GAP / IMPROVE / DIUBAH)
+
+1. **GAP ke `#1 @avicenna` (hasil duel rev-8 vs #1, Duel V2 2 arah, juri Neon proxy — GLM SAMP down 503):** arah 1 `#1` menang margin 2/5 (rev-8 game 0.3), arah 2 `#1` menang margin 3/5 (rev-8 game 0.2), mean 0.25 < 0.70 → TIDAK disubmit. Rev-8 **MENANG C1 + C2 DUA ARAH** (4.3/4.5 vs 4.0) — framing Pacific Archer, UN hunger + China naik ke top 13, sports, breadth 11 region. Tapi **kalah telak di C3 (selisih 0,9 dan 2,0) dan C5 (selisih 1,0 dan 1,5)**. Rev-8 bukan kalah di seleksi — kalah di **FAKTA + CRAFT**.
+2. **IMPROVE (Seluruh Perbaikan Rev-9):**
+   - **C3 (Fakta):** `#13` Malinin — rekor dunia 113.97 Nathan Chen dicetak di **Olimpiade Beijing 2022**, bukan NHK Trophy: body jadi `"tops Nathan Chen's 113.97 (Beijing 2022)."` (terverifikasi primer: Wikipedia/U.S. Figure Skating/AP/Reuters). `#8` India ke conditional: `"Draft bill would add 50% Lok Sabha seats & 33% women quota; states' shares would stay frozen to 2051."` `#33` jadi `"US Air Force cloud breach reported (Reuters)"` (headline + oneLiner). `#23` jadi `"Yemen Al-Turba strike kills 11, Houthis blame Saudi"` + body `"Houthi health ministry blames Saudi coalition; toll unverified, coalition silent, Taiz officials deny."`, badge `[CLAIM]` tetap (terverifikasi AP 27 Nov 2026: jubir Anees al-Asbahi menyalahkan Saudi, toll preliminary, koalisi diam, tak terverifikasi independen). `#6` Kospi dibuang dari body (tanpa konteks) → `"CSI 300 jumps +4.2%, Shanghai +3.7% (2-yr best)."` `#31` jadi kalimat lengkap `"Thailand will give Myanmar river-arsenic proof by Jan"` + body menyebut Deputy PM Yodchanan Wongsawat / Reuters Fri (terverifikasi Reuters: joint sampling Dec–Jan, 12 lokasi, arsenik di atas standar di Kok/Sai/Ruak).
+   - **C4 (Badge & atribusi):** Hero `#3` CENTCOM **OFFICIAL → REPORTED** (framing `"US says..."` + `"CENTCOM reports Fri:"` dipertahankan — hanya badge berubah). `#27` studi akademik **OFFICIAL → REPORTED**. `#18` atribusi eksplisit dipertahankan OFFICIAL: headline/body/credit `"Spanish Maritime Rescue: at least 8 die off El Hierro"`. Aturan badge: OFFICIAL hanya hasil pemilu/putusan pengadilan/rilis resmi otoritas yang atribusinya terlihat di kartu; klaim militer unilateral satu pihak = REPORTED atau [CLAIM]. Footer dihitung dari `tierTally` (bukan hardcode): **OFFICIAL 22 / REPORTED 12 / CLAIM 3**.
+   - **C5 (Craft & 300px):** peta dunia — poligon NZ diperbesar (lat -33..-48) + pin `#1` digeser ke lepas pantai barat NZ sehingga daratan NZ kini terlihat menempel pin (sebelumnya pin mengambang di laut); label `OMAN` di inset map Hero `#3` dipindah ke plateau tan bawah-kiri, bersih dari garis pantai & rute (terverifikasi crop zoom 4×); kartu sekunder `#4–#13` kini **SATU pill** per kartu + headline lebih besar/tebal; source line kartu `#6/#8/#11/#13` diberi padding bawah; label `DATE CHECK` ditata ulang rata kiri (`"Left out (earlier day):"` + `"Left out (not yet happened):"`).
+3. **DIUBAH (Cara Build):** audit independen ke-2 yang (a) menghitung badge DARI RENDER (crop + zoom, bukan stdout kode), (b) memverifikasi SETIAP klaim perbandingan/fakta di body (bukan cuma tanggal), (c) cek peta pin-per-pin, (d) verifikasi 300px per-kartu dengan crop.
+
+### 19.2 Verifikasi Mekanis & Visual (independen, oleh koordinator)
+
+- **Render 2× Deterministik (sesi `out1` vs `out2` + render ulang koordinator `my-r1` vs `my-r2`):** **`BYTE_IDENTICAL=PASS`** (`cmp` exit `0`, keempat file sha256 identik)
+- **PNG Format & Ukuran:** `1024 × 1024` RGB8, **`448,889` bytes** (`-2,061 B` vs rev-8 `450,950 B`)
+- **SHA-256 PNG:** `a9995d1bbbef686334cf3c3a7eea7363440e2f3717aebed3819fad26845e4166`
+- **300px Preview:** `300 × 300` PNG (`152,080` bytes) + 10 crop 300px zoomed-3× per kartu (`verify/crops/card_04_300px_z3.png`..`card_13_300px_z3.png`) — **semua 10 headline sekunder terbaca**
+- **Exact Stdout Audit:**
+  ```text
+  sections=6, stories=37, regions=11, subzones=12, scenes=13, beats=13, also_on=24, official=22, reported=12, forecast=0, claim=3, estimates_labelled=0, clipped=0
+  Regions: W. EUROPE=5, E. EUROPE=4, M. EAST=5, AFRICA=4, E. ASIA=4, SE ASIA=2, S. ASIA=2, N. AMERICA=4, LATAM=2, OCEANIA=3, WORLD=2
+  Beats: Politics=5, Economy=5, Tech=4, Diplomacy=4, Conflict=6, Defence=1, Trade=3, Climate=1, Health=1, Disaster=2, Justice=2, Science=1, Sports=2
+  ```
+- **Audit badge 37/37 DARI RENDER:** top 13 = OFFICIAL 9 / REPORTED 4 / CLAIM 0; ALSO ON 14–37 = OFFICIAL 13 / REPORTED 8 / CLAIM 3; **total OFFICIAL 22 / REPORTED 12 / CLAIM 3 = footer** ✓
+- **Audit kontradiksi 37/37:** headline vs standfirst vs oneLiner vs panel angka — **0 kontradiksi** (`#4` 155 fired/110 downed sinkron di headline/body/panel; `#1` 65/130 + 66 needed; `#2` +1.60% / 7,297.49; `#5` €556bn; `#6` +4.2%; `#11` 16 hotspot)
+- **Audit peta:** 13 pin, NZ kini menempel daratan (pin masih menutupi sebagian besar pulau — perbaikan parsial, lihat kekurangan); UK, Italia, Karibia terlihat; semua pin di daratan/lepas pantai yang benar
+- **Audit fakta per-klaim:** Chen 113.97 Beijing 2022 ✓ (primer), Malinin 114.81 NHK Tokyo 27 Nov ✓ (Reuters/AP/NBC), Al-Turba/Houthis-blame-Saudi ✓ (AP), Thailand arsenic by Jan ✓ (Reuters, nuansa: jendela joint sampling Dec–Jan)
+- **Kekurangan jujur:** (1) NZ masih kecil — pin `#1` menutupi sebagian besar kedua pulau, hanya ujung daratan yang terlihat; (2) sesi builder terputus sebelum commit/push/bundle/laporan (diselesaikan koordinator, isi `main.ts` tidak berubah); (3) file 300px sesi dibuat dengan resampler yang tidak teridentifikasi (hash PIL tidak cocok) — legibilitas diverifikasi dari piksel yang sama, bukan dari hash.
+- **README.md & `.makefun/`:** Tidak diubah.
