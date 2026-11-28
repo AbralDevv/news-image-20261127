@@ -734,3 +734,61 @@ Commit `6020f63` passed 14/16 kit checks and failed 2 authorship/revision checks
 - **Forbidden Strings & Unsupported Glyphs:** `FORBIDDEN_STRINGS=0`, `UNSUPPORTED_GLYPHS=0`, `clipped=0`.
 - **Visual QA (`1024 px` + `300 px` + 6 crops):** Lolos uji 3 detik di `300 px` — tanggal raksasa, 3 hero, seluruh 6 angka (termasuk `14` coral terang), 11 region pills 1 baris, legenda `*approx.`, pin `#11` di Qatar + `#3` di Hormuz bebas overlap, beat `AFRICA • JUSTICE`, label `IRAN` bersih dari badge, standfirst `(TOP, 7 MPs)`, dan 24 baris `ALSO ON` tajam tanpa clipping.
 - **Safety Flags:** Tidak ada.
+
+---
+
+## 17. REVISION 7 — Structural Content Redesign, Strict Date Boundaries, Per-Row Epistemic Badges & 300px Craft Overhaul (28 Nov 2026)
+
+> **Builder:** Antigravity Neon (`gemini-4-neon-xhigh`, akun4) — Mode SUPERAGENT  
+> **Base Commit:** `65397efe49e6d15ddd5176088e266ec42db29b3c` (Rev-6)  
+> **Kit Anchor:** `makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068` (quoted prior to first write)  
+> **Account:** `/home/hatch/agy-accounts/akun4/antigravity-cli` (session `357d5e02-1ac9-40f7-aebe-e0c52757ba2b`)
+
+### 17.1 Analisis Revisi (WAJIB Sebelum Daftar Perubahan — GAP / IMPROVE / DIUBAH)
+
+1. **GAP ke `#1 @avicenna` (kenapa Rev-6 kalah duel V2):**
+   - **Kriteria #2 (Selection & breadth — `3.0 vs 4.5`, paling fatal):** Hero #3 masih berupa klaim IRGC Hormuz yang belum terverifikasi, sementara berita keras utama Jumat 27 Nov absen total (155 drone Rusia ke Ukraina, budget €556bn Jerman, kapal selam nuklir *Perm* Putin, ekspansi parlemen India 50%, serangan klinik MSF Gaza). Enam slot ilustrasi terbuang untuk F1 FP1 `#11`, final AFLW `#5`, review SAP belum dikonfirmasi `#7`, remark wawancara Zelenskyy `#12`, raid RSF multi-hari `#9`, dan penumpukan 3 cerita pasar/makro di 6 besar (`#2`, `#4`, `#6`). Nol scene ilustrasi untuk Asia Selatan maupun Amerika Latin; peringatan kelaparan PBB dikubur di `#37`, putusan Mahkamah Agung Kanada di `#31`; list berisi filler (kura-kura Schiphol `#17`, bentrok fans Marseille `#16`, lampu bukit Madurai `#29`).
+   - **Kriteria #1 (Date integrity — `4.0 vs 4.5`):** Raid RSF multi-hari (`3-5 days` `#9`) dan item retrospektif (`#17` Schiphol, `#33` Reuters OPEC) lolos ke halaman; kotak `DATE CHECK` hanya mengecualikan 10 peristiwa masa lalu tanpa batas masa depan (pemilu Taiwan/Victoria Sab 28, pemilu Spanyol Min 29); strip UTC memuat dua tanda `*approx.`.
+   - **Kriteria #3 (Reads — `3.5 vs 4.5`):** Fragmen tanpa kata kerja `#26` (*"Restricted Nvidia Blackwell racks in Shanghai"*), `#32` tanpa satuan (`126M [EST]`), jargon tanpa penjelasan (`AFLW`, `FP1`, `Mediums`, `ex-BRB`, `Overton 5-12`), header `[CLAIM]=DISPUTED` tanpa satu pun tag `[CLAIM]` tercetak di baris list, pin peta `#8` (`GLOBAL/20+`) janggal di Atlantik Utara (`[-8, 55]`), dan hitungan footer `OFFICIAL/REPORTED/CLAIM` tidak bisa diverifikasi langsung per baris list.
+   - **Kriteria #4 (Faithful — `3.5 vs 4.5`):** Klaim militer satu pihak yang belum terverifikasi mendapat slot hero baris atas + ilustrasi tanker terbakar dramatis; review SAP belum dikonfirmasi diilustrasikan; tag `[CLAIM]` absen pada baris list klaim.
+   - **Kriteria #5 (Craft 300px — `3.5 vs 4.5`):** Font headline kartu kecil yang condensed (`scaleX=0.88`, `weight=1.82`, `size=8.2-9.4`) memburam di 300px; badge `OFFICIAL/REPORTED/CLAIM` duduk di dalam kotak artwork dan menabrak subjek/grafik; angka merah panel kanan kurang seragam terangnya; teks footer abu-abu pudar.
+
+2. **IMPROVE (Redesign Struktural & Craft Rev-7):**
+   - **Hero #3 baru (OFFICIAL):** Ganti klaim tambang Hormuz dengan pengumuman resmi CENTCOM Jumat 27 Nov (*"US says strike disabled a blockade runner"*, *M/V Pacific Archer* keluar dari Bandar Abbas, buritan dihantam, kru selamat, kapal ke-6 sejak Juli — dibingkai jujur sebagai pengumuman Jumat) + ilustrasi vektor baru `drawHeroShipDisabled` (bulk carrier + jet AS + Teluk Oman + mini-map). Klaim Hormuz diturunkan ke `ALSO ON` `#22` dengan pil `[CLAIM]` merah tegas.
+   - **7 Scene Baru (mengganti 6 scene lemah + 1 demosi Amazon ke list):** (1) `#4` 155 drone Rusia → Ukraina (`scene_ukraine_drones`), (2) `#5` budget €556bn Jerman 317-260 (`scene_germany_budget`), (3) `#6` kapal selam nuklir *Perm* Zircon (`scene_perm_sub`), (4) `#7` serangan klinik MSF Gaza (`scene_gaza_msf`, berimbang MSF & IDF), (5) `#8` India 50% parlemen + kuota perempuan 33% (`scene_india_parliament`, **Asia Selatan**), (6) `#9` Mahkamah Agung Kanada Bill 21 6-1 (`scene_canada_court`), (7) `#12` protes resmi Meksiko atas tip line kartel DEA AS (`scene_mexico_protest`, **Amerika Latin**). Scene dipertahankan: `#10` Mombasa Paul Mackenzie, `#11` Tokyo CPI/Nikkei, `#13` USAF Cloud One. Total tetap **10 scene** (`3 hero + 10 scene = 13`).
+   - **Keputusan Opsi Scene #8 (Kanada vs Amazon):** Mempromosikan **Mahkamah Agung Kanada (Bill 21)** menjadi **Scene `#9`** sambil menurunkan **Amazon Black Friday strikes** ke `ALSO ON` `#15`. Alasan visual + geometris: (a) menghilangkan bentrokan geografis pin Jerman antara Berlin (`[13.4, 52.5]`) dan pusat aksi ver.di Amazon (`[10, 51]`, hanya `3 px` terpisah — pasti overlap!) sekaligus membuang pin lautan `[-8, 55]` yang janggal; (b) putusan 6-1 Mahkamah Agung Kanada punya ikonografi gedung pengadilan + timbangan yang jauh lebih kuat dan ditempatkan akurat di Quebec/Kanada (`[-76, 56.5]`, jarak `13.19 px > 12.8 px` dari New York — **0 overlap di seluruh 78 pasangan pin**); (c) Amazon tetap hadir di `#15`, sementara UN Hunger Hotspots dipromosikan dari `#37` → **`#14` (baris paling atas kiri `ALSO ON`)**.
+   - **Bersih total dari filler, retrospektif & jargon:** Buang Schiphol turtles, Marseille fan clash, Madurai hill lamp, Reuters OPEC retrospektif, dan jargon `AFLW`/`FP1`/`Mediums`/`ex-BRB`/`Overton 5-12`/`UNIFIL`. Tambah berita keras terverifikasi Jumat: insiden siber DWP UK (`#17`), kapal migran El Hierro (`#19`), 45 drone Ukraina dekat St Petersburg (`#20`), CSI 300 `+4.2%` (`#28`, menopang metrik panel angka), OpenAI menggugat balik Apple (`#34`), sanksi Australia atas pembakaran terkait Iran (`#37`). Perbaiki `#29` jadi kalimat utuh (*"Bloomberg finds banned Nvidia racks in Shanghai"*), `#35` dengan satuan + label jelas (*"Black Friday proj.: 126M shoppers, $12.9B online"* + pil `[EST]`), `#36` tanpa jargon (*"Brasilia bank ex-head"*), dan `#18` memperjelas pemilu Spanyol hari Minggu.
+   - **Per-row Tier Badges, Two-Tier DATE CHECK, Exact UTC & Craft 300px:** Pindahkan semua badge tier Hero & Scene ke strip metadata di bawah artwork; render pil tier berwarna (`OFFICIAL`, `REPORTED`, `[CLAIM]`, `[EST]`) pada **setiap** 24 baris `ALSO ON`; tambahkan baris ke-3 `DATE CHECK` (*"Left out, not yet happened: Taiwan local elections (Sat 28 Nov) • Victoria state election (Sat 28 Nov) • Spain general election (Sun 29 Nov)"*); ganti seluruh 6 anchor UTC ke jam pasti resmi tanpa `*approx.` (`01:00`, `06:30`, `07:45`, `14:45`, `18:00`, `23:00`); naikkan ukuran & lebar headline 10 kartu kecil (`11.4 px`, `scaleX >= 0.96`, `tracking 0.048`, `weight 1.54`); tingkatkan kontras 6 angka (`8.95:1`–`13.09:1` WCAG AAA) dan footer berwarna kontras tinggi (`#0F2040` / `#1E293B`); tambahkan encoder deflate lossless 3-byte-hash LZ77 + canonical dynamic Huffman dalam pure TS untuk mengatasi regresi hash 4-byte `motley-zlib` Node 22 (`509,643 B → 452,674 B`, **0 piksel berubah**).
+
+3. **DIUBAH (Cara Build):**
+   - Redesign struktural penuh (bukan tambal piksel) dengan audit tanggal sumber primer independen untuk **setiap** cerita baru, metrik, jam UTC, dan 3 pemilu masa depan.
+   - Verifikasi *Pacific Archer* dengan jujur sesuai definisi verbatim `competition.yaml` (*"happened, or were first reported, on 27 November 2026"*): serangan terjadi Kamis 26 Nov, **pertama kali diumumkan CENTCOM Jumat 27 Nov 2026** → lolos aturan resmi dan dibingkai eksplisit sebagai pengumuman Jumat (*"US says strike disabled a blockade runner"* / *"CENTCOM reports Fri..."*).
+   - Mengukur dan memverifikasi keterbacaan `300 px` lewat zoom crop 3× dari thumbnail `300×300` asli, bukan asumsi teks.
+
+### 17.2 Ringkasan Edit Terpisah (`main.ts`, 6 Edit Passes Substansial)
+
+1. **Pass 1:** Update tipe (`BeatKey` tambah `Defence`, `HeroArtworkKey` → `hero_ship_disabled`, `SmallSceneKind` 7 baru), dataset kanonik 37 cerita, `DATE_GATE_EXCLUSIONS` (perbaiki guard token `gaza strikes`) + `FUTURE_DATE_EXCLUSIONS` (3 pemilu akhir pekan).
+2. **Pass 2:** Hapus `drawHeroHormuz`, tulis `drawHeroShipDisabled` (bulk carrier *Pacific Archer* buritan dihantam + jet AS + Teluk Oman + mini-map Bandar Abbas → Gulf of Oman).
+3. **Pass 3:** Ganti 6 scene lama dengan 7 scene vektor baru (`scene_ukraine_drones`, `scene_germany_budget`, `scene_perm_sub`, `scene_gaza_msf`, `scene_india_parliament`, `scene_canada_court`, `scene_mexico_protest`) + sesuaikan 3 scene lama ke `h=48`.
+4. **Pass 4:** Tambah `scaleXCandidates` pada `fitBoxText`; tata ulang `REV4_LAYOUT` (`dateCheck` `h=70`, `footer` `h=42`, tepat `1024 px`); pindahkan badge tier Hero & Scene ke strip metadata di bawah artwork; tambah `alsoTierBadge` berwarna pada seluruh 24 baris `ALSO ON`; buang `*approx.` dari strip UTC & footer; bangun baris ke-3 `DATE CHECK` future elections; naikkan kontras footer berwarna.
+5. **Pass 5 (Polish + Lossless 3-Byte-Hash Encoder):** Integrasikan encoder pure-TS RFC 1950/1951 3-byte-hash lazy LZ77 + dynamic Huffman (`509,643 → 452,177 B`, 100% lossless); rapikan posisi `OMAN` di mini-map Hero #3, bendera India (`#8`), atap hijau Supreme Court Kanada (`#9`), dan puncak Tokyo Tower (`#11`); naikkan kontras `155` ke `#FECACA` (`11.16:1`); besarkan headline kartu kecil ke `11.4 px`; hapus komentar `'approx. UTC'`.
+6. **Pass 6 (Micro-Polish 2 Headline Orphan):** Perbaiki pemenggalan baris `#7` (`Strike hits Gaza MSF clinic; 2 killed`) dan `#9` (`Canada top court backs Quebec Bill 21`) agar tidak ada angka tunggal yatim di baris kedua.
+
+### 17.3 Verifikasi Mekanis & Visual Dual-Scale (`1024 px` + `300 px` + Zoom Crops)
+
+- **Render 2× Deterministik (`../verify/out1/entry.png` vs `out2/entry.png`):** **`BYTE_IDENTICAL=PASS`** (`cmp` exit `0`)
+- **PNG Format & Ukuran:** `1024 x 1024` RGB8 (`bit=8`, `color=2`), **`452,674` bytes** (`442.1 KiB <= 478,146 B` target rev-6 & `<= 1,048,576 B` batas kontes; hemat `-25,472 B` vs rev-6 dan `-56,969 B` vs Node native zlib), PIL `verify()` PASS
+- **SHA-256 PNG:** `84e7da5351d16eb0d028a51c8db589148e3dce264db130d9118683c8bfaf748d`
+- **Raw RGB SHA-256:** `3bb6465dd1d4ca304a98fc1b90bc0437dce2a1f5e1221e5e287d9c73c04b67a4`
+- **Exact Stdout Audit:**
+  ```text
+  sections=6, stories=37, regions=11, subzones=12, scenes=13, beats=12, also_on=24, official=26, reported=7, forecast=1, claim=3, estimates_labelled=2, clipped=0
+  Regions: W. EUROPE=5, E. EUROPE=4, M. EAST=5, AFRICA=4, E. ASIA=4, SE ASIA=2, S. ASIA=2, N. AMERICA=5, LATAM=2, OCEANIA=2, WORLD=2
+  Beats: Politics=5, Economy=6, Tech=4, Diplomacy=5, Conflict=6, Defence=1, Trade=3, Climate=1, Health=1, Disaster=2, Justice=2, Science=1
+  ```
+- **Pin Peta:** `13` pin, `78` pasangan, **`0` overlap (`< 12.8 px`)**, jarak minimum **`13.19 px`** (`#2 NEW YORK` ↔ `#9 CANADA`).
+- **Kontras WCAG `THE DAY IN NUMBERS` vs `#0F2040` (semua ≥ `7:1`):** `65/130` (`#93C5FD` = `8.95:1`), `+1.60%` (`#6EE7B7` = `10.59:1`), `+4.2%` (`#FDE047` = `12.24:1`), `155` (`#FECACA` = `11.16:1`), `€556bn` (`#E2E8F0` = `13.09:1`), `16` (`#FDBA74` = `9.57:1`).
+- **Forbidden Strings & Unsupported Glyphs:** `FORBIDDEN_STRINGS=0`, `UNSUPPORTED_GLYPHS=0`, `clipped=0`.
+- **Inspeksi Visual (`1024 px`, `300 px`, crops):** Hero #3 bulk carrier *Pacific Archer* bersih, semua 10 scene baru/dipertahankan bebas tabrakan badge, semua 10 headline kartu kecil terbaca di `300 px`, 24 baris `ALSO ON` menampilkan badge tier per baris (`[CLAIM]` merah mencolok di `#22`/`#23`/`#26`, `[EST]` amber di `#35`), `DATE CHECK` lengkap 10 masa lalu + 3 pemilu masa depan, footer kontras tinggi tajam di `300 px`.
+- **README.md:** Tidak diubah (sesuai larangan eksplisit). `.makefun/freshness.json` & `.makefun/owner.json` utuh.
+- **Safety Flags:** Tidak ada.
