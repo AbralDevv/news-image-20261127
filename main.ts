@@ -1,5 +1,5 @@
 /**
- * WORLD NEWS IN ONE DAY — Friday, 27 November 2026 (Revision 4 — 6-section broadsheet, 33 stories: 3 hero + 10 scene + 20 also-on)
+ * WORLD NEWS IN ONE DAY — Friday, 27 November 2026 (Revision 4.1 — single-source STORIES catalog, 6-section broadsheet, 33 stories)
  * Clean-room deterministic Node 22+ TypeScript broadsheet renderer (stdlib only).
  * Anchor: makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068
  *
@@ -1076,7 +1076,8 @@ function assertTextFits(
 }
 
 // ============================================================================
-// PART 4: Friday 27 November 2026 Editorial Desk Catalog (33 Stories / 7 Regions / 12 Zones / 10 Beats)
+// PART 4: Single-Source Editorial Catalog (STORIES) & Derived Edition Builders
+// Revision 4.1 — One canonical 33-story table; all sections/tallies derived.
 // ============================================================================
 
 type GeographicZone =
@@ -1093,74 +1094,162 @@ type GeographicZone =
   | 'OCEANIA'
   | 'GLOBAL';
 
+type RegionPillKey =
+  | 'EUROPE'
+  | 'MIDDLE EAST'
+  | 'AFRICA'
+  | 'ASIA'
+  | 'AMERICAS'
+  | 'OCEANIA'
+  | 'WORLD';
+
 type BeatKey =
-  | 'Conflict'
-  | 'Diplomacy'
   | 'Politics'
   | 'Economy'
+  | 'Tech'
+  | 'Diplomacy'
+  | 'Conflict'
   | 'Trade'
   | 'Climate'
   | 'Health'
-  | 'Tech'
-  | 'Disaster'
-  | 'Culture';
+  | 'Culture'
+  | 'Disaster';
 
 type EpistemicTier = 'OFFICIAL' | 'CONFIRMED' | 'REPORTED' | 'FORECAST' | 'CLAIM';
+type EpistemicTag = '[OFFICIAL]' | '[CONFIRMED]' | '[REPORTED]' | '[CLAIM]' | '[EST]';
+type HeroArtworkKey = 'hero_nz_parliament' | 'hero_storm' | 'hero_wall_st';
+type StoryKind = 'hero' | 'scene' | 'also';
 
-interface ZoneDescriptor {
-  readonly code: GeographicZone;
+interface RegionDescriptor {
+  readonly key: RegionPillKey;
+  readonly chip: string;
   readonly color: RgbColor;
-  readonly lon: number;
-  readonly lat: number;
+  readonly zones: readonly GeographicZone[];
 }
 
-interface BeatDescriptor {
-  readonly key: BeatKey;
-  readonly label: string;
-  readonly color: RgbColor;
-}
-
-interface KeyMetricCard {
+interface StoryMetricAttachment {
+  readonly order: number;
   readonly numeral: string;
   readonly heading: string;
   readonly caption: string;
   readonly accentHex: string;
 }
 
-interface StoryClassification {
+interface StoryUtcAttachment {
+  readonly order: number;
+  readonly utc: string;
+  readonly caption: string;
+}
+
+interface HeroCalloutSpec {
+  readonly text: string;
+  readonly colorHex: string;
+}
+
+interface CanonicalStoryBase {
+  readonly id: string;
+  readonly order: number;
+  readonly kind: StoryKind;
   readonly zone: GeographicZone;
   readonly beat: BeatKey;
   readonly tier: EpistemicTier;
+  readonly label: EpistemicTag;
+  readonly headline: string;
+  readonly standfirst: string;
+  readonly credit: string;
+  readonly metric?: StoryMetricAttachment;
+  readonly utcAnchor?: StoryUtcAttachment;
+  readonly estimateTokens?: readonly string[];
 }
 
-interface LeadStorySpec extends StoryClassification {
+interface HeroStoryRecord extends CanonicalStoryBase {
+  readonly kind: 'hero';
+  readonly artwork: HeroArtworkKey;
+  readonly location: string;
+  readonly pin: readonly [number, number];
+  readonly callout: HeroCalloutSpec;
+}
+
+interface SceneStoryRecord extends CanonicalStoryBase {
+  readonly kind: 'scene';
+  readonly artwork: SmallSceneKind;
+  readonly location: string;
+  readonly pin: readonly [number, number];
+}
+
+interface AlsoStoryRecord extends CanonicalStoryBase {
+  readonly kind: 'also';
+  readonly oneLiner: string;
+}
+
+type CanonicalStory = HeroStoryRecord | SceneStoryRecord | AlsoStoryRecord;
+
+interface DateGateExclusion {
+  readonly event: string;
+  readonly priorDate: string;
+  readonly guardToken: string;
+}
+
+interface DerivedLeadHero {
   readonly id: string;
-  readonly artwork: 'hero_nz_parliament' | 'hero_storm' | 'hero_wall_st';
+  readonly storyNumber: number;
+  readonly zone: GeographicZone;
+  readonly region: RegionPillKey;
+  readonly beat: BeatKey;
+  readonly tier: EpistemicTier;
+  readonly label: EpistemicTag;
+  readonly artwork: HeroArtworkKey;
+  readonly location: string;
+  readonly calloutText: string;
+  readonly calloutColor: RgbColor;
   readonly headline: string;
   readonly deck: string;
   readonly credit: string;
   readonly pin: readonly [number, number];
 }
 
-interface IllustratedReportSpec extends StoryClassification {
+interface DerivedSceneCard {
   readonly id: string;
+  readonly storyNumber: number;
+  readonly zone: GeographicZone;
+  readonly region: RegionPillKey;
+  readonly beat: BeatKey;
+  readonly tier: EpistemicTier;
+  readonly label: EpistemicTag;
   readonly artwork: SmallSceneKind;
+  readonly location: string;
   readonly headline: string;
   readonly summary: string;
   readonly credit: string;
   readonly pin: readonly [number, number];
 }
 
-interface AlsoOnSpec extends StoryClassification {
+interface DerivedAlsoRow {
   readonly id: string;
+  readonly storyNumber: number;
+  readonly zone: GeographicZone;
+  readonly region: RegionPillKey;
+  readonly beat: BeatKey;
+  readonly tier: EpistemicTier;
+  readonly label: EpistemicTag;
   readonly line: string;
   readonly credit: string;
 }
 
-interface ChronologyStop {
+interface DerivedMetricRow {
+  readonly storyId: string;
+  readonly numeral: string;
+  readonly heading: string;
+  readonly caption: string;
+  readonly accent: RgbColor;
+}
+
+interface DerivedUtcStop {
+  readonly storyId: string;
   readonly utc: string;
   readonly caption: string;
   readonly zone: GeographicZone;
+  readonly region: RegionPillKey;
 }
 
 const ZONE_SEQUENCE: readonly GeographicZone[] = [
@@ -1178,31 +1267,15 @@ const ZONE_SEQUENCE: readonly GeographicZone[] = [
   'GLOBAL',
 ];
 
-const ZONE_REGISTRY: Record<GeographicZone, ZoneDescriptor> = {
-  'N. AMER': { code: 'N. AMER', color: parseHex('#1D4ED8'), lon: -98.6, lat: 43.4 },
-  'W. EUR': { code: 'W. EUR', color: parseHex('#0F766E'), lon: -4.0, lat: 52.3 },
-  'E. EUR': { code: 'E. EUR', color: parseHex('#4338CA'), lon: 32.3, lat: 59.2 },
-  'M. EAST': { code: 'M. EAST', color: parseHex('#B91C1C'), lon: 47.0, lat: 27.3 },
-  'E. ASIA': { code: 'E. ASIA', color: parseHex('#9333EA'), lon: 121.2, lat: 37.1 },
-  'SE ASIA': { code: 'SE ASIA', color: parseHex('#047857'), lon: 107.0, lat: 7.2 },
-  'S. ASIA': { code: 'S. ASIA', color: parseHex('#C2410C'), lon: 78.9, lat: 23.9 },
-  'S.S. AFR': { code: 'S.S. AFR', color: parseHex('#B45309'), lon: 23.1, lat: -8.1 },
-  'N. AFR': { code: 'N. AFR', color: parseHex('#A16207'), lon: 11.8, lat: 25.7 },
-  LATAM: { code: 'LATAM', color: parseHex('#0E7490'), lon: -69.0, lat: -12.7 },
-  OCEANIA: { code: 'OCEANIA', color: parseHex('#0369A1'), lon: 150.9, lat: -29.9 },
-  GLOBAL: { code: 'GLOBAL', color: parseHex('#374151'), lon: -33.4, lat: -26.6 },
-};
-
-type RegionPillKey = 'EUROPE' | 'MIDDLE EAST' | 'AFRICA' | 'ASIA' | 'AMERICAS' | 'OCEANIA' | 'WORLD';
-
-interface RegionDescriptor {
-  readonly key: RegionPillKey;
-  readonly chip: string;
-  readonly color: RgbColor;
-  readonly zones: readonly GeographicZone[];
-}
-
-const REGION_SEQUENCE: readonly RegionPillKey[] = ['EUROPE', 'MIDDLE EAST', 'AFRICA', 'ASIA', 'AMERICAS', 'OCEANIA', 'WORLD'];
+const REGION_SEQUENCE: readonly RegionPillKey[] = [
+  'EUROPE',
+  'MIDDLE EAST',
+  'AFRICA',
+  'ASIA',
+  'AMERICAS',
+  'OCEANIA',
+  'WORLD',
+];
 
 const REGION_REGISTRY: Record<RegionPillKey, RegionDescriptor> = {
   EUROPE: { key: 'EUROPE', chip: 'EUR', color: parseHex('#1E3A8A'), zones: ['W. EUR', 'E. EUR'] },
@@ -1214,11 +1287,17 @@ const REGION_REGISTRY: Record<RegionPillKey, RegionDescriptor> = {
   WORLD: { key: 'WORLD', chip: 'WLD', color: parseHex('#374151'), zones: ['GLOBAL'] },
 };
 
-const ZONE_TO_REGION: Record<GeographicZone, RegionPillKey> = {
-  'N. AMER': 'AMERICAS', 'W. EUR': 'EUROPE', 'E. EUR': 'EUROPE', 'M. EAST': 'MIDDLE EAST',
-  'E. ASIA': 'ASIA', 'SE ASIA': 'ASIA', 'S. ASIA': 'ASIA', 'S.S. AFR': 'AFRICA',
-  'N. AFR': 'AFRICA', LATAM: 'AMERICAS', OCEANIA: 'OCEANIA', GLOBAL: 'WORLD',
-};
+function buildZoneToRegionIndex(): Record<GeographicZone, RegionPillKey> {
+  const index = {} as Record<GeographicZone, RegionPillKey>;
+  for (const regionKey of REGION_SEQUENCE) {
+    for (const z of REGION_REGISTRY[regionKey].zones) {
+      index[z] = regionKey;
+    }
+  }
+  return index;
+}
+
+const ZONE_TO_REGION: Record<GeographicZone, RegionPillKey> = buildZoneToRegionIndex();
 
 const BEAT_SEQUENCE: readonly BeatKey[] = [
   'Politics',
@@ -1233,377 +1312,669 @@ const BEAT_SEQUENCE: readonly BeatKey[] = [
   'Disaster',
 ];
 
-const BEAT_REGISTRY: Record<BeatKey, BeatDescriptor> = {
-  Politics: { key: 'Politics', label: 'Politics', color: parseHex('#1D4ED8') },
-  Economy: { key: 'Economy', label: 'Economy', color: parseHex('#047857') },
-  Tech: { key: 'Tech', label: 'Tech/Cyber', color: parseHex('#6D28D9') },
-  Diplomacy: { key: 'Diplomacy', label: 'Diplomacy', color: parseHex('#4338CA') },
-  Conflict: { key: 'Conflict', label: 'Conflict', color: parseHex('#B91C1C') },
-  Trade: { key: 'Trade', label: 'Trade/Lab.', color: parseHex('#0F766E') },
-  Climate: { key: 'Climate', label: 'Climate', color: parseHex('#15803D') },
-  Health: { key: 'Health', label: 'Health', color: parseHex('#BE123C') },
-  Culture: { key: 'Culture', label: 'Cult./Sport', color: parseHex('#0369A1') },
-  Disaster: { key: 'Disaster', label: 'Disaster', color: parseHex('#C2410C') },
-};
-
-// Numbers column: Six key Friday 27 Nov hard-news figures (zero forecasts).
-const HEADLINE_METRICS: readonly KeyMetricCard[] = [
-  { numeral: '800,000', heading: 'US EAST STORM OUTAGES', caption: 'US East storm power outages', accentHex: '#FB7185' },
-  { numeral: '65/130', heading: 'NZ COALITION SEATS', caption: 'NZ coalition seats (66 needed)', accentHex: '#60A5FA' },
-  { numeral: '+1.60%', heading: 'S&P 500 CLOSE', caption: 'S&P 500 close at 7,297.49', accentHex: '#4ADE80' },
-  { numeral: '+4.2%', heading: 'CHINA CSI 300', caption: 'China CSI 300; Kospi +4.3%', accentHex: '#F5D06B' },
-  { numeral: '12,021', heading: 'DR CONGO EBOLA CASES', caption: 'DR Congo Ebola cases (cumul.)', accentHex: '#F97316' },
-  { numeral: '16', heading: 'UN HUNGER HOTSPOTS', caption: 'UN acute hunger hotspots', accentHex: '#FBBF24' },
-];
-
-// Band 3: Three lead triptych stories (H1-H3).
-const LEAD_TRIPTYCH: readonly LeadStorySpec[] = [
+// Canonical 33-story source table for Friday 27 November 2026 (verified against BLUEPRINT-REV4.md §3).
+const STORIES: readonly CanonicalStory[] = [
+  // ---- 3 Hard-News Heroes (#1-#3) ----
   {
     id: 'H1',
+    order: 1,
+    kind: 'hero',
     zone: 'OCEANIA',
     beat: 'Politics',
     tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
     artwork: 'hero_nz_parliament',
-    headline: 'NZ coalition falls one seat short in final count',
-    deck: "Special votes leave National, ACT and NZ First at 65 of 130 seats; Opportunity Party's 7 MPs hold balance.",
-    credit: 'Electoral Commission • ABC • Reuters',
+    location: 'WELLINGTON',
     pin: [169, -41],
+    callout: { text: '66 NEEDED', colorHex: '#B91C1C' },
+    headline: 'NZ coalition falls one seat short in final count',
+    standfirst:
+      "Special votes leave National, ACT and NZ First at 65 of 130 seats; Opportunity Party's 7 MPs hold balance.",
+    credit: 'Electoral Commission • ABC • Reuters',
+    metric: {
+      order: 2,
+      numeral: '65/130',
+      heading: 'NZ COALITION SEATS',
+      caption: 'NZ coalition seats (66 needed)',
+      accentHex: '#60A5FA',
+    },
+    utcAnchor: { order: 1, utc: '01:00', caption: 'NZ final count' },
   },
   {
     id: 'H2',
+    order: 2,
+    kind: 'hero',
     zone: 'N. AMER',
     beat: 'Disaster',
     tier: 'REPORTED',
+    label: '[REPORTED]',
     artwork: 'hero_storm',
-    headline: 'Thanksgiving storm cuts power to 800,000',
-    deck: 'Winds to 70 mph sweep East Coast on Friday; 1,700 flights delayed and 400 cancelled in holiday travel.',
-    credit: 'PowerOutage.us • Reuters • WaPo',
+    location: 'US EAST',
     pin: [-69, 44],
+    callout: { text: '70 MPH • 800K OUT', colorHex: '#B91C1C' },
+    headline: 'Thanksgiving storm cuts power to 800,000',
+    standfirst:
+      'Winds to 70 mph sweep East Coast on Friday; 1,700 flights delayed and 400 cancelled in holiday travel.',
+    credit: 'PowerOutage.us • Reuters • WaPo',
+    metric: {
+      order: 1,
+      numeral: '800,000',
+      heading: 'US EAST STORM OUTAGES',
+      caption: 'US East storm power outages',
+      accentHex: '#FB7185',
+    },
   },
   {
     id: 'H3',
+    order: 3,
+    kind: 'hero',
     zone: 'N. AMER',
     beat: 'Economy',
     tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
     artwork: 'hero_wall_st',
-    headline: 'Wall St rally caps best week in 19 months',
-    deck: 'S&P 500 rises +1.60% to 7,297.49 and Nasdaq jumps +2.31% in shortened Friday trading on tech rebound.',
-    credit: 'NYSE close • CNBC • Quartz',
+    location: 'NEW YORK',
     pin: [-79, 30],
+    callout: { text: 'S&P +1.60%', colorHex: '#047857' },
+    headline: 'Wall St rally caps best week in 19 months',
+    standfirst:
+      'S&P 500 rises +1.60% to 7,297.49 and Nasdaq jumps +2.31% in shortened Friday trading on tech rebound.',
+    credit: 'NYSE close • CNBC • Quartz',
+    metric: {
+      order: 3,
+      numeral: '+1.60%',
+      heading: 'S&P 500 CLOSE',
+      caption: 'S&P 500 close at 7,297.49',
+      accentHex: '#4ADE80',
+    },
+    utcAnchor: { order: 5, utc: '18:00', caption: 'S&P 500 +1.60%' },
   },
-];
 
-// Band 6: Six chronological Friday UTC anchors.
-const UTC_CHRONOLOGY: readonly ChronologyStop[] = [
-  { utc: '01:00', caption: 'NZ final count', zone: 'OCEANIA' },
-  { utc: '06:00', caption: 'Nikkei +2.11%', zone: 'E. ASIA' },
-  { utc: '09:30*', caption: 'Amazon EU strikes', zone: 'W. EUR' },
-  { utc: '12:30*', caption: 'Eng tops Aus T20', zone: 'OCEANIA' },
-  { utc: '18:00', caption: 'S&P 500 +1.60%', zone: 'N. AMER' },
-  { utc: '23:00', caption: 'Spain rallies end', zone: 'W. EUR' },
-];
-
-// ============================================================================
-// PART 4 (cont.): Ten illustrated scene reports (S4-S13) — 12 zones / 10 beats
-// ============================================================================
-
-const SCENE_REPORTS: readonly IllustratedReportSpec[] = [
+  // ---- 10 Illustrated Panoramic Scenes (#4-#13) ----
   {
     id: 'S4',
+    order: 4,
+    kind: 'scene',
     zone: 'M. EAST',
     beat: 'Conflict',
     tier: 'CLAIM',
+    label: '[CLAIM]',
     artwork: 'scene_hormuz_tanker',
-    headline: 'Iran claims tanker hit mine in Hormuz',
-    summary: 'IRGC cites unauthorised route [CLAIM]; unverified; Brent ~$97.',
-    credit: 'IRGC • AP • The Hill',
+    location: 'HORMUZ',
     pin: [61, 26],
+    headline: 'Iran claims tanker hit mine in Hormuz',
+    standfirst: 'IRGC cites unauthorised route [CLAIM]; unverified; Brent ~$97.',
+    credit: 'IRGC • AP • The Hill',
   },
   {
     id: 'S5',
+    order: 5,
+    kind: 'scene',
     zone: 'M. EAST',
     beat: 'Conflict',
     tier: 'REPORTED',
+    label: '[REPORTED]',
     artwork: 'scene_gaza_rimal',
-    headline: 'Israeli strike hits Gaza Rimal building',
-    summary: 'Friday blast wounds civilians; Hamas disputes military claim.',
-    credit: 'AA • MEE (27 Nov)',
+    location: 'GAZA CITY',
     pin: [34, 31],
+    headline: 'Israeli strike hits Gaza Rimal building',
+    standfirst: 'Friday blast wounds civilians; Hamas disputes military claim.',
+    credit: 'AA • MEE (27 Nov)',
   },
   {
     id: 'S6',
+    order: 6,
+    kind: 'scene',
     zone: 'E. ASIA',
     beat: 'Economy',
     tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
     artwork: 'scene_asia_rally',
-    headline: 'Asia surges: Kospi +4.3%, CSI 300 +4.2%',
-    summary: 'Nikkei +2.11% (58,711), Shanghai +3.7%; best China day in 2 yrs.',
-    credit: 'AP • Reuters • Bloomberg',
+    location: 'TOKYO/SHANGHAI',
     pin: [132, 34],
+    headline: 'Asia surges: Kospi +4.3%, CSI 300 +4.2%',
+    standfirst: 'Nikkei +2.11% (58,711), Shanghai +3.7%; best China day in 2 yrs.',
+    credit: 'AP • Reuters • Bloomberg',
+    metric: {
+      order: 4,
+      numeral: '+4.2%',
+      heading: 'CHINA CSI 300',
+      caption: 'China CSI 300; Kospi +4.3%',
+      accentHex: '#F5D06B',
+    },
+    utcAnchor: { order: 2, utc: '06:00', caption: 'Nikkei +2.11%' },
   },
   {
     id: 'S7',
+    order: 7,
+    kind: 'scene',
     zone: 'W. EUR',
     beat: 'Politics',
     tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
     artwork: 'scene_eu_summit',
-    headline: 'EU summit ends with no budget deal',
-    summary: '24 states back €45bn Ukraine loan for 2027 as budget talks stall.',
-    credit: 'EU Council • AP • Reuters',
+    location: 'BRUSSELS',
     pin: [-4, 54],
+    headline: 'EU summit ends with no budget deal',
+    standfirst: '24 states back €45bn Ukraine loan for 2027 as budget talks stall.',
+    credit: 'EU Council • AP • Reuters',
   },
   {
     id: 'S8',
+    order: 8,
+    kind: 'scene',
     zone: 'W. EUR',
     beat: 'Trade',
     tier: 'CONFIRMED',
+    label: '[CONFIRMED]',
     artwork: 'scene_amazon_strikes',
-    headline: 'Amazon strikes hit 20+ nations, 11 German sites',
-    summary: 'ver.di Black Friday walkouts press collective pay pact.',
-    credit: 'UNI Global • ver.di • AA',
+    location: 'GERMANY/EU',
     pin: [13, 56],
+    headline: 'Amazon strikes hit 20+ nations, 11 German sites',
+    standfirst: 'ver.di Black Friday walkouts press collective pay pact.',
+    credit: 'UNI Global • ver.di • AA',
+    utcAnchor: { order: 3, utc: '09:30*', caption: 'Amazon EU strikes' },
   },
   {
     id: 'S9',
+    order: 9,
+    kind: 'scene',
     zone: 'S.S. AFR',
     beat: 'Health',
     tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
     artwork: 'scene_drc_ebola',
-    headline: 'DR Congo Ebola hits 12,021 cases (cumul.)',
-    summary: '5,904 dead in Bundibugyo surge (cumulative); fighting slows aid.',
-    credit: 'DRC Health Min. • NPR • CBC',
+    location: 'DR CONGO',
     pin: [24, -4],
+    headline: 'DR Congo Ebola hits 12,021 cases (cumul.)',
+    standfirst: '5,904 dead in Bundibugyo surge (cumulative); fighting slows aid.',
+    credit: 'DRC Health Min. • NPR • CBC',
+    metric: {
+      order: 5,
+      numeral: '12,021',
+      heading: 'DR CONGO EBOLA CASES',
+      caption: 'DR Congo Ebola cases (cumul.)',
+      accentHex: '#F97316',
+    },
   },
   {
     id: 'S10',
+    order: 10,
+    kind: 'scene',
     zone: 'GLOBAL',
     beat: 'Health',
     tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
     artwork: 'scene_un_hunger',
-    headline: 'UN warns 16 acute hunger zones worsen',
-    summary: 'FAO/WFP Friday alert flags Yemen, Nigeria, Sudan as aid drops.',
-    credit: 'UN FAO/WFP • Reuters',
+    location: 'GENEVA/UN',
     pin: [7, 41],
+    headline: 'UN warns 16 acute hunger zones worsen',
+    standfirst: 'FAO/WFP Friday alert flags Yemen, Nigeria, Sudan as aid drops.',
+    credit: 'UN FAO/WFP • Reuters',
+    metric: {
+      order: 6,
+      numeral: '16',
+      heading: 'UN HUNGER HOTSPOTS',
+      caption: 'UN acute hunger hotspots',
+      accentHex: '#FBBF24',
+    },
   },
   {
     id: 'S11',
+    order: 11,
+    kind: 'scene',
     zone: 'M. EAST',
     beat: 'Culture',
     tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
     artwork: 'scene_f1_qatar',
-    headline: 'F1 Qatar GP: Antonelli fastest in FP1',
-    summary: 'Mercedes rookie tops Friday Lusail practice in penultimate round.',
-    credit: 'Formula 1 • Sky Sports',
+    location: 'LUSAIL, QATAR',
     pin: [49, 13],
+    headline: 'F1 Qatar GP: Antonelli fastest in FP1',
+    standfirst: 'Mercedes rookie tops Friday Lusail practice in penultimate round.',
+    credit: 'Formula 1 • Sky Sports',
   },
   {
     id: 'S12',
+    order: 12,
+    kind: 'scene',
     zone: 'E. EUR',
     beat: 'Diplomacy',
     tier: 'CONFIRMED',
+    label: '[CONFIRMED]',
     artwork: 'scene_zelenskyy_kyiv',
-    headline: "Zelenskyy slams Trump Putin 'friend' jibe",
-    summary: 'BBC Kyiv interview warns of missile delays, urges firmer line.',
-    credit: 'BBC • AP (27 Nov)',
+    location: 'KYIV',
     pin: [33, 52],
+    headline: "Zelenskyy slams Trump Putin 'friend' jibe",
+    standfirst: 'BBC Kyiv interview warns of missile delays, urges firmer line.',
+    credit: 'BBC • AP (27 Nov)',
   },
   {
     id: 'S13',
+    order: 13,
+    kind: 'scene',
     zone: 'N. AMER',
     beat: 'Economy',
     tier: 'FORECAST',
+    label: '[EST]',
     artwork: 'scene_black_friday',
-    headline: 'Black Friday: 126M shoppers expected [EST]',
-    summary: 'NRF projects 126M [EST]; Adobe sees $12.9B online (+9.2%) [EST].',
-    credit: 'NRF • Adobe [EST]',
+    location: 'UNITED STATES',
     pin: [-101, 41],
+    headline: 'Black Friday: 126M shoppers expected [EST]',
+    standfirst: 'NRF projects 126M [EST]; Adobe sees $12.9B online (+9.2%) [EST].',
+    credit: 'NRF • Adobe [EST]',
+    estimateTokens: ['126M', '$12.9B', '+9.2%'],
   },
-];
 
-// ============================================================================
-// PART 4 (cont.): Twenty "ALSO ON FRIDAY 27 NOVEMBER" single-line stories (A14-A33)
-// ============================================================================
-
-const ALSO_ON_STORIES: readonly AlsoOnSpec[] = [
+  // ---- 20 ALSO ON Single-Line Reports (#14-#33) ----
   {
     id: 'A14',
+    order: 14,
+    kind: 'also',
     zone: 'W. EUR',
     beat: 'Economy',
     tier: 'OFFICIAL',
-    line: 'France Q3 GDP cut to -0.2%; recession confirmed',
+    label: '[OFFICIAL]',
+    headline: 'France Q3 GDP cut to -0.2%; recession confirmed',
+    standfirst: 'INSEE final Q3 revision confirms contraction.',
+    oneLiner: 'France Q3 GDP cut to -0.2%; recession confirmed',
     credit: 'INSEE, Guardian',
   },
   {
     id: 'A15',
+    order: 15,
+    kind: 'also',
     zone: 'W. EUR',
     beat: 'Politics',
     tier: 'CONFIRMED',
-    line: 'Sanchez defies polls in final Spain rallies',
+    label: '[CONFIRMED]',
+    headline: 'Sanchez defies polls in final Spain rallies',
+    standfirst: 'Campaign closes Friday ahead of weekend ballot.',
+    oneLiner: 'Sanchez defies polls in final Spain rallies',
     credit: 'Reuters',
+    utcAnchor: { order: 6, utc: '23:00', caption: 'Spain rallies end' },
   },
   {
     id: 'A16',
+    order: 16,
+    kind: 'also',
     zone: 'W. EUR',
     beat: 'Climate',
     tier: 'OFFICIAL',
-    line: 'Dutch seize 26 rare turtles at Schiphol airport',
+    label: '[OFFICIAL]',
+    headline: 'Dutch seize 26 rare turtles at Schiphol airport',
+    standfirst: 'NVWA intercepts trafficked Vallarta mud turtles.',
+    oneLiner: 'Dutch seize 26 rare turtles at Schiphol airport',
     credit: 'Reuters, NVWA',
   },
   {
     id: 'A17',
+    order: 17,
+    kind: 'also',
     zone: 'E. EUR',
     beat: 'Conflict',
     tier: 'CONFIRMED',
-    line: 'NATO scrambles jets; Latvia fires anti-drone',
+    label: '[CONFIRMED]',
+    headline: 'NATO scrambles jets; Latvia fires anti-drone',
+    standfirst: 'Baltic air policing responds to Friday UAV alerts.',
+    oneLiner: 'NATO scrambles jets; Latvia fires anti-drone',
     credit: 'AA, ERR',
   },
   {
     id: 'A18',
+    order: 18,
+    kind: 'also',
     zone: 'M. EAST',
     beat: 'Conflict',
     tier: 'CLAIM',
-    line: 'Coalition downs Houthi drone; 11 dead [CLAIM]',
+    label: '[CLAIM]',
+    headline: 'Coalition downs Houthi drone; 11 dead [CLAIM]',
+    standfirst: 'Disputed Yemen strike casualties reported Friday.',
+    oneLiner: 'Coalition downs Houthi drone; 11 dead [CLAIM]',
     credit: 'AP, Coalition',
   },
   {
     id: 'A19',
+    order: 19,
+    kind: 'also',
     zone: 'N. AFR',
     beat: 'Health',
     tier: 'OFFICIAL',
-    line: 'UN: Sudan famine rising; half of shelters shut',
+    label: '[OFFICIAL]',
+    headline: 'UN: Sudan famine rising; half of shelters shut',
+    standfirst: 'Funding shortfalls shutter emergency aid sites.',
+    oneLiner: 'UN: Sudan famine rising; half of shelters shut',
     credit: 'UN, Al-Monitor',
   },
   {
     id: 'A20',
+    order: 20,
+    kind: 'also',
     zone: 'N. AFR',
     beat: 'Diplomacy',
     tier: 'OFFICIAL',
-    line: 'AU backs Ethiopia Sudan talks; Khartoum balks',
+    label: '[OFFICIAL]',
+    headline: 'AU backs Ethiopia Sudan talks; Khartoum balks',
+    standfirst: 'Sudanese military disputes mediation neutrality.',
+    oneLiner: 'AU backs Ethiopia Sudan talks; Khartoum balks',
     credit: 'Sudan Tribune, AU',
   },
   {
     id: 'A21',
+    order: 21,
+    kind: 'also',
     zone: 'S.S. AFR',
     beat: 'Trade',
     tier: 'OFFICIAL',
-    line: 'Coca-Cola HBC seals Africa bottler takeover',
+    label: '[OFFICIAL]',
+    headline: 'Coca-Cola HBC seals Africa bottler takeover',
+    standfirst: 'Closes controlling stake in Coca-Cola Beverages Africa.',
+    oneLiner: 'Coca-Cola HBC seals Africa bottler takeover',
     credit: 'BusinessWire, Reuters',
   },
   {
     id: 'A22',
+    order: 22,
+    kind: 'also',
     zone: 'E. ASIA',
     beat: 'Diplomacy',
     tier: 'CONFIRMED',
-    line: 'North Korea shuts Swiss office, expels envoy',
+    label: '[CONFIRMED]',
+    headline: 'North Korea shuts Swiss office, expels envoy',
+    standfirst: 'Pyongyang cites bilateral sanctions disputes.',
+    oneLiner: 'North Korea shuts Swiss office, expels envoy',
     credit: 'AP, WaPo',
   },
   {
     id: 'A23',
+    order: 23,
+    kind: 'also',
     zone: 'E. ASIA',
     beat: 'Tech',
     tier: 'REPORTED',
-    line: 'Restricted Nvidia Blackwell racks in Shanghai',
+    label: '[REPORTED]',
+    headline: 'Restricted Nvidia Blackwell racks in Shanghai',
+    standfirst: 'Bloomberg traces export-controlled AI servers.',
+    oneLiner: 'Restricted Nvidia Blackwell racks in Shanghai',
     credit: 'Bloomberg',
   },
   {
     id: 'A24',
+    order: 24,
+    kind: 'also',
     zone: 'SE ASIA',
     beat: 'Trade',
     tier: 'CONFIRMED',
-    line: 'ASEAN, CPTPP & EU wrap Hanoi tariff talks',
+    label: '[CONFIRMED]',
+    headline: 'ASEAN, CPTPP & EU wrap Hanoi tariff talks',
+    standfirst: 'Regional trade blocs conclude Friday consultations.',
+    oneLiner: 'ASEAN, CPTPP & EU wrap Hanoi tariff talks',
     credit: 'VietnamPlus, Reuters',
   },
   {
     id: 'A25',
+    order: 25,
+    kind: 'also',
     zone: 'SE ASIA',
     beat: 'Climate',
     tier: 'OFFICIAL',
-    line: 'Thailand pins Myanmar mines for river arsenic',
+    label: '[OFFICIAL]',
+    headline: 'Thailand pins Myanmar mines for river arsenic',
+    standfirst: 'Sampling links border river toxins to upstream mining.',
+    oneLiner: 'Thailand pins Myanmar mines for river arsenic',
     credit: 'Reuters, The Hindu',
   },
   {
     id: 'A26',
+    order: 26,
+    kind: 'also',
     zone: 'S. ASIA',
     beat: 'Politics',
     tier: 'CONFIRMED',
-    line: 'Bangladesh warns Hasina faces arrest Dec 16',
+    label: '[CONFIRMED]',
+    headline: 'Bangladesh warns Hasina faces arrest Dec 16',
+    standfirst: 'Dhaka rejects return bid amid political unrest.',
+    oneLiner: 'Bangladesh warns Hasina faces arrest Dec 16',
     credit: 'Al Jazeera, Guardian',
   },
   {
     id: 'A27',
+    order: 27,
+    kind: 'also',
     zone: 'S. ASIA',
     beat: 'Economy',
     tier: 'REPORTED',
-    line: 'PhonePe restarts $12B-$15B [EST] IPO bid',
+    label: '[EST]',
+    headline: 'PhonePe restarts $12B-$15B [EST] IPO bid',
+    standfirst: 'Walmart-backed fintech revives listing plans.',
+    oneLiner: 'PhonePe restarts $12B-$15B [EST] IPO bid',
     credit: 'Reuters, Fin. Express',
+    estimateTokens: ['$12B-$15B'],
   },
   {
     id: 'A28',
+    order: 28,
+    kind: 'also',
     zone: 'N. AMER',
     beat: 'Tech',
     tier: 'REPORTED',
-    line: "Hackers breach US Air Force 'Cloud One'",
+    label: '[REPORTED]',
+    headline: "Hackers breach US Air Force 'Cloud One'",
+    standfirst: 'Reuters reports unauthorized access to control plane.',
+    oneLiner: "Hackers breach US Air Force 'Cloud One'",
     credit: 'Reuters Exclusive',
   },
   {
     id: 'A29',
+    order: 29,
+    kind: 'also',
     zone: 'LATAM',
     beat: 'Diplomacy',
     tier: 'REPORTED',
-    line: 'Reuters: US pressed Venezuela, Iraq to quit OPEC',
+    label: '[REPORTED]',
+    headline: 'Reuters: US pressed Venezuela, Iraq to quit OPEC',
+    standfirst: 'Diplomatic pressure reported on oil-bloc members.',
+    oneLiner: 'Reuters: US pressed Venezuela, Iraq to quit OPEC',
     credit: 'Reuters Exclusive',
   },
   {
     id: 'A30',
+    order: 30,
+    kind: 'also',
     zone: 'LATAM',
     beat: 'Politics',
     tier: 'CLAIM',
-    line: 'Costa Rica bars UN envoy Albanese [CLAIM]',
+    label: '[CLAIM]',
+    headline: 'Costa Rica bars UN envoy Albanese [CLAIM]',
+    standfirst: 'Security-alert rationale challenged in court Friday.',
+    oneLiner: 'Costa Rica bars UN envoy Albanese [CLAIM]',
     credit: 'Al-Monitor, AA',
   },
   {
     id: 'A31',
+    order: 31,
+    kind: 'also',
     zone: 'OCEANIA',
     beat: 'Culture',
     tier: 'CONFIRMED',
-    line: 'Overton 5-12 bowls Australia out for 108',
+    label: '[CONFIRMED]',
+    headline: 'Overton 5-12 bowls Australia out for 108',
+    standfirst: 'England claims 3rd T20 at the Gabba.',
+    oneLiner: 'Overton 5-12 bowls Australia out for 108',
     credit: 'Sky Sports, Guardian',
+    utcAnchor: { order: 4, utc: '12:30*', caption: 'Eng tops Aus T20' },
   },
   {
     id: 'A32',
+    order: 32,
+    kind: 'also',
     zone: 'OCEANIA',
     beat: 'Disaster',
     tier: 'OFFICIAL',
-    line: 'BoM warns extreme heatwave risk in W. Australia',
+    label: '[OFFICIAL]',
+    headline: 'BoM warns extreme heatwave risk in W. Australia',
+    standfirst: 'Severe heatwave alerts issued for Western Australia.',
+    oneLiner: 'BoM warns extreme heatwave risk in W. Australia',
     credit: 'BoM Australia',
   },
   {
     id: 'A33',
+    order: 33,
+    kind: 'also',
     zone: 'GLOBAL',
     beat: 'Tech',
     tier: 'REPORTED',
-    line: 'Microsoft: Storm-0940 uses ARTEX AI attack agents',
+    label: '[REPORTED]',
+    headline: 'Microsoft: Storm-0940 uses ARTEX AI attack agents',
+    standfirst: 'Threat intelligence flags automated intrusion tooling.',
+    oneLiner: 'Microsoft: Storm-0940 uses ARTEX AI attack agents',
     credit: 'Microsoft Threat Intel',
   },
 ];
 
-// ============================================================================
-// PART 4 (cont.): Five named pre-Friday exclusions enforced by the date gate
-// ============================================================================
-
-const PRE_FRIDAY_EXCLUSIONS: readonly string[] = [
-  'Kuwait strike, 2 killed (Thu 26 Nov)',
-  'Gaza strikes, 10 killed (Thu 26 Nov)',
-  "Macy's parade postponed (Thu 26 Nov)",
-  'Bangchak refinery blast (Thu 26 Nov)',
-  'Savasleyka airbase strike (Tue 25 Nov)',
+// Structured date-gate registry: events excluded because they occurred before Friday 27 Nov 2026.
+const DATE_GATE_EXCLUSIONS: readonly DateGateExclusion[] = [
+  { event: 'Kuwait strike, 2 killed', priorDate: 'Thu 26 Nov', guardToken: 'kuwait strike' },
+  { event: 'Gaza strikes, 10 killed', priorDate: 'Thu 26 Nov', guardToken: '10 killed' },
+  { event: "Macy's parade postponed", priorDate: 'Thu 26 Nov', guardToken: "macy's parade" },
+  { event: 'Bangchak refinery blast', priorDate: 'Thu 26 Nov', guardToken: 'bangchak' },
+  { event: 'Savasleyka airbase strike', priorDate: 'Tue 25 Nov', guardToken: 'savasleyka' },
 ];
 
-// ============================================================================
-// PART 4 (cont.): Four distinct estimate/forecast figures audited for [EST]
-// ============================================================================
+// ---- Derived Edition Builders (Pure Functions over STORIES & DATE_GATE_EXCLUSIONS) ----
 
-const AUDITED_ESTIMATE_TOKENS: readonly string[] = ['126M', '$12.9B', '+9.2%', '$12B-$15B'];
+function deriveHeroTriptych(stories: readonly CanonicalStory[]): DerivedLeadHero[] {
+  const heroes: DerivedLeadHero[] = [];
+  for (const st of stories) {
+    if (st.kind !== 'hero') continue;
+    heroes.push({
+      id: st.id,
+      storyNumber: st.order,
+      zone: st.zone,
+      region: ZONE_TO_REGION[st.zone],
+      beat: st.beat,
+      tier: st.tier,
+      label: st.label,
+      artwork: st.artwork,
+      location: st.location,
+      calloutText: st.callout.text,
+      calloutColor: parseHex(st.callout.colorHex),
+      headline: st.headline,
+      deck: st.standfirst,
+      credit: st.credit,
+      pin: st.pin,
+    });
+  }
+  return heroes.sort((a, b) => a.storyNumber - b.storyNumber);
+}
+
+function deriveSceneReports(stories: readonly CanonicalStory[]): DerivedSceneCard[] {
+  const scenes: DerivedSceneCard[] = [];
+  for (const st of stories) {
+    if (st.kind !== 'scene') continue;
+    scenes.push({
+      id: st.id,
+      storyNumber: st.order,
+      zone: st.zone,
+      region: ZONE_TO_REGION[st.zone],
+      beat: st.beat,
+      tier: st.tier,
+      label: st.label,
+      artwork: st.artwork,
+      location: st.location,
+      headline: st.headline,
+      summary: st.standfirst,
+      credit: st.credit,
+      pin: st.pin,
+    });
+  }
+  return scenes.sort((a, b) => a.storyNumber - b.storyNumber);
+}
+
+function deriveAlsoOnStories(stories: readonly CanonicalStory[]): DerivedAlsoRow[] {
+  const rows: DerivedAlsoRow[] = [];
+  for (const st of stories) {
+    if (st.kind !== 'also') continue;
+    rows.push({
+      id: st.id,
+      storyNumber: st.order,
+      zone: st.zone,
+      region: ZONE_TO_REGION[st.zone],
+      beat: st.beat,
+      tier: st.tier,
+      label: st.label,
+      line: st.oneLiner,
+      credit: st.credit,
+    });
+  }
+  return rows.sort((a, b) => a.storyNumber - b.storyNumber);
+}
+
+function deriveHeadlineMetrics(stories: readonly CanonicalStory[]): DerivedMetricRow[] {
+  const collected: { order: number; row: DerivedMetricRow }[] = [];
+  for (const st of stories) {
+    if (!st.metric) continue;
+    collected.push({
+      order: st.metric.order,
+      row: {
+        storyId: st.id,
+        numeral: st.metric.numeral,
+        heading: st.metric.heading,
+        caption: st.metric.caption,
+        accent: parseHex(st.metric.accentHex),
+      },
+    });
+  }
+  collected.sort((a, b) => a.order - b.order);
+  return collected.map((item) => item.row);
+}
+
+function deriveUtcChronology(stories: readonly CanonicalStory[]): DerivedUtcStop[] {
+  const stops: { order: number; stop: DerivedUtcStop }[] = [];
+  for (const st of stories) {
+    if (!st.utcAnchor) continue;
+    stops.push({
+      order: st.utcAnchor.order,
+      stop: {
+        storyId: st.id,
+        utc: st.utcAnchor.utc,
+        caption: st.utcAnchor.caption,
+        zone: st.zone,
+        region: ZONE_TO_REGION[st.zone],
+      },
+    });
+  }
+  stops.sort((a, b) => a.order - b.order);
+  return stops.map((item) => item.stop);
+}
+
+function derivePreFridayExclusions(
+  stories: readonly CanonicalStory[],
+  exclusions: readonly DateGateExclusion[],
+): string[] {
+  const storyBlob = stories
+    .map((s) => `${s.headline} ${s.standfirst} ${s.kind === 'also' ? s.oneLiner : ''}`.toLowerCase())
+    .join(' | ');
+  const formatted: string[] = [];
+  for (const ex of exclusions) {
+    if (storyBlob.includes(ex.guardToken)) {
+      throw new Error(`Date-gate violation: excluded event '${ex.event}' leaked into 27 Nov STORIES`);
+    }
+    formatted.push(`${ex.event} (${ex.priorDate})`);
+  }
+  return formatted;
+}
+
+function deriveAuditedEstimateTokens(stories: readonly CanonicalStory[]): string[] {
+  const tokens: string[] = [];
+  for (const st of stories) {
+    if (!st.estimateTokens) continue;
+    for (const tok of st.estimateTokens) {
+      if (!tokens.includes(tok)) tokens.push(tok);
+    }
+  }
+  return tokens;
+}
 
 const WORLD_LANDMASSES: readonly (readonly Vec2[])[] = [
   [[-166, 65], [-140, 70], [-115, 69], [-85, 63], [-60, 52], [-66, 42], [-81, 25], [-90, 20], [-84, 9], [-92, 14], [-106, 20], [-117, 32], [-125, 49], [-145, 60]],
@@ -1650,12 +2021,14 @@ function drawHeroNzParliament(
     if (onCheck) onCheck(res);
   };
   surf.clipRegion(x, y, w, h, () => {
-    // 1. Daylight Wellington sky & soft clouds
+    // 1. Daylight Wellington sky, atmospheric horizon haze & layered soft clouds
     surf.gradV(x, y, w, h, parseHex('#7DD3FC'), parseHex('#E0F2FE'));
-    surf.ellipse(x + 98, y + 26, 22, 8.5, PALETTE.white, 0.82);
-    surf.ellipse(x + 114, y + 29, 17, 7, PALETTE.white, 0.82);
-    surf.ellipse(x + 84, y + 30, 14, 6, PALETTE.white, 0.78);
-    surf.ellipse(x + 178, y + 20, 20, 7, PALETTE.white, 0.65);
+    surf.gradV(x, y + 66, w, 26, parseHex('#E0F2FE'), parseHex('#F8FAFC'), 0.45);
+    surf.ellipse(x + 98, y + 26, 22, 8.5, PALETTE.white, 0.86);
+    surf.ellipse(x + 114, y + 29, 17, 7, PALETTE.white, 0.84);
+    surf.ellipse(x + 84, y + 30, 14, 6, PALETTE.white, 0.8);
+    surf.ellipse(x + 98, y + 31.5, 21, 3.2, parseHex('#BAE6FD'), 0.45);
+    surf.ellipse(x + 178, y + 20, 20, 7, PALETTE.white, 0.68);
 
     // 2. Distant green Wellington hills, Cook Strait water & lush parliament lawn
     surf.polygon(
@@ -1685,21 +2058,37 @@ function drawHeroNzParliament(
       ],
       parseHex('#3B6A4D'),
     );
-    // Cook Strait water strip
+    // Subtle sunlit ridge highlights on Wellington hills
+    surf.polyline(
+      [
+        [x + 6, y + 91],
+        [x + 28, y + 84.5],
+        [x + 56, y + 88.5],
+        [x + 98, y + 81.5],
+        [x + 134, y + 89.5],
+      ],
+      1.0,
+      parseHex('#86EFAC'),
+      0.32,
+    );
+    // Cook Strait water strip with sunlit wave glints
     surf.gradV(x, y + 106, w, 16, parseHex('#2563EB'), parseHex('#38BDF8'));
-    for (let i = 0; i < 6; i++) {
-      const wx = x + 16 + i * 40;
-      const wy = y + 110 + (i % 2) * 4;
-      surf.line(wx, wy, wx + 18, wy, 0.9, PALETTE.white, 0.55);
+    for (let i = 0; i < 7; i++) {
+      const wx = x + 10 + i * 35;
+      const wy = y + 109.5 + (i % 2) * 4.2;
+      surf.line(wx, wy, wx + 17, wy, 0.9, PALETTE.white, 0.58);
+      surf.line(wx + 4, wy + 2.2, wx + 13, wy + 2.2, 0.65, parseHex('#BAE6FD'), 0.45);
     }
-    // Lush parliament lawn foreground
+    // Lush parliament lawn foreground & cast building shadow
     surf.gradV(x, y + 118, w, 26, parseHex('#4B8B3B'), parseHex('#36692A'));
-    surf.line(x, y + 118, x + w, y + 118, 1.1, parseHex('#65A30D'), 0.75);
+    surf.line(x, y + 118, x + w, y + 118, 1.1, parseHex('#65A30D'), 0.78);
+    surf.ellipse(x + 67, y + 135.5, 48, 4.8, parseHex('#14532D'), 0.48);
 
     // 3. Left Subject: Wellington "Beehive" Parliament (x+14..x+108, y+38..y+134)
     const cx = x + 61;
     // Flagpole & mini NZ flag above roof (stays cleanly below top-left badge y+23)
     surf.line(cx, y + 26, cx, y + 43, 1.4, parseHex('#475569'));
+    surf.circle(cx, y + 25.5, 1.3, parseHex('#94A3B8'));
     surf.rect(cx + 1, y + 27, 16, 9, parseHex('#00247D'));
     // Union Jack corner accent
     surf.rect(cx + 1, y + 27, 7, 4.5, parseHex('#1D4ED8'));
@@ -1707,13 +2096,15 @@ function drawHeroNzParliament(
     surf.line(cx + 4.5, y + 27, cx + 4.5, y + 31.5, 1.1, PALETTE.white);
     surf.line(cx + 1, y + 29.2, cx + 8, y + 29.2, 0.7, parseHex('#DC2626'));
     surf.line(cx + 4.5, y + 27, cx + 4.5, y + 31.5, 0.7, parseHex('#DC2626'));
+    // Subtle flag fabric wave highlight
+    surf.rect(cx + 9.5, y + 27, 2.2, 9, PALETTE.white, 0.14);
     // Southern Cross red stars
     surf.circle(cx + 12.5, y + 29.0, 0.9, parseHex('#DC2626'));
     surf.circle(cx + 14.5, y + 31.2, 0.9, parseHex('#DC2626'));
     surf.circle(cx + 11.2, y + 31.5, 0.85, parseHex('#DC2626'));
     surf.circle(cx + 12.6, y + 34.0, 0.95, parseHex('#DC2626'));
 
-    // Conical copper-slate Beehive roof
+    // Conical copper-slate Beehive roof with radial structural seams
     surf.polygon(
       [
         [cx - 21, y + 51],
@@ -1732,9 +2123,13 @@ function drawHeroNzParliament(
       ],
       parseHex('#475569'),
     );
+    for (const offset of [-11, -4, 4, 11]) {
+      surf.line(cx + offset * 0.45, y + 42.5, cx + offset * 1.45, y + 50.5, 0.7, parseHex('#CBD5E1'), 0.45);
+    }
     surf.rect(cx - 23, y + 50, 46, 2.5, parseHex('#94A3B8'));
+    surf.line(cx - 23, y + 52.3, cx + 23, y + 52.3, 0.8, parseHex('#334155'), 0.8);
 
-    // 7 stacked narrowing sandstone tiers (top -> bottom)
+    // 7 stacked narrowing sandstone tiers (top -> bottom) with architectural ribbing & overhangs
     const tiers: readonly { ty: number; tw: number; th: number }[] = [
       { ty: y + 52.5, tw: 50, th: 9.5 },
       { ty: y + 63.0, tw: 58, th: 9.5 },
@@ -1751,41 +2146,51 @@ function drawHeroNzParliament(
       if (t > 0) {
         const winW = tier.tw - 6;
         surf.rect(cx - winW * 0.5, tier.ty - 2.6, winW, 3.4, parseHex('#1E293B'));
-        // Subtle window vertical ribs
-        const ribs = Math.floor(winW / 7);
+        const ribs = Math.floor(winW / 6.5);
         for (let r = 1; r < ribs; r++) {
-          const rx = cx - winW * 0.5 + r * 7;
-          surf.line(rx, tier.ty - 2.6, rx, tier.ty + 0.8, 0.7, parseHex('#64748B'), 0.6);
+          const rx = cx - winW * 0.5 + r * 6.5;
+          surf.line(rx, tier.ty - 2.6, rx, tier.ty + 0.8, 0.75, parseHex('#64748B'), 0.65);
         }
       }
-      // Sandstone drum tier
+      // Sandstone drum tier with cylindrical shading gradient (bright left -> deep right)
       surf.roundRect(tx, tier.ty, tier.tw, tier.th, 2.0, parseHex('#E7E2D5'));
-      // Left daylight highlight & right sandstone shadow
-      surf.rect(tx + 2, tier.ty + 0.8, tier.tw * 0.22, tier.th - 1.6, parseHex('#F5F2EA'), 0.65);
-      surf.rect(tx + tier.tw * 0.72, tier.ty + 0.6, tier.tw * 0.26, tier.th - 1.2, parseHex('#C6BEB0'), 0.8);
-      // Dark horizontal shadow ledge on tier bottom
-      surf.line(tx + 1, tier.ty + tier.th, tx + tier.tw - 1, tier.ty + tier.th, 0.9, parseHex('#334155'), 0.75);
-      // Recessed window ribbon across mid-tier
+      surf.rect(tx + 1.5, tier.ty + 0.7, tier.tw * 0.24, tier.th - 1.4, parseHex('#F8F5EE'), 0.7);
+      surf.rect(tx + tier.tw * 0.68, tier.ty + 0.6, tier.tw * 0.20, tier.th - 1.2, parseHex('#D2CBB9'), 0.7);
+      surf.rect(tx + tier.tw * 0.84, tier.ty + 0.6, tier.tw * 0.14, tier.th - 1.2, parseHex('#B5AC9A'), 0.85);
+      // Top stone cornice highlight & bottom cast overhang shadow
+      surf.line(tx + 2, tier.ty + 0.6, tx + tier.tw - 2, tier.ty + 0.6, 0.7, PALETTE.white, 0.6);
+      surf.line(tx + 1, tier.ty + tier.th, tx + tier.tw - 1, tier.ty + tier.th, 1.0, parseHex('#334155'), 0.82);
+
+      // Vertical architectural sandstone fins & recessed window ribbon across mid-tier
       if (t < 6) {
-        surf.rect(tx + 4, tier.ty + 3.2, tier.tw - 8, 3.6, parseHex('#334155'));
-        const panes = Math.max(4, Math.floor((tier.tw - 10) / 6));
+        surf.rect(tx + 4, tier.ty + 3.2, tier.tw - 8, 3.6, parseHex('#1E293B'));
+        const panes = Math.max(5, Math.floor((tier.tw - 10) / 5.4));
+        const span = (tier.tw - 12) / panes;
         for (let p = 0; p < panes; p++) {
-          const px = tx + 6 + p * ((tier.tw - 14) / panes);
-          surf.rect(px, tier.ty + 3.6, 2.4, 2.8, parseHex('#64748B'), 0.55);
+          const px = tx + 6 + p * span;
+          surf.rect(px, tier.ty + 3.6, Math.max(1.8, span * 0.45), 2.8, parseHex('#64748B'), 0.58);
+          // Fine facade rib above & below window band
+          surf.line(px - 0.8, tier.ty + 1.0, px - 0.8, tier.ty + 3.0, 0.6, parseHex('#A8A090'), 0.65);
+          surf.line(px - 0.8, tier.ty + 7.0, px - 0.8, tier.ty + 9.0, 0.6, parseHex('#A8A090'), 0.65);
         }
       } else {
-        // Ground-floor podium colonnade & grand entrance
-        surf.rect(tx + 5, tier.ty + 3.5, tier.tw - 10, 12.5, parseHex('#334155'));
+        // Ground-floor podium colonnade, fluted piers & recessed grand entrance
+        surf.rect(tx + 5, tier.ty + 3.5, tier.tw - 10, 12.5, parseHex('#1E293B'));
+        surf.rect(cx - 10, tier.ty + 5.5, 20, 10.5, parseHex('#0F172A'));
+        surf.rect(cx - 8, tier.ty + 6.5, 16, 9.0, parseHex('#F5D06B'), 0.22);
         for (let p = 0; p < 8; p++) {
           const px = tx + 7 + p * 11;
-          surf.rect(px, tier.ty + 3.5, 4.2, 12.5, parseHex('#DDD6C6'));
+          surf.rect(px, tier.ty + 3.5, 4.4, 12.5, parseHex('#DDD6C6'));
+          surf.rect(px + 3.0, tier.ty + 3.5, 1.4, 12.5, parseHex('#B5AC9A'));
         }
-        // Entrance plinth steps
-        surf.rect(cx - 26, y + 131.5, 52, 3.0, parseHex('#CBD5E1'));
-        surf.rect(cx - 32, y + 134.2, 64, 2.6, parseHex('#94A3B8'));
+        // Entrance plinth steps with riser shadow lines
+        surf.rect(cx - 26, y + 131.5, 52, 2.8, parseHex('#E2E8F0'));
+        surf.line(cx - 26, y + 134.2, cx + 26, y + 134.2, 0.7, parseHex('#64748B'));
+        surf.rect(cx - 32, y + 134.3, 64, 2.6, parseHex('#CBD5E1'));
+        surf.line(cx - 32, y + 136.8, cx + 32, y + 136.8, 0.8, parseHex('#475569'));
       }
     }
-    // Lawn walkway in front of Beehive
+    // Lawn walkway in front of Beehive with stone edging
     surf.polygon(
       [
         [cx - 18, y + 136.8],
@@ -1795,24 +2200,38 @@ function drawHeroNzParliament(
       ],
       parseHex('#D6D3C9'),
     );
+    surf.line(cx - 18, y + 136.8, cx - 28, y + 144, 0.8, parseHex('#94A3B8'));
+    surf.line(cx + 18, y + 136.8, cx + 28, y + 144, 0.8, parseHex('#94A3B8'));
 
     // 4. Right Subject: 130-Seat Hemicycle Diagram Card (x+115..x+244, y+26..y+118)
     const cardX = x + 115;
     const cardY = y + 26;
     const cardW = 129;
     const cardH = 92;
-    surf.roundRect(cardX, cardY, cardW, cardH, 4, PALETTE.white, 0.94);
-    surf.roundFrame(cardX, cardY, cardW, cardH, 4, 1.0, parseHex('#CBD5E1'));
+    // Soft card drop shadow so diagram floats crisply over hills
+    surf.roundRect(cardX + 1.5, cardY + 2.0, cardW, cardH, 4, parseHex('#0F172A'), 0.16);
+    surf.roundRect(cardX, cardY, cardW, cardH, 4, PALETTE.white, 0.96);
+    surf.roundFrame(cardX, cardY, cardW, cardH, 4, 1.0, parseHex('#94A3B8'));
 
     const arcCx = cardX + cardW * 0.5;
     const arcCy = cardY + 67;
+
+    // Translucent tinted seat-block sector bands behind the 130 dots (strong 300px bloc legibility)
+    const paintSector = (deg0: number, deg1: number, col: RgbColor, alpha: number): void => {
+      const outer = arcPoints(arcCx, arcCy, 50, 50, deg0, deg1, 16);
+      const inner = arcPoints(arcCx, arcCy, 18.5, 18.5, deg1, deg0, 16);
+      surf.polygon([...outer, ...inner], col, alpha);
+    };
+    paintSector(182, 260, parseHex('#DC2626'), 0.11);
+    paintSector(260, 270, parseHex('#0F766E'), 0.22);
+    paintSector(270, 358, parseHex('#1D4ED8'), 0.11);
+
     const rowSpecs: readonly { r: number; count: number }[] = [
       { r: 22, count: 20 },
       { r: 30, count: 29 },
       { r: 38, count: 37 },
       { r: 46, count: 44 },
     ];
-    // Collect all 130 seats and sort left-to-right by angle (180 deg = left, 360 deg = right)
     const seats: { angle: number; sx: number; sy: number }[] = [];
     for (const row of rowSpecs) {
       for (let i = 0; i < row.count; i++) {
@@ -1832,15 +2251,28 @@ function drawHeroNzParliament(
     const topCol = parseHex('#0F766E');
     const govCol = parseHex('#1D4ED8');
     for (let i = 0; i < seats.length; i++) {
-      const seatCol = i < 58 ? oppCol : i < 65 ? topCol : govCol;
+      const isTopBalance = i >= 58 && i < 65;
+      const seatCol = i < 58 ? oppCol : isTopBalance ? topCol : govCol;
+      if (isTopBalance) {
+        surf.circle(seats[i].sx, seats[i].sy, 2.45, PALETTE.white, 0.9);
+      }
       surf.circle(seats[i].sx, seats[i].sy, 1.85, seatCol);
     }
 
-    // Dashed vertical majority threshold line (slightly left of 65-seat coalition boundary)
+    // Dashed vertical majority threshold line (between 65 coalition seats and 66 needed)
     const threshX = arcCx + 0.5;
-    for (let dy = cardY + 13; dy < arcCy - 6; dy += 5.5) {
-      surf.line(threshX, dy, threshX, Math.min(dy + 3.0, arcCy - 6), 1.1, parseHex('#B91C1C'), 0.9);
+    for (let dy = cardY + 11; dy < arcCy - 6; dy += 5.2) {
+      surf.line(threshX, dy, threshX, Math.min(dy + 2.8, arcCy - 6), 1.2, parseHex('#B91C1C'), 0.95);
     }
+    // Small crimson apex triangle marker at top of threshold line
+    surf.polygon(
+      [
+        [threshX, cardY + 12],
+        [threshX - 3.0, cardY + 7.2],
+        [threshX + 3.0, cardY + 7.2],
+      ],
+      parseHex('#B91C1C'),
+    );
 
     // Center bold "130" + "SEATS"
     chk(
@@ -1898,43 +2330,73 @@ function drawHeroStorm(
   _onCheck?: (res: { clipped: boolean }) => void,
 ): void {
   surf.clipRegion(x, y, w, h, () => {
-    // 1. Moody multi-stop storm sky
-    surf.gradV(x, y, w, 74, parseHex('#0B1324'), parseHex('#1E293B'));
+    // 1. Moody multi-stop storm sky & deep cumulonimbus anvil shelf
+    surf.gradV(x, y, w, 74, parseHex('#09101E'), parseHex('#1E293B'));
     surf.gradV(x, y + 74, w, h - 74, parseHex('#1E293B'), parseHex('#334155'));
 
-    // Subtle amber lightning flash illumination behind cloud exit
-    surf.circle(x + 124, y + 54, 48, parseHex('#F59E0B'), 0.14);
-    surf.circle(x + 124, y + 54, 26, parseHex('#FACC15'), 0.22);
+    // Multi-layered amber lightning flash bloom behind cloud exit
+    surf.circle(x + 124, y + 54, 54, parseHex('#F59E0B'), 0.12);
+    surf.circle(x + 124, y + 54, 34, parseHex('#F59E0B'), 0.16);
+    surf.circle(x + 124, y + 52, 20, parseHex('#FACC15'), 0.24);
 
-    // 2. Heavy layered thunderclouds across y+16..y+64
+    // 2. Heavy multi-layered thunderclouds across y+14..y+64
+    const cloudDeep = parseHex('#0F172A');
     const cloudDark = parseHex('#1E293B');
     const cloudMid = parseHex('#334155');
     const cloudTop = parseHex('#475569');
     const cloudRim = parseHex('#64748B');
+    const cloudFlash = parseHex('#94A3B8');
+    // Upper dark anvil deck
+    surf.ellipse(x + 56, y + 23, 46, 14, cloudDeep, 0.9);
+    surf.ellipse(x + 148, y + 21, 56, 15, cloudDeep, 0.9);
+    surf.ellipse(x + 220, y + 26, 42, 13, cloudDeep, 0.9);
+    // Main thunderhead billows
     surf.ellipse(x + 28, y + 36, 36, 17, cloudDark);
     surf.ellipse(x + 76, y + 32, 42, 19, cloudMid);
     surf.ellipse(x + 132, y + 30, 48, 21, cloudDark);
     surf.ellipse(x + 188, y + 35, 44, 18, cloudMid);
     surf.ellipse(x + 234, y + 39, 34, 16, cloudDark);
-    // Mid-billows and lit undersides
+    // Lower turbulent rolls & lightning-lit cloud undersides
     surf.ellipse(x + 48, y + 48, 34, 13, cloudTop);
     surf.ellipse(x + 106, y + 50, 38, 13, cloudMid);
     surf.ellipse(x + 162, y + 49, 38, 13, cloudTop);
     surf.ellipse(x + 218, y + 51, 32, 12, cloudMid);
-    surf.ellipse(x + 118, y + 56, 32, 6, cloudRim, 0.72);
-    surf.ellipse(x + 62, y + 56, 26, 5, cloudRim, 0.52);
-    surf.ellipse(x + 178, y + 56, 26, 5, cloudRim, 0.55);
+    surf.ellipse(x + 122, y + 56, 34, 6.5, cloudFlash, 0.65);
+    surf.ellipse(x + 126, y + 57, 20, 4.0, parseHex('#FDE68A'), 0.34);
+    surf.ellipse(x + 62, y + 56, 26, 5, cloudRim, 0.56);
+    surf.ellipse(x + 178, y + 56, 26, 5, cloudRim, 0.58);
 
-    // 3. Driving slanted rain streaks across the frame
-    const rainCol = parseHex('#93C5FD');
-    for (let i = 0; i < 20; i++) {
-      const rx = x + 10 + i * 12.6;
-      const ry0 = y + 48 + (i % 3) * 14;
-      const len = 34 + (i % 4) * 10;
-      surf.line(rx, ry0, rx - len * 0.35, ry0 + len, 1.05, rainCol, 0.42);
+    // 3. Two-layer driving slanted rain streaks (distant mist + sharp foreground sheets)
+    const rainFar = parseHex('#60A5FA');
+    const rainNear = parseHex('#BAE6FD');
+    for (let i = 0; i < 24; i++) {
+      const rx = x + 6 + i * 10.6;
+      const ry0 = y + 46 + (i % 4) * 11;
+      const len = 26 + (i % 3) * 9;
+      surf.line(rx, ry0, rx - len * 0.36, ry0 + len, 0.75, rainFar, 0.26);
+    }
+    for (let i = 0; i < 16; i++) {
+      const rx = x + 14 + i * 15.8;
+      const ry0 = y + 52 + (i % 3) * 14;
+      const len = 36 + (i % 4) * 10;
+      surf.line(rx, ry0, rx - len * 0.36, ry0 + len, 1.2, rainNear, 0.48);
     }
 
     // 4. Center Focal: Forked Lightning Bolt (x+104..x+148, y+40..y+126)
+    // Soft outer corona along bolt path
+    surf.polyline(
+      [
+        [x + 133, y + 42],
+        [x + 118, y + 69],
+        [x + 132, y + 69],
+        [x + 110, y + 100],
+        [x + 120, y + 100],
+        [x + 107, y + 124],
+      ],
+      6.5,
+      parseHex('#F59E0B'),
+      0.24,
+    );
     const boltMain: Vec2[] = [
       [x + 128, y + 40],
       [x + 139, y + 40],
@@ -1949,7 +2411,6 @@ function drawHeroStorm(
       [x + 109, y + 72],
     ];
     surf.polygon(boltMain, parseHex('#FACC15'));
-    // Inner bright core
     surf.polyline(
       [
         [x + 133, y + 42],
@@ -1959,10 +2420,10 @@ function drawHeroStorm(
         [x + 120, y + 100],
         [x + 107, y + 124],
       ],
-      2.1,
+      2.2,
       parseHex('#FEF9C3'),
     );
-    // Secondary forked branch shooting left-down
+    // Secondary forked branches shooting left-down & right-down
     surf.polyline(
       [
         [x + 118, y + 73],
@@ -1984,7 +2445,7 @@ function drawHeroStorm(
       0.9,
     );
 
-    // 5. Bottom Silhouette: Blacked-Out East Coast Skyline (y+96..y+144)
+    // 5. Bottom Silhouette: Blacked-Out East Coast Skyline with lightning roof reflections
     const bldgDark = parseHex('#070D19');
     const bldgMid = parseHex('#0F172A');
     const winDim = parseHex('#1E293B');
@@ -2005,7 +2466,17 @@ function drawHeroStorm(
       const b = skyline[i];
       const by = y + h - b.bh;
       surf.rect(b.bx, by, b.bw, b.bh, b.dark ? bldgDark : bldgMid);
-      // Dimmed grid of unlit windows
+      // Subtle cold lightning edge glow on roofline
+      const nearBolt = i >= 3 && i <= 6;
+      surf.line(
+        b.bx,
+        by + 0.5,
+        b.bx + b.bw,
+        by + 0.5,
+        0.9,
+        nearBolt ? parseHex('#FDE68A') : parseHex('#475569'),
+        nearBolt ? 0.55 : 0.45,
+      );
       const cols = Math.max(2, Math.floor((b.bw - 6) / 6));
       const rows = Math.max(2, Math.floor((b.bh - 8) / 7));
       for (let r = 0; r < rows; r++) {
@@ -2021,54 +2492,62 @@ function drawHeroStorm(
         }
       }
     }
-    // Solid dark coastal base across bottom
     surf.rect(x, y + 134, w, 10, bldgDark);
 
-    // 6. Right Focal: Steel Lattice Transmission Power Pylon & Snapped Lines (x+164..x+224, y+52..y+144)
+    // 6. Right Focal: Steel Lattice Transmission Pylon, Truss Cross-Arms & Snapped Lines
     const px = x + 194;
     const pyTop = y + 52;
     const pyBot = y + 142;
     const steel = parseHex('#CBD5E1');
+    const steelHi = parseHex('#E2E8F0');
     const brace = parseHex('#94A3B8');
 
-    // Outer A-frame tower legs
-    surf.line(px - 4, pyTop, px - 22, pyBot, 2.0, steel);
-    surf.line(px + 4, pyTop, px + 22, pyBot, 2.0, steel);
+    // Outer A-frame tower legs & double-edge steel highlight
+    surf.line(px - 4, pyTop, px - 22, pyBot, 2.2, steel);
+    surf.line(px + 4, pyTop, px + 22, pyBot, 2.2, steel);
+    surf.line(px - 4, pyTop, px - 22, pyBot, 0.8, steelHi, 0.7);
     surf.line(px - 4, pyTop, px + 4, pyTop, 1.8, steel);
-    // Pointed spire top
+    // Pointed spire top with subtle aviation warning light
     surf.polyline(
       [
         [px - 4, pyTop],
-        [px, pyTop - 7],
+        [px, pyTop - 7.5],
         [px + 4, pyTop],
       ],
       1.6,
       steel,
     );
+    surf.circle(px, pyTop - 8.0, 1.6, parseHex('#EF4444'));
 
-    // Two horizontal insulator cross-arms
+    // Two horizontal steel-truss insulator cross-arms with diagonal support struts
     const arm1Y = y + 66;
     const arm2Y = y + 84;
-    surf.polygon(
-      [
-        [px - 26, arm1Y],
-        [px + 26, arm1Y],
-        [px + 20, arm1Y + 4],
-        [px - 20, arm1Y + 4],
-      ],
-      steel,
-      0.92,
-    );
-    surf.polygon(
-      [
-        [px - 31, arm2Y],
-        [px + 31, arm2Y],
-        [px + 24, arm2Y + 4.5],
-        [px - 24, arm2Y + 4.5],
-      ],
-      steel,
-      0.92,
-    );
+    const drawCrossArm = (armY: number, halfSpan: number, armH: number): void => {
+      surf.polygon(
+        [
+          [px - halfSpan, armY],
+          [px + halfSpan, armY],
+          [px + halfSpan - 6, armY + armH],
+          [px - halfSpan + 6, armY + armH],
+        ],
+        steel,
+        0.92,
+      );
+      surf.line(px - halfSpan, armY, px + halfSpan, armY, 1.0, steelHi);
+      // Internal cross-arm truss V-bracing
+      const step = halfSpan / 3;
+      for (let k = -2; k <= 1; k++) {
+        const ax0 = px + k * step;
+        const ax1 = px + (k + 1) * step;
+        surf.line(ax0, armY + armH, (ax0 + ax1) * 0.5, armY, 0.8, parseHex('#475569'), 0.85);
+        surf.line((ax0 + ax1) * 0.5, armY, ax1, armY + armH, 0.8, parseHex('#475569'), 0.85);
+      }
+      // Underslung diagonal knee struts into tower legs
+      surf.line(px - halfSpan + 8, armY + armH, px - 9, armY + armH + 7, 1.1, brace, 0.9);
+      surf.line(px + halfSpan - 8, armY + armH, px + 9, armY + armH + 7, 1.1, brace, 0.9);
+    };
+    drawCrossArm(arm1Y, 27, 4.2);
+    drawCrossArm(arm2Y, 32, 4.6);
 
     // Lattice X-bracing down the tower shaft
     const levels: readonly number[] = [y + 52, y + 68, y + 86, y + 104, y + 122, y + 140];
@@ -2077,62 +2556,66 @@ function drawHeroStorm(
       const y1 = levels[i + 1];
       const w0 = 4 + ((y0 - pyTop) / (pyBot - pyTop)) * 18;
       const w1 = 4 + ((y1 - pyTop) / (pyBot - pyTop)) * 18;
-      surf.line(px - w0, y0, px + w1, y1, 1.1, brace, 0.9);
-      surf.line(px + w0, y0, px - w1, y1, 1.1, brace, 0.9);
-      surf.line(px - w1, y1, px + w1, y1, 1.0, brace, 0.85);
+      surf.line(px - w0, y0, px + w1, y1, 1.15, brace, 0.92);
+      surf.line(px + w0, y0, px - w1, y1, 1.15, brace, 0.92);
+      surf.line(px - w1, y1, px + w1, y1, 1.05, steel, 0.85);
     }
 
-    // Insulator hangs on cross-arms
-    for (const ix of [px - 24, px + 24]) {
-      surf.line(ix, arm1Y + 2, ix, arm1Y + 7, 1.6, PALETTE.white);
-    }
-    for (const ix of [px - 29, px + 29]) {
-      surf.line(ix, arm2Y + 2, ix, arm2Y + 7.5, 1.6, PALETTE.white);
-    }
+    // Multi-disc ceramic porcelain insulator strings on all 4 cross-arm tips
+    const drawInsulator = (ix: number, iy: number, len: number): void => {
+      surf.line(ix, iy, ix, iy + len, 1.3, PALETTE.white);
+      for (let d = 1; d <= 3; d++) {
+        const dy = iy + (len * d) / 4;
+        surf.line(ix - 2.0, dy, ix + 2.0, dy, 1.1, parseHex('#E2E8F0'));
+      }
+    };
+    drawInsulator(px - 25, arm1Y + 2, 6.2);
+    drawInsulator(px + 25, arm1Y + 2, 6.2);
+    drawInsulator(px - 30, arm2Y + 2, 6.8);
+    drawInsulator(px + 30, arm2Y + 2, 6.8);
 
     // Intact sagging power cables from left & right off-frame
     const cableCol = parseHex('#94A3B8');
     surf.polyline(
-      quadPoints([x, y + 60], [x + 86, y + 80], [px - 24, arm1Y + 6.5], 16),
-      1.2,
+      quadPoints([x, y + 60], [x + 86, y + 80], [px - 25, arm1Y + 8.0], 16),
+      1.25,
       cableCol,
-      0.85,
+      0.88,
     );
     surf.polyline(
-      quadPoints([px + 24, arm1Y + 6.5], [x + 236, y + 77], [x + w, y + 72], 10),
-      1.2,
+      quadPoints([px + 25, arm1Y + 8.0], [x + 236, y + 78], [x + w, y + 73], 10),
+      1.25,
       cableCol,
-      0.85,
+      0.88,
     );
     surf.polyline(
-      quadPoints([px + 29, arm2Y + 7], [x + 238, y + 96], [x + w, y + 90], 10),
-      1.2,
+      quadPoints([px + 30, arm2Y + 8.5], [x + 238, y + 97], [x + w, y + 91], 10),
+      1.25,
       cableCol,
-      0.85,
+      0.88,
     );
 
-    // Snapped dangling power line from lower-left insulator + electric spark burst!
+    // Snapped dangling power line from lower-left insulator + electric spark burst
     const sparkX = x + 150;
     const sparkY = y + 109;
     surf.polyline(
-      quadPoints([px - 29, arm2Y + 7], [x + 158, y + 97], [sparkX, sparkY], 12),
-      1.4,
+      quadPoints([px - 30, arm2Y + 8.5], [x + 158, y + 98], [sparkX, sparkY], 12),
+      1.45,
       parseHex('#E2E8F0'),
       0.95,
     );
-    // Dangling severed end from left side
     surf.polyline(
       quadPoints([x, y + 78], [x + 62, y + 98], [x + 126, y + 114], 14),
-      1.1,
+      1.15,
       cableCol,
-      0.7,
+      0.74,
     );
 
-    // Bright orange-yellow-white electric spark burst at snapped end
-    surf.circle(sparkX, sparkY, 12, parseHex('#F97316'), 0.32);
-    surf.circle(sparkX, sparkY, 6.5, parseHex('#FACC15'), 0.68);
+    // Bright orange-yellow-white electric spark burst with jagged arc tendrils
+    surf.circle(sparkX, sparkY, 13.5, parseHex('#F97316'), 0.34);
+    surf.circle(sparkX, sparkY, 7.0, parseHex('#FACC15'), 0.72);
     const sparkRays: readonly Vec2[] = [
-      [sparkX - 11, sparkY - 7],
+      [sparkX - 12, sparkY - 7],
       [sparkX + 10, sparkY - 8],
       [sparkX - 9, sparkY + 9],
       [sparkX + 11, sparkY + 6],
@@ -2142,9 +2625,9 @@ function drawHeroStorm(
     ];
     for (const [tx, ty] of sparkRays) {
       surf.line(sparkX, sparkY, tx, ty, 1.4, parseHex('#F97316'), 0.95);
-      surf.line(sparkX, sparkY, (sparkX + tx) * 0.5, (sparkY + ty) * 0.5, 1.2, parseHex('#FEF08A'));
+      surf.line(sparkX, sparkY, (sparkX + tx) * 0.5, (sparkY + ty) * 0.5, 1.25, parseHex('#FEF08A'));
     }
-    surf.circle(sparkX, sparkY, 3.2, PALETTE.white);
+    surf.circle(sparkX, sparkY, 3.3, PALETTE.white);
   });
 }
 
@@ -2166,16 +2649,16 @@ function drawHeroWallSt(
     const towerMid = parseHex('#1E3A5F');
     const winGold = parseHex('#F5D06B');
 
-    // Left stepped skyscrapers
     surf.rect(x, y + 18, 28, h - 18, towerDark);
     surf.rect(x + 24, y + 32, 24, h - 32, towerMid);
     surf.rect(x + 7, y + 8, 12, 12, towerDark);
-    // Right stepped skyscrapers
     surf.rect(x + 216, y + 14, 34, h - 14, towerDark);
     surf.rect(x + 194, y + 28, 26, h - 28, towerMid);
     surf.rect(x + 228, y + 5, 10, 10, towerDark);
+    // Subtle skyscraper edge cornice lines
+    surf.line(x + 27.5, y + 18, x + 27.5, y + h, 0.8, parseHex('#334155'), 0.6);
+    surf.line(x + 216, y + 14, x + 216, y + h, 0.8, parseHex('#334155'), 0.6);
 
-    // Warm golden office window grids on flank skyscrapers
     for (let r = 0; r < 14; r++) {
       const wy = y + 25 + r * 8;
       for (let c = 0; c < 3; c++) {
@@ -2196,12 +2679,12 @@ function drawHeroWallSt(
       }
     }
 
-    // 3. Center Subject: NYSE Neoclassical Facade (x+46..x+194, y+46..y+144)
+    // 3. Center Subject: NYSE Neoclassical Facade (x+46..x+194, y+43..y+144)
     const fx = x + 46;
     const fw = 148;
     const fcx = fx + fw * 0.5;
 
-    // Classical triangular pediment
+    // Classical triangular pediment with double cornice & dentil molding
     const pedBaseY = y + 66;
     const pedPeakY = y + 43;
     surf.polygon(
@@ -2212,72 +2695,92 @@ function drawHeroWallSt(
       ],
       parseHex('#DDD7CA'),
     );
-    surf.polyline(
-      [
-        [fx - 4, pedBaseY],
-        [fcx, pedPeakY],
-        [fx + fw + 4, pedBaseY],
-      ],
-      1.6,
-      parseHex('#94A3B8'),
-      1,
-      true,
-    );
-    // Inner recessed tympanum & classical relief figures
+    // Sunlit left slope highlight & shaded right pediment cornice
+    surf.line(fx - 4, pedBaseY, fcx, pedPeakY, 1.9, parseHex('#F8FAFC'), 0.85);
+    surf.line(fcx, pedPeakY, fx + fw + 4, pedBaseY, 1.8, parseHex('#94A3B8'));
+    surf.line(fx - 4, pedBaseY, fx + fw + 4, pedBaseY, 1.4, parseHex('#94A3B8'));
+
+    // Inner recessed tympanum & classical sculptural relief group
     surf.polygon(
       [
         [fx + 10, pedBaseY - 2.5],
         [fcx, pedPeakY + 5],
         [fx + fw - 10, pedBaseY - 2.5],
       ],
-      parseHex('#C6C0B2'),
+      parseHex('#C2BBB0'),
     );
-    // Subtle relief silhouettes inside tympanum
-    surf.circle(fcx, pedBaseY - 9, 3.2, parseHex('#94A3B8'));
-    surf.rect(fcx - 16, pedBaseY - 7, 32, 3.5, parseHex('#94A3B8'));
-    surf.circle(fcx - 18, pedBaseY - 6.5, 2.2, parseHex('#94A3B8'));
-    surf.circle(fcx + 18, pedBaseY - 6.5, 2.2, parseHex('#94A3B8'));
+    surf.polyline(
+      [
+        [fx + 10, pedBaseY - 2.5],
+        [fcx, pedPeakY + 5],
+        [fx + fw - 10, pedBaseY - 2.5],
+      ],
+      0.9,
+      parseHex('#78716C'),
+      0.7,
+      true,
+    );
+    // Pediment allegorical sculpture silhouettes (center figure + flanking figures)
+    surf.circle(fcx, pedBaseY - 11.5, 2.7, parseHex('#E7E2D5'));
+    surf.rect(fcx - 3.5, pedBaseY - 8.5, 7, 5.5, parseHex('#E7E2D5'));
+    for (const dx of [-24, -13, 13, 24]) {
+      const figH = Math.abs(dx) > 18 ? 3.5 : 5.0;
+      surf.circle(fcx + dx, pedBaseY - figH - 3.5, 1.9, parseHex('#DDD7CA'));
+      surf.rect(fcx + dx - 2.2, pedBaseY - figH - 1.5, 4.4, figH, parseHex('#DDD7CA'));
+    }
 
-    // Frieze entablature beam
+    // Cornice dentil blocks & frieze entablature beam
     surf.rect(fx, pedBaseY, fw, 9.5, parseHex('#CFC8B8'));
-    surf.line(fx, pedBaseY + 9.5, fx + fw, pedBaseY + 9.5, 1.3, parseHex('#64748B'));
-    surf.line(fx + 4, pedBaseY + 4.5, fx + fw - 4, pedBaseY + 4.5, 0.8, parseHex('#94A3B8'), 0.7);
+    for (let d = 0; d < 24; d++) {
+      surf.rect(fx + 2 + d * 6.1, pedBaseY + 0.8, 3.2, 1.8, parseHex('#94A3B8'), 0.72);
+    }
+    surf.line(fx, pedBaseY + 9.5, fx + fw, pedBaseY + 9.5, 1.4, parseHex('#475569'));
+    surf.line(fx + 4, pedBaseY + 5.2, fx + fw - 4, pedBaseY + 5.2, 0.8, parseHex('#94A3B8'), 0.75);
 
-    // Dark recessed portico behind the 6 fluted columns
+    // Dark recessed portico behind the 6 fluted Corinthian columns
     const colTopY = pedBaseY + 9.5;
     const colH = 52;
     surf.rect(fx + 3, colTopY, fw - 6, colH, parseHex('#1E293B'));
-    // Tall classical arched glass windows inside portico
     for (let i = 0; i < 5; i++) {
       const wx = fx + 15 + i * 25;
       surf.rect(wx, colTopY + 8, 16, colH - 12, parseHex('#334155'));
-      surf.rect(wx + 2, colTopY + 12, 12, colH - 18, parseHex('#F5D06B'), 0.28);
+      surf.rect(wx + 2, colTopY + 12, 12, colH - 18, parseHex('#F5D06B'), 0.3);
+      // Mullion crossbars inside portico windows
+      surf.line(wx + 8, colTopY + 12, wx + 8, colTopY + colH - 6, 0.7, parseHex('#1E293B'), 0.7);
+      surf.line(wx + 2, colTopY + 26, wx + 14, colTopY + 26, 0.7, parseHex('#1E293B'), 0.7);
     }
 
-    // 6 Tall Fluted Corinthian Columns
+    // 6 Tall Fluted Corinthian Columns with multi-flute grooves & volute capitals
     for (let i = 0; i < 6; i++) {
       const colX = fx + 7 + i * 25;
-      // Capital
-      surf.rect(colX - 2, colTopY, 13, 3.8, parseHex('#DDD7CA'));
-      // Shaft
-      surf.rect(colX, colTopY + 3.8, 9, colH - 7.4, parseHex('#ECE7DC'));
-      surf.rect(colX + 6.2, colTopY + 3.8, 2.8, colH - 7.4, parseHex('#BDB5A5'));
-      surf.line(colX + 3, colTopY + 4.5, colX + 3, colTopY + colH - 4.5, 0.7, parseHex('#CBD5E1'));
-      // Base
-      surf.rect(colX - 2, colTopY + colH - 3.6, 13, 3.6, parseHex('#D6D0C4'));
+      surf.rect(colX - 2.4, colTopY, 13.8, 2.2, parseHex('#E7E2D5'));
+      surf.rect(colX - 1.6, colTopY + 2.2, 12.2, 2.0, parseHex('#C6C0B2'));
+      surf.rect(colX, colTopY + 4.2, 9, colH - 7.8, parseHex('#ECE7DC'));
+      surf.rect(colX + 6.4, colTopY + 4.2, 2.6, colH - 7.8, parseHex('#B5AEA0'));
+      // Vertical architectural flute highlights & shadow grooves
+      surf.line(colX + 1.8, colTopY + 4.8, colX + 1.8, colTopY + colH - 4.4, 0.75, PALETTE.white, 0.75);
+      surf.line(colX + 4.2, colTopY + 4.8, colX + 4.2, colTopY + colH - 4.4, 0.65, parseHex('#CBD5E1'));
+      surf.line(colX + 6.0, colTopY + 4.8, colX + 6.0, colTopY + colH - 4.4, 0.65, parseHex('#94A3B8'), 0.65);
+      // Plinth base
+      surf.rect(colX - 2.0, colTopY + colH - 3.6, 13, 3.6, parseHex('#D6D0C4'));
+      surf.line(colX - 2.0, colTopY + colH - 3.6, colX + 11.0, colTopY + colH - 3.6, 0.7, parseHex('#94A3B8'));
     }
 
-    // 3 Broad Stone Steps across bottom
+    // 3 Broad Stone Steps with crisp tread & riser shadows
     const stepY = colTopY + colH;
-    surf.rect(fx - 4, stepY, fw + 8, 5.5, parseHex('#C6C0B2'));
-    surf.rect(fx - 9, stepY + 5.5, fw + 18, 5.5, parseHex('#B0A999'));
+    surf.rect(fx - 4, stepY, fw + 8, 5.5, parseHex('#D6D0C4'));
+    surf.line(fx - 4, stepY + 5.3, fx + fw + 4, stepY + 5.3, 0.8, parseHex('#64748B'));
+    surf.rect(fx - 9, stepY + 5.5, fw + 18, 5.5, parseHex('#C2BCB0'));
+    surf.line(fx - 9, stepY + 10.8, fx + fw + 9, stepY + 10.8, 0.8, parseHex('#475569'));
     surf.rect(fx - 14, stepY + 11, fw + 28, 7, parseHex('#94A3B8'));
 
-    // 4. Draped US Flag hanging cleanly across center columns (x+84..x+156, y+80..y+120)
+    // 4. Draped US Flag hanging cleanly across center columns with fabric fold shading
     const flagX = x + 84;
     const flagY = y + 81;
     const flagW = 72;
     const flagH = 39;
+    // Soft shadow behind flag onto portico
+    surf.rect(flagX + 2, flagY + 2, flagW, flagH, parseHex('#0F172A'), 0.28);
     surf.rect(flagX, flagY, flagW, flagH, PALETTE.white);
     const stripeCount = 11;
     const stripeH = flagH / stripeCount;
@@ -2286,24 +2789,36 @@ function drawHeroWallSt(
         surf.rect(flagX, flagY + s * stripeH, flagW, stripeH + 0.3, parseHex('#DC2626'));
       }
     }
-    // Deep navy canton with star dots
     const cantonW = flagW * 0.42;
     const cantonH = stripeH * 6;
     surf.rect(flagX, flagY, cantonW, cantonH, parseHex('#1E3A8A'));
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 4; c++) {
-        surf.circle(flagX + 4.5 + c * 6.8, flagY + 4.2 + r * 6.4, 1.0, PALETTE.white);
+    // Staggered star grid inside navy canton
+    for (let r = 0; r < 4; r++) {
+      const cols = r % 2 === 0 ? 4 : 3;
+      const xOff = r % 2 === 0 ? 4.2 : 7.6;
+      for (let c = 0; c < cols; c++) {
+        surf.circle(flagX + xOff + c * 6.8, flagY + 3.4 + r * 4.8, 0.9, PALETTE.white);
       }
     }
-    // Subtle vertical drapery shading & crisp top hanging rod
-    surf.rect(flagX + 20, flagY, 5, flagH, parseHex('#0F172A'), 0.14);
-    surf.rect(flagX + 46, flagY, 5, flagH, parseHex('#0F172A'), 0.14);
-    surf.line(flagX - 2, flagY, flagX + flagW + 2, flagY, 1.4, parseHex('#F5D06B'));
+    // Realistic alternating vertical fabric folds (highlight crest + shadow trough)
+    for (const foldX of [14, 34, 54]) {
+      surf.rect(flagX + foldX, flagY, 3.8, flagH, PALETTE.white, 0.16);
+      surf.rect(flagX + foldX + 3.8, flagY, 4.5, flagH, parseHex('#0F172A'), 0.18);
+    }
+    // Brass hanging bar with end finials
+    surf.line(flagX - 3, flagY, flagX + flagW + 3, flagY, 1.5, parseHex('#F5D06B'));
+    surf.circle(flagX - 3.5, flagY, 1.7, parseHex('#C9A227'));
+    surf.circle(flagX + flagW + 3.5, flagY, 1.7, parseHex('#C9A227'));
 
-    // 5. Foreground Emerald Rally Chart (x+8..x+240, y+30..y+122)
-    // Subtle translucent chart baseline grid
-    for (const gy of [y + 52, y + 78, y + 104]) {
-      surf.line(x + 8, gy, x + w - 8, gy, 0.7, PALETTE.white, 0.12);
+    // 5. Foreground Emerald Rally Chart with fine gridlines, axis ticks & inflection nodes
+    for (const gy of [y + 42, y + 66, y + 90, y + 114]) {
+      for (let gx = x + 8; gx < x + w - 10; gx += 9) {
+        surf.line(gx, gy, Math.min(gx + 5, x + w - 10), gy, 0.7, PALETTE.white, 0.17);
+      }
+      surf.line(x + 4, gy, x + 8, gy, 0.9, parseHex('#6EE7B7'), 0.45);
+    }
+    for (const vx of [x + 58, x + 114, x + 168, x + 222]) {
+      surf.line(vx, y + 32, vx, y + 130, 0.65, PALETTE.white, 0.11);
     }
 
     const rallyPts: Vec2[] = [
@@ -2317,7 +2832,6 @@ function drawHeroWallSt(
       [x + 202, y + 50],
       [x + 230, y + 33],
     ];
-    // Translucent emerald area fill beneath rising curve
     const areaPoly: Vec2[] = [
       ...rallyPts,
       [x + 230, y + 132],
@@ -2325,11 +2839,17 @@ function drawHeroWallSt(
     ];
     surf.polygon(areaPoly, parseHex('#10B981'), 0.25);
 
-    // Dark contrast halo underneath line so curve pops over bright pediment & white stripes
-    surf.polyline(rallyPts, 5.0, parseHex('#064E3B'), 0.55);
-    // Bold upward rally curve
+    // Dark emerald contrast halo + crisp bright rally polyline
+    surf.polyline(rallyPts, 5.2, parseHex('#064E3B'), 0.58);
     surf.polyline(rallyPts, 3.0, parseHex('#34D399'));
-    surf.polyline(rallyPts, 1.2, parseHex('#A7F3D0'), 0.9);
+    surf.polyline(rallyPts, 1.25, parseHex('#A7F3D0'), 0.92);
+
+    // Subtle glowing data nodes at key rally peaks
+    for (const idx of [3, 5, 7]) {
+      const [nx, ny] = rallyPts[idx];
+      surf.circle(nx, ny, 3.2, parseHex('#064E3B'), 0.65);
+      surf.circle(nx, ny, 2.0, parseHex('#A7F3D0'));
+    }
 
     // Crisp upward arrowhead & glowing peak marker at (x+230, y+33)
     const peakX = x + 230;
@@ -2342,8 +2862,8 @@ function drawHeroWallSt(
       ],
       parseHex('#4ADE80'),
     );
-    surf.circle(peakX, peakY, 7.5, parseHex('#34D399'), 0.35);
-    surf.circle(peakX, peakY, 3.2, PALETTE.white);
+    surf.circle(peakX, peakY, 7.5, parseHex('#34D399'), 0.38);
+    surf.circle(peakX, peakY, 3.3, PALETTE.white);
   });
 }
 
@@ -2363,10 +2883,10 @@ function drawSmallScene(
   surf.clipRegion(x, y, w, h, () => {
     switch (kind) {
       case 'scene_hormuz_tanker': {
-        // Warm Gulf sunset sky + golden low sun
+        // Warm Gulf sunset sky, low sun reflection & Omani headland
         surf.gradV(x, y, w, 31, parseHex('#D9A773'), parseHex('#F4DEC0'));
-        surf.circle(x + 132, y + 21, 9, parseHex('#FDE68A'), 0.85);
-        // Tan Omani coastal headland right
+        surf.circle(x + 132, y + 21, 9.5, parseHex('#FDE68A'), 0.88);
+        surf.circle(x + 132, y + 21, 14, parseHex('#FDE68A'), 0.24);
         surf.polygon(
           [
             [x + 132, y + 31],
@@ -2386,33 +2906,33 @@ function drawSmallScene(
           ],
           parseHex('#A89566'),
         );
-        // Teal-blue Strait of Hormuz water
+        // Deep teal Strait water with sunset shimmer & crisp horizon rule
         surf.gradV(x, y + 30, w, h - 30, parseHex('#1D4E68'), parseHex('#0F3347'));
+        surf.line(x, y + 30.2, x + w, y + 30.2, 0.8, parseHex('#FDE68A'), 0.45);
         for (let i = 0; i < 6; i++) {
           const wx = x + 12 + i * 28;
           const wy = y + 39 + (i % 2) * 6;
-          surf.line(wx, wy, wx + 13, wy, 0.9, PALETTE.white, 0.45);
+          surf.line(wx, wy, wx + 13, wy, 0.9, PALETTE.white, 0.48);
         }
-        // Dark hull oil tanker mid-left
+        // Dark oil tanker hull, deck pipes & white stern superstructure
         surf.polygon(
           [
             [x + 14, y + 30],
             [x + 100, y + 30],
-            [x + 93, y + 38],
-            [x + 18, y + 38],
+            [x + 93, y + 38.5],
+            [x + 18, y + 38.5],
           ],
           parseHex('#334155'),
         );
-        surf.rect(x + 17, y + 35.5, 77, 2.5, parseHex('#991B1B'));
-        // White bridge superstructure on stern
+        surf.line(x + 36, y + 29.2, x + 94, y + 29.2, 1.0, parseHex('#94A3B8'));
+        surf.rect(x + 17, y + 35.8, 77, 2.7, parseHex('#991B1B'));
         surf.rect(x + 21, y + 23, 15, 7, PALETTE.white);
         surf.rect(x + 24, y + 20, 8, 3, parseHex('#CBD5E1'));
         surf.rect(x + 23, y + 25, 11, 1.8, parseHex('#0F172A'));
-        // Slanted charcoal smoke plume drifting up-right
-        surf.ellipse(x + 76, y + 21, 10, 7, parseHex('#374151'), 0.85);
-        surf.ellipse(x + 88, y + 14, 14, 8, parseHex('#4B5563'), 0.82);
-        surf.ellipse(x + 105, y + 8, 17, 7, parseHex('#6B7280'), 0.72);
-        // Bright orange-yellow blast flames midship
+        // Slanted charcoal smoke plume + fiery midship blast
+        surf.ellipse(x + 76, y + 21, 10, 7, parseHex('#374151'), 0.86);
+        surf.ellipse(x + 88, y + 14, 14, 8, parseHex('#4B5563'), 0.84);
+        surf.ellipse(x + 105, y + 8, 17, 7, parseHex('#6B7280'), 0.74);
         surf.polygon(
           [
             [x + 56, y + 31],
@@ -2433,30 +2953,29 @@ function drawSmallScene(
           ],
           parseHex('#FACC15'),
         );
-        // Spiky black naval mine silhouette lower-center-right (clear of CLAIM pill)
+        // Spiky naval mine lower-center-right (well clear of CLAIM pill)
         const mx = x + 109;
         const my = y + 41;
-        surf.ring(mx, my, 8.8, 0.8, parseHex('#93C5FD'), 0.45);
+        surf.ring(mx, my, 8.8, 0.9, parseHex('#93C5FD'), 0.55);
         for (let a = 0; a < 8; a++) {
           const rad = (a * Math.PI) / 4;
-          surf.line(mx, my, mx + Math.cos(rad) * 8.5, my + Math.sin(rad) * 8.5, 1.4, parseHex('#0F172A'));
+          surf.line(mx, my, mx + Math.cos(rad) * 8.5, my + Math.sin(rad) * 8.5, 1.45, parseHex('#0F172A'));
         }
         surf.circle(mx, my, 5.2, parseHex('#0F172A'));
-        surf.circle(mx - 1.5, my - 1.5, 1.4, parseHex('#64748B'));
+        surf.circle(mx - 1.5, my - 1.5, 1.5, parseHex('#94A3B8'));
         break;
       }
 
       case 'scene_gaza_rimal': {
-        // Pale dusty Mediterranean sky
+        // Pale dusty sky + layered concrete skyline of Rimal district
         surf.gradV(x, y, w, h, parseHex('#CBD5E1'), parseHex('#E5DDD0'));
-        // Background low blocks
         surf.rect(x + 4, y + 31, 24, 21, parseHex('#94A3B8'));
         surf.rect(x + 30, y + 26, 26, 26, parseHex('#A8A29E'));
         surf.rect(x + 58, y + 32, 18, 20, parseHex('#78716C'));
         surf.rect(x + 116, y + 28, 28, 24, parseHex('#94A3B8'));
         surf.rect(x + 146, y + 24, 24, 28, parseHex('#A8A29E'));
         surf.rect(x + 170, y + 31, 18, 21, parseHex('#78716C'));
-        // Central taller Rimal concrete apartment block with blast notch
+        // Central Rimal apartment tower with blast notch & shaded side wall
         surf.polygon(
           [
             [x + 74, y + 52],
@@ -2469,7 +2988,7 @@ function drawSmallScene(
           ],
           parseHex('#78716C'),
         );
-        // Window grids across buildings
+        surf.rect(x + 104, y + 26, 8, 26, parseHex('#57534E'), 0.55);
         const bWindows: readonly { bx: number; by: number; cols: number; rows: number }[] = [
           { bx: x + 8, by: y + 35, cols: 3, rows: 3 },
           { bx: x + 34, by: y + 30, cols: 3, rows: 4 },
@@ -2480,44 +2999,43 @@ function drawSmallScene(
         for (const bw of bWindows) {
           for (let r = 0; r < bw.rows; r++) {
             for (let c = 0; c < bw.cols; c++) {
-              surf.rect(bw.bx + c * 6, bw.by + r * 5, 3.2, 3.0, parseHex('#334155'), 0.78);
+              surf.rect(bw.bx + c * 6, bw.by + r * 5, 3.2, 3.0, parseHex('#334155'), 0.8);
             }
           }
         }
-        // Billowing grey-ochre smoke & dust column rising top-right
-        surf.ellipse(x + 104, y + 21, 11, 8, parseHex('#57534E'), 0.84);
-        surf.ellipse(x + 118, y + 14, 15, 9, parseHex('#78716C'), 0.82);
-        surf.ellipse(x + 138, y + 9, 18, 8, parseHex('#A8A29E'), 0.78);
-        surf.ellipse(x + 158, y + 5, 16, 6, parseHex('#A8A29E'), 0.65);
-        // Warm amber blast flash at impact site
-        surf.circle(x + 101, y + 23, 7, parseHex('#F97316'), 0.9);
-        surf.circle(x + 101, y + 23, 3.8, parseHex('#FACC15'));
+        // Billowing smoke plume rising right + amber blast core
+        surf.ellipse(x + 104, y + 21, 11, 8, parseHex('#57534E'), 0.86);
+        surf.ellipse(x + 118, y + 14, 15, 9, parseHex('#78716C'), 0.84);
+        surf.ellipse(x + 138, y + 9, 18, 8, parseHex('#A8A29E'), 0.8);
+        surf.ellipse(x + 158, y + 5, 16, 6, parseHex('#A8A29E'), 0.68);
+        surf.circle(x + 101, y + 23, 7.5, parseHex('#F97316'), 0.92);
+        surf.circle(x + 101, y + 23, 4.0, parseHex('#FACC15'));
         break;
       }
 
       case 'scene_asia_rally': {
-        // Dark financial emerald-navy gradient
+        // Dark financial emerald-navy gradient with fine chart grid
         surf.gradV(x, y, w, h, parseHex('#0F172A'), parseHex('#14532D'));
-        // Left skyline: Tokyo Tower + Shanghai Oriental Pearl silhouette
+        surf.line(x + 64, y + 24, x + 142, y + 24, 0.6, PALETTE.white, 0.14);
+        surf.line(x + 64, y + 38, x + 142, y + 38, 0.6, PALETTE.white, 0.14);
+        // Left skyline: Tokyo Tower + Shanghai Oriental Pearl
         surf.rect(x + 4, y + 36, 12, 16, parseHex('#1E293B'));
         surf.rect(x + 48, y + 34, 14, 18, parseHex('#1E293B'));
-        // Tokyo Tower silhouette (crimson-white lattice)
         surf.polygon(
           [
             [x + 18, y + 52],
-            [x + 25, y + 19],
-            [x + 27, y + 19],
+            [x + 25, y + 20],
+            [x + 27, y + 20],
             [x + 34, y + 52],
           ],
           parseHex('#E11D48'),
         );
-        surf.rect(x + 21, y + 36, 10, 3, PALETTE.white, 0.85);
-        surf.rect(x + 23, y + 27, 6, 2.5, PALETTE.white, 0.85);
-        // Shanghai Oriental Pearl silhouette
-        surf.line(x + 44, y + 17, x + 44, y + 52, 2.0, parseHex('#64748B'));
-        surf.circle(x + 44, y + 26, 3.5, parseHex('#94A3B8'));
+        surf.rect(x + 21, y + 36, 10, 3, PALETTE.white, 0.88);
+        surf.rect(x + 23, y + 28, 6, 2.5, PALETTE.white, 0.88);
+        surf.line(x + 44, y + 18, x + 44, y + 52, 2.0, parseHex('#64748B'));
+        surf.circle(x + 44, y + 27, 3.5, parseHex('#94A3B8'));
         surf.circle(x + 44, y + 39, 5.2, parseHex('#64748B'));
-        // Rising green market bars center-right
+        // Rising green histogram bars + golden trend arrow
         const barH: readonly number[] = [10, 15, 13, 21, 27, 33];
         const barCols: readonly RgbColor[] = [
           parseHex('#16A34A'),
@@ -2529,9 +3047,9 @@ function drawSmallScene(
         ];
         for (let i = 0; i < barH.length; i++) {
           const bx = x + 68 + i * 11;
-          surf.rect(bx, y + h - barH[i], 8, barH[i], barCols[i], 0.88);
+          surf.rect(bx, y + h - barH[i], 8, barH[i], barCols[i], 0.9);
+          surf.rect(bx, y + h - barH[i], 8, 1.5, parseHex('#BBF7D0'), 0.7);
         }
-        // Bold ascending gold rally curve
         const trendPts: Vec2[] = [
           [x + 62, y + 44],
           [x + 80, y + 38],
@@ -2539,7 +3057,7 @@ function drawSmallScene(
           [x + 112, y + 26],
           [x + 130, y + 17],
         ];
-        surf.polyline(trendPts, 2.4, PALETTE.goldBright);
+        surf.polyline(trendPts, 2.5, PALETTE.goldBright);
         surf.polygon(
           [
             [x + 134, y + 14],
@@ -2548,9 +3066,9 @@ function drawSmallScene(
           ],
           PALETTE.goldBright,
         );
-        // Crisp upper-right +4.3% badge
-        surf.roundRect(x + 138, y + 4, 46, 15, 2.5, parseHex('#0F2040'), 0.92);
-        surf.roundFrame(x + 138, y + 4, 46, 15, 2.5, 0.8, parseHex('#4ADE80'));
+        // Upper-right +4.3% pill
+        surf.roundRect(x + 138, y + 4, 46, 15, 2.5, parseHex('#0F2040'), 0.95);
+        surf.roundFrame(x + 138, y + 4, 46, 15, 2.5, 0.9, parseHex('#4ADE80'));
         chk(
           assertTextFits(surf, '+4.3%', x + 161, y + 7.4, 42, {
             size: 8.2,
@@ -2563,21 +3081,20 @@ function drawSmallScene(
       }
 
       case 'scene_eu_summit': {
-        // Royal EU blue gradient
+        // Royal EU blue gradient + 12 gold stars cleanly below BRUSSELS badge
         surf.gradV(x, y, w, h, parseHex('#1E3A8A'), parseHex('#1D4ED8'));
-        // Left circular ring of 12 gold stars (below BRUSSELS badge)
         const scx = x + 40;
-        const scy = y + 33;
+        const scy = y + 34;
         for (let i = 0; i < 12; i++) {
           const rad = (i * Math.PI * 2) / 12;
-          surf.circle(scx + Math.cos(rad) * 13.5, scy + Math.sin(rad) * 13.5, 1.7, parseHex('#FACC15'));
+          surf.circle(scx + Math.cos(rad) * 12.8, scy + Math.sin(rad) * 12.8, 1.75, parseHex('#FACC15'));
         }
-        // Center-right white budget document sheet
+        // Shadowed white EU budget sheet + crimson deadlock slash
         const dx = x + 80;
         const dy = y + 9;
+        surf.roundRect(dx + 1.5, dy + 1.5, 36, 38, 2, parseHex('#0F172A'), 0.25);
         surf.roundRect(dx, dy, 36, 38, 2, parseHex('#F8FAFC'));
         surf.roundFrame(dx, dy, 36, 38, 2, 0.9, parseHex('#CBD5E1'));
-        // Folded corner & budget table rules
         surf.polygon(
           [
             [dx + 27, dy],
@@ -2589,12 +3106,11 @@ function drawSmallScene(
         for (let r = 0; r < 5; r++) {
           surf.line(dx + 5, dy + 13 + r * 5, dx + 30, dy + 13 + r * 5, 1.4, parseHex('#94A3B8'));
         }
-        // Bold crimson diagonal slash denoting stalled budget talks
-        surf.ring(dx + 18, dy + 19, 13.5, 2.6, parseHex('#DC2626'));
+        surf.ring(dx + 18, dy + 19, 13.5, 2.7, parseHex('#DC2626'));
         surf.line(dx + 8, dy + 9, dx + 28, dy + 29, 3.0, parseHex('#DC2626'));
         // Gold mini-tag €45BN upper-right
         surf.roundRect(x + 132, y + 4, 52, 15, 2.5, PALETTE.navy);
-        surf.roundFrame(x + 132, y + 4, 52, 15, 2.5, 0.9, PALETTE.goldBright);
+        surf.roundFrame(x + 132, y + 4, 52, 15, 2.5, 0.95, PALETTE.goldBright);
         chk(
           assertTextFits(surf, '€45BN', x + 158, y + 7.4, 48, {
             size: 8.2,
@@ -2607,59 +3123,53 @@ function drawSmallScene(
       }
 
       case 'scene_amazon_strikes': {
-        // Industrial overcast sky
+        // Overcast industrial logistics yard & amber loading bays
         surf.gradV(x, y, w, h, parseHex('#E2E8F0'), parseHex('#CBD5E1'));
-        // Dark-slate logistics warehouse backdrop
-        surf.rect(x + 4, y + 16, w - 8, 29, parseHex('#334155'));
-        surf.rect(x + 4, y + 14, w - 8, 3, parseHex('#1E293B'));
-        // Amber loading-bay doors across warehouse
+        surf.rect(x + 4, y + 17, w - 8, 28, parseHex('#334155'));
+        surf.rect(x + 4, y + 15, w - 8, 2.5, parseHex('#1E293B'));
         for (let b = 0; b < 5; b++) {
           const bx = x + 12 + b * 34;
-          surf.rect(bx, y + 26, 20, 18, parseHex('#F59E0B'));
-          surf.rect(bx + 1.5, y + 28, 17, 3, parseHex('#B45309'));
-          surf.rect(bx + 1.5, y + 33, 17, 2.5, parseHex('#D97706'));
-          surf.rect(bx + 1.5, y + 38, 17, 2.5, parseHex('#D97706'));
+          surf.rect(bx, y + 27, 20, 17, parseHex('#F59E0B'));
+          surf.rect(bx + 1.5, y + 29, 17, 2.8, parseHex('#B45309'));
+          surf.rect(bx + 1.5, y + 34, 17, 2.3, parseHex('#D97706'));
+          surf.rect(bx + 1.5, y + 39, 17, 2.3, parseHex('#D97706'));
         }
-        // Asphalt forecourt
         surf.rect(x, y + 44, w, 8, parseHex('#475569'));
-        // Row of 4 workers in yellow hi-vis vests raising bold crimson picket placards (clear of GERMANY/EU badge)
+        // 4 hi-vis strikers with crimson picket placards positioned cleanly below GERMANY/EU badge
         const wxList: readonly number[] = [x + 30, x + 60, x + 90, x + 120];
         for (let i = 0; i < wxList.length; i++) {
           const wx = wxList[i];
-          const signLift = i === 0 ? 4 : i % 2 === 0 ? 1 : 3;
-          // Picket stick + crimson placard
-          surf.line(wx + 7, y + 24 + signLift, wx + 7, y + 44, 1.4, parseHex('#E2E8F0'));
-          surf.roundRect(wx - 4, y + 15 + signLift, 22, 11, 1.5, PALETTE.crimson);
-          surf.line(wx - 1, y + 18.5 + signLift, wx + 15, y + 18.5 + signLift, 1.3, PALETTE.white);
-          surf.line(wx + 1, y + 22.5 + signLift, wx + 13, y + 22.5 + signLift, 1.0, parseHex('#FECACA'));
-          // Worker silhouette + yellow hi-vis vest
-          surf.circle(wx, y + 33, 3.0, PALETTE.ink);
-          surf.roundRect(wx - 4.5, y + 36.5, 9, 9.5, 1.5, parseHex('#FACC15'));
-          surf.line(wx - 4, y + 40, wx + 4, y + 40, 1.1, PALETTE.white);
-          surf.rect(wx - 3.5, y + 46, 7, 6, PALETTE.ink);
+          const signY = i <= 1 ? y + 20 : i === 2 ? y + 17 : y + 19;
+          surf.line(wx + 7, signY + 9, wx + 7, y + 44, 1.4, parseHex('#E2E8F0'));
+          surf.roundRect(wx - 4, signY, 22, 10.5, 1.5, PALETTE.crimson);
+          surf.roundFrame(wx - 4, signY, 22, 10.5, 1.5, 0.7, parseHex('#FECACA'), 0.6);
+          surf.line(wx - 1, signY + 3.5, wx + 15, signY + 3.5, 1.3, PALETTE.white);
+          surf.line(wx + 1, signY + 7.2, wx + 13, signY + 7.2, 1.0, parseHex('#FECACA'));
+          surf.circle(wx, y + 34, 3.0, PALETTE.ink);
+          surf.roundRect(wx - 4.5, y + 37.5, 9, 8.8, 1.5, parseHex('#FACC15'));
+          surf.line(wx - 4, y + 41, wx + 4, y + 41, 1.1, PALETTE.white);
+          surf.rect(wx - 3.5, y + 46.2, 7, 5.8, PALETTE.ink);
         }
         break;
       }
 
       case 'scene_drc_ebola': {
-        // Deep medical crimson-maroon gradient
+        // Deep medical crimson-maroon backdrop + dual spiked Ebola virions + white medical cross
         surf.gradV(x, y, w, h, parseHex('#7F1D1D'), parseHex('#450A0A'));
-        // Helper to paint detailed coral-red virus sphere with 8 gold-capped spikes
         const drawVirus = (vcx: number, vcy: number, vr: number): void => {
           for (let i = 0; i < 8; i++) {
             const rad = (i * Math.PI) / 4 + 0.2;
-            const ex = vcx + Math.cos(rad) * (vr + 5.2);
-            const ey = vcy + Math.sin(rad) * (vr + 5.2);
+            const ex = vcx + Math.cos(rad) * (vr + 5.0);
+            const ey = vcy + Math.sin(rad) * (vr + 5.0);
             surf.line(vcx, vcy, ex, ey, 1.6, parseHex('#FCA5A5'));
             surf.circle(ex, ey, 2.0, PALETTE.goldBright);
           }
           surf.circle(vcx, vcy, vr, parseHex('#DC2626'));
           surf.ring(vcx, vcy, vr - 2.2, 1.4, parseHex('#FCA5A5'), 0.85);
-          surf.circle(vcx - vr * 0.28, vcy - vr * 0.25, vr * 0.24, parseHex('#FECACA'), 0.7);
+          surf.circle(vcx - vr * 0.28, vcy - vr * 0.25, vr * 0.24, parseHex('#FECACA'), 0.72);
         };
-        drawVirus(x + 34, y + 35, 9.8);
+        drawVirus(x + 34, y + 36, 9.2);
         drawVirus(x + 154, y + 19, 9.5);
-        // Centered white medical cross framed on dark-crimson relief shield
         const sx = x + 94;
         const sy = y + 30;
         surf.polygon(
@@ -2680,9 +3190,9 @@ function drawSmallScene(
             [sx, sy + 18],
             [sx - 18, sy + 2],
           ],
-          1.3,
+          1.4,
           parseHex('#FCA5A5'),
-          0.9,
+          0.95,
           true,
         );
         surf.rect(sx - 4, sy - 11, 8, 22, PALETTE.white);
@@ -2691,25 +3201,22 @@ function drawSmallScene(
       }
 
       case 'scene_un_hunger': {
-        // Warm Sahel amber-ochre sky
+        // Warm Sahel amber sky + parched terracotta earth + UN globe + relief tent + wheat
         surf.gradV(x, y, w, 38, parseHex('#92400E'), parseHex('#D97706'));
-        // Dark terracotta dry ground
         surf.rect(x, y + 38, w, h - 38, parseHex('#78350F'));
         surf.line(x, y + 38, x + w, y + 38, 1.0, parseHex('#B45309'));
-        // UN light-blue globe with white graticule + gold olive-wreath arcs on left
         const gx = x + 36;
-        const gy = y + 34;
-        const gr = 11.4;
+        const gy = y + 35;
+        const gr = 10.8;
         surf.circle(gx, gy, gr, parseHex('#0284C7'));
-        surf.ring(gx, gy, gr, 1.0, PALETTE.white, 0.85);
-        surf.line(gx - gr, gy, gx + gr, gy, 0.8, PALETTE.white, 0.75);
-        surf.line(gx, gy - gr, gx, gy + gr, 0.8, PALETTE.white, 0.75);
-        surf.polyline(arcPoints(gx, gy, gr * 0.55, gr, -90, 90, 12), 0.75, PALETTE.white, 0.7);
-        surf.polyline(arcPoints(gx, gy, gr * 0.55, gr, 90, 270, 12), 0.75, PALETTE.white, 0.7);
-        // Gold olive wreath flanking globe
-        surf.polyline(arcPoints(gx, gy, gr + 3.2, gr + 3.2, 115, 225, 12), 1.6, PALETTE.goldBright);
-        surf.polyline(arcPoints(gx, gy, gr + 3.2, gr + 3.2, -45, 65, 12), 1.6, PALETTE.goldBright);
-        // White relief tent center
+        surf.ring(gx, gy, gr, 1.0, PALETTE.white, 0.88);
+        surf.line(gx - gr, gy, gx + gr, gy, 0.8, PALETTE.white, 0.78);
+        surf.line(gx, gy - gr, gx, gy + gr, 0.8, PALETTE.white, 0.78);
+        surf.polyline(arcPoints(gx, gy, gr * 0.55, gr, -90, 90, 12), 0.75, PALETTE.white, 0.72);
+        surf.polyline(arcPoints(gx, gy, gr * 0.55, gr, 90, 270, 12), 0.75, PALETTE.white, 0.72);
+        surf.polyline(arcPoints(gx, gy, gr + 3.0, gr + 3.0, 115, 225, 12), 1.6, PALETTE.goldBright);
+        surf.polyline(arcPoints(gx, gy, gr + 3.0, gr + 3.0, -45, 65, 12), 1.6, PALETTE.goldBright);
+        // White UN humanitarian relief tent
         surf.polygon(
           [
             [x + 68, y + 43],
@@ -2735,7 +3242,7 @@ function drawSmallScene(
           parseHex('#334155'),
         );
         surf.line(x + 77, y + 34, x + 99, y + 34, 1.6, parseHex('#0284C7'));
-        // Drooping golden wheat stalks center-right
+        // Drooping golden wheat stalks
         for (const base of [x + 118, x + 129]) {
           surf.polyline(
             quadPoints([base, y + 44], [base + 1, y + 26], [base + 11, y + 23], 10),
@@ -2747,7 +3254,7 @@ function drawSmallScene(
         }
         // Upper-right crimson warning badge "16"
         surf.roundRect(x + 148, y + 4, 36, 16, 2.5, PALETTE.crimson);
-        surf.roundFrame(x + 148, y + 4, 36, 16, 2.5, 0.9, PALETTE.goldBright);
+        surf.roundFrame(x + 148, y + 4, 36, 16, 2.5, 0.95, PALETTE.goldBright);
         chk(
           assertTextFits(surf, '16', x + 166, y + 7.2, 32, {
             size: 9.4,
@@ -2760,9 +3267,8 @@ function drawSmallScene(
       }
 
       case 'scene_f1_qatar': {
-        // Night desert sky at Lusail
+        // Night Lusail desert sky, twin floodlights, FIA kerbs & Mercedes F1 car
         surf.gradV(x, y, w, 34, parseHex('#0B132B'), parseHex('#1E293B'));
-        // Twin slanted Lusail floodlight towers & cones
         surf.polygon(
           [
             [x + 56, y + 3],
@@ -2770,7 +3276,7 @@ function drawSmallScene(
             [x + 88, y + 35],
           ],
           PALETTE.goldBright,
-          0.18,
+          0.19,
         );
         surf.polygon(
           [
@@ -2779,23 +3285,20 @@ function drawSmallScene(
             [x + 154, y + 35],
           ],
           PALETTE.goldBright,
-          0.18,
+          0.19,
         );
         surf.rect(x + 51, y + 2, 10, 3, PALETTE.white);
         surf.rect(x + 119, y + 2, 10, 3, PALETTE.white);
-        // Asphalt track & FIA red/white kerb stripes
         surf.rect(x, y + 34, w, h - 34, parseHex('#334155'));
+        surf.line(x, y + 43, x + w, y + 43, 0.7, PALETTE.white, 0.16);
         for (let k = 0; k < 16; k++) {
           surf.rect(x + k * 12, y + 34, 12, 3.5, k % 2 === 0 ? parseHex('#DC2626') : PALETTE.white);
         }
-        // Motion speed streaks behind car
-        surf.line(x + 6, y + 30, x + 28, y + 30, 1.2, parseHex('#06B6D4'), 0.75);
-        surf.line(x + 10, y + 35, x + 26, y + 35, 1.0, PALETTE.white, 0.6);
-        // Sleek silver-teal Mercedes F1 racecar speeding right
-        // Rear wing & dark diffuser
+        surf.line(x + 6, y + 30, x + 28, y + 30, 1.3, parseHex('#06B6D4'), 0.8);
+        surf.line(x + 10, y + 35, x + 26, y + 35, 1.0, PALETTE.white, 0.65);
+        // Silver-teal Mercedes F1 racecar
         surf.rect(x + 28, y + 24, 9, 10, parseHex('#1E293B'));
         surf.rect(x + 27, y + 23, 11, 2.5, parseHex('#06B6D4'));
-        // Silver chassis & nose cone
         surf.polygon(
           [
             [x + 34, y + 37],
@@ -2807,7 +3310,6 @@ function drawSmallScene(
           ],
           parseHex('#CBD5E1'),
         );
-        // Turquoise Mercedes sidepod stripe
         surf.polygon(
           [
             [x + 42, y + 35],
@@ -2817,7 +3319,6 @@ function drawSmallScene(
           ],
           parseHex('#06B6D4'),
         );
-        // Halo cockpit & rookie helmet
         surf.polygon(
           [
             [x + 58, y + 28],
@@ -2827,15 +3328,14 @@ function drawSmallScene(
           parseHex('#0F172A'),
         );
         surf.circle(x + 67, y + 26, 2.6, parseHex('#38BDF8'));
-        // Front wing
         surf.rect(x + 106, y + 36.5, 14, 2.8, parseHex('#06B6D4'));
-        // Slick black tyres with crisp white rims
         surf.circle(x + 44, y + 38, 6.2, parseHex('#0F172A'));
         surf.circle(x + 44, y + 38, 2.8, PALETTE.white);
         surf.circle(x + 98, y + 38, 5.8, parseHex('#0F172A'));
         surf.circle(x + 98, y + 38, 2.5, PALETTE.white);
-        // Mini timing box "P1 ANT" top-right
+        // Timing box "P1 ANT" top-right with crisp border
         surf.roundRect(x + 134, y + 4, 50, 15, 2.5, PALETTE.navy);
+        surf.roundFrame(x + 134, y + 4, 50, 15, 2.5, 0.85, parseHex('#06B6D4'), 0.85);
         surf.rect(x + 134, y + 4, 3.5, 15, parseHex('#06B6D4'));
         chk(
           assertTextFits(surf, 'P1 ANT', x + 161, y + 7.4, 42, {
@@ -2849,29 +3349,24 @@ function drawSmallScene(
       }
 
       case 'scene_zelenskyy_kyiv': {
-        // Ukrainian twilight sky (deep blue upper -> warm gold horizon -> dark navy ground)
+        // Ukrainian blue-gold twilight + St. Sophia domes cleanly below KYIV badge + press podium
         surf.gradV(x, y, w, 28, parseHex('#1D4ED8'), parseHex('#2563EB'));
         surf.gradV(x, y + 28, w, 12, parseHex('#2563EB'), parseHex('#EAB308'));
         surf.rect(x, y + 40, w, h - 40, PALETTE.navy);
-        // Left: Kyiv St. Sophia cathedral silhouette with golden domes
-        surf.rect(x + 12, y + 31, 46, 17, parseHex('#1E293B'));
-        surf.rect(x + 22, y + 24, 26, 9, parseHex('#1E293B'));
-        // 3 gleaming golden onion domes
+        surf.rect(x + 16, y + 35, 46, 15, parseHex('#1E293B'));
+        surf.rect(x + 26, y + 29, 26, 8, parseHex('#1E293B'));
         const domes: readonly { dx: number; dy: number; rx: number; ry: number }[] = [
-          { dx: x + 19, dy: y + 28, rx: 4.2, ry: 4.5 },
-          { dx: x + 35, dy: y + 20, rx: 6.0, ry: 6.2 },
-          { dx: x + 51, dy: y + 28, rx: 4.2, ry: 4.5 },
+          { dx: x + 23, dy: y + 32, rx: 4.0, ry: 4.2 },
+          { dx: x + 39, dy: y + 25.5, rx: 5.6, ry: 5.5 },
+          { dx: x + 55, dy: y + 32, rx: 4.0, ry: 4.2 },
         ];
         for (const d of domes) {
           surf.ellipse(d.dx, d.dy, d.rx, d.ry, PALETTE.goldBright);
-          surf.line(d.dx, d.dy - d.ry - 3.5, d.dx, d.dy - d.ry, 1.0, PALETTE.goldBright);
+          surf.line(d.dx, d.dy - d.ry - 3.0, d.dx, d.dy - d.ry, 1.0, PALETTE.goldBright);
         }
-        // Center-right: Press podium, speaker silhouette, microphone & golden broadcast arcs
         const px = x + 104;
-        // Speaker silhouette
         surf.circle(px, y + 21, 5.2, parseHex('#0F172A'));
         surf.roundRect(px - 10, y + 26.5, 20, 9, 3, parseHex('#0F172A'));
-        // Dark press podium
         surf.polygon(
           [
             [px - 13, y + 33],
@@ -2881,42 +3376,38 @@ function drawSmallScene(
           ],
           parseHex('#334155'),
         );
-        // Mini Ukrainian blue/gold emblem on podium front
         surf.rect(px - 5, y + 38, 10, 3, parseHex('#2563EB'));
         surf.rect(px - 5, y + 41, 10, 3, parseHex('#EAB308'));
-        // Slender microphone
         surf.line(px + 9, y + 33, px + 14, y + 24, 1.2, parseHex('#CBD5E1'));
         surf.circle(px + 14.5, y + 23.5, 1.8, parseHex('#E2E8F0'));
-        // Concentric golden speech / broadcast wave arcs
         for (const r of [9, 16, 23]) {
-          surf.polyline(arcPoints(px + 17, y + 22, r, r, -42, 42, 12), 1.6, PALETTE.goldBright, 0.92);
+          surf.polyline(arcPoints(px + 17, y + 22, r, r, -42, 42, 12), 1.65, PALETTE.goldBright, 0.94);
         }
         break;
       }
 
       case 'scene_black_friday': {
-        // Deep retail navy gradient
+        // Deep retail navy + 3 shopping bags cleanly below UNITED STATES badge + 126M [EST] plaque
         surf.gradV(x, y, w, h, parseHex('#0B1628'), parseHex('#1E293B'));
-        // Left cluster of 3 vivid shopping bags (green, crimson with %, amber — clear of UNITED STATES badge)
         // Green rear-left bag
-        surf.polyline(arcPoints(x + 21, y + 25, 4.8, 5.0, 180, 360, 10), 1.5, PALETTE.goldBright);
-        surf.roundRect(x + 11, y + 25, 20, 24, 2, parseHex('#059669'));
+        surf.polyline(arcPoints(x + 21, y + 27, 4.6, 4.4, 180, 360, 10), 1.5, PALETTE.goldBright);
+        surf.roundRect(x + 11, y + 27, 20, 22, 2, parseHex('#059669'));
         // Amber rear-right bag
-        surf.polyline(arcPoints(x + 56, y + 26, 4.4, 4.8, 180, 360, 10), 1.5, PALETTE.goldBright);
-        surf.roundRect(x + 47, y + 26, 18, 23, 2, parseHex('#D97706'));
-        // Front signature crimson bag with bold white %
-        surf.polyline(arcPoints(x + 39, y + 23, 6.0, 5.5, 180, 360, 12), 1.8, PALETTE.goldBright);
-        surf.roundRect(x + 25, y + 23, 28, 26, 2.2, parseHex('#DC2626'));
-        surf.rect(x + 25, y + 23, 28, 4.2, parseHex('#991B1B'));
+        surf.polyline(arcPoints(x + 56, y + 28, 4.2, 4.3, 180, 360, 10), 1.5, PALETTE.goldBright);
+        surf.roundRect(x + 47, y + 28, 18, 21, 2, parseHex('#D97706'));
+        // Front crimson bag with bold white %
+        surf.polyline(arcPoints(x + 39, y + 25, 5.6, 4.6, 180, 360, 12), 1.8, PALETTE.goldBright);
+        surf.roundRect(x + 25, y + 25, 28, 24, 2.2, parseHex('#DC2626'));
+        surf.rect(x + 25, y + 25, 28, 4.0, parseHex('#991B1B'));
         chk(
-          assertTextFits(surf, '%', x + 39, y + 30.5, 22, {
-            size: 13.0,
+          assertTextFits(surf, '%', x + 39, y + 32, 22, {
+            size: 12.6,
             color: PALETTE.white,
             weight: 1.9,
             align: 'center',
           }),
         );
-        // Center hanging gold price tag
+        // Hanging gold price tag
         surf.line(x + 86, y, x + 86, y + 14, 1.1, parseHex('#CBD5E1'));
         surf.polygon(
           [
@@ -2931,7 +3422,7 @@ function drawSmallScene(
         surf.circle(x + 86, y + 16, 1.8, parseHex('#0B1628'));
         surf.line(x + 81, y + 24, x + 91, y + 24, 1.4, parseHex('#7F1D1D'));
         surf.line(x + 81, y + 29, x + 89, y + 29, 1.2, parseHex('#7F1D1D'));
-        // Upper-right dark gold-bordered mini plaque showing "126M [EST]" (above bottom-right FORECAST pill)
+        // Upper-right dark gold-bordered plaque "126M [EST]"
         surf.roundRect(x + 105, y + 5, 79, 21, 3, PALETTE.navy);
         surf.roundFrame(x + 105, y + 5, 79, 21, 3, 1.1, PALETTE.gold);
         chk(
@@ -2945,13 +3436,12 @@ function drawSmallScene(
         break;
       }
     }
-    // Keep accent referenced cleanly without overriding bespoke illustration art
     if (accent[0] < 0) surf.rect(x, y, 0, 0, accent);
   });
 }
 
 // ============================================================================
-// PART 8: Six-Section Editorial Broadsheet Compositor (Revision v4)
+// PART 8: Six-Section Editorial Broadsheet Compositor (Revision v4.1)
 // ============================================================================
 
 const TIER_COLORS: Record<EpistemicTier, RgbColor> = {
@@ -2960,39 +3450,6 @@ const TIER_COLORS: Record<EpistemicTier, RgbColor> = {
   REPORTED: parseHex('#1D4ED8'),
   FORECAST: parseHex('#B45309'),
   CLAIM: parseHex('#B91C1C'),
-};
-
-const TIER_SEQUENCE: readonly EpistemicTier[] = [
-  'OFFICIAL',
-  'CONFIRMED',
-  'REPORTED',
-  'FORECAST',
-  'CLAIM',
-];
-
-const HERO_LABELS: Record<string, string> = {
-  H1: 'WELLINGTON',
-  H2: 'US EAST',
-  H3: 'NEW YORK',
-};
-
-const HERO_CALLOUTS: Record<string, { readonly text: string; readonly color: RgbColor }> = {
-  H1: { text: '66 NEEDED', color: parseHex('#B91C1C') },
-  H2: { text: '70 MPH • 800K OUT', color: parseHex('#B91C1C') },
-  H3: { text: 'S&P +1.60%', color: parseHex('#047857') },
-};
-
-const SCENE_LABELS: Record<string, string> = {
-  S4: 'HORMUZ',
-  S5: 'GAZA CITY',
-  S6: 'TOKYO/SHANGHAI',
-  S7: 'BRUSSELS',
-  S8: 'GERMANY/EU',
-  S9: 'DR CONGO',
-  S10: 'GENEVA/UN',
-  S11: 'LUSAIL, QATAR',
-  S12: 'KYIV',
-  S13: 'UNITED STATES',
 };
 
 // Exact vertical geometry: 176 + 6 + 264 + 5 + 253 + 6 + 196 + 6 + 58 + 5 + 44 + 5 = 1024px
@@ -3026,7 +3483,21 @@ interface EditionAudit {
   readonly labelledEstimates: number;
 }
 
-function tallyEdition(): EditionAudit {
+interface EditionBundle {
+  readonly heroes: readonly DerivedLeadHero[];
+  readonly scenes: readonly DerivedSceneCard[];
+  readonly alsoOn: readonly DerivedAlsoRow[];
+  readonly metrics: readonly DerivedMetricRow[];
+  readonly utcStops: readonly DerivedUtcStop[];
+  readonly exclusions: readonly string[];
+  readonly estimateTokens: readonly string[];
+  readonly audit: EditionAudit;
+}
+
+function tallyEdition(
+  stories: readonly CanonicalStory[],
+  estimateTokens: readonly string[],
+): EditionAudit {
   const regionTally = {} as Record<RegionPillKey, number>;
   for (const r of REGION_SEQUENCE) regionTally[r] = 0;
 
@@ -3044,43 +3515,33 @@ function tallyEdition(): EditionAudit {
     CLAIM: 0,
   };
 
-  let storyCount = 0;
-  for (const h of LEAD_TRIPTYCH) {
-    storyCount += 1;
-    regionTally[ZONE_TO_REGION[h.zone]] += 1;
-    zoneTally[h.zone] += 1;
-    beatTally[h.beat] += 1;
-    tierTally[h.tier] += 1;
-  }
-  for (const s of SCENE_REPORTS) {
-    storyCount += 1;
-    regionTally[ZONE_TO_REGION[s.zone]] += 1;
-    zoneTally[s.zone] += 1;
-    beatTally[s.beat] += 1;
-    tierTally[s.tier] += 1;
-  }
-  for (const a of ALSO_ON_STORIES) {
-    storyCount += 1;
-    regionTally[ZONE_TO_REGION[a.zone]] += 1;
-    zoneTally[a.zone] += 1;
-    beatTally[a.beat] += 1;
-    tierTally[a.tier] += 1;
-  }
-
+  let sceneCount = 0;
+  let alsoOnCount = 0;
   const estimateCorpus: string[] = [];
-  for (const h of LEAD_TRIPTYCH) estimateCorpus.push(`${h.headline} ${h.deck} ${h.credit}`);
-  for (const s of SCENE_REPORTS) estimateCorpus.push(`${s.headline} ${s.summary} ${s.credit}`);
-  for (const a of ALSO_ON_STORIES) estimateCorpus.push(`${a.line} ${a.credit}`);
+
+  for (const st of stories) {
+    regionTally[ZONE_TO_REGION[st.zone]] += 1;
+    zoneTally[st.zone] += 1;
+    beatTally[st.beat] += 1;
+    tierTally[st.tier] += 1;
+    if (st.kind === 'hero' || st.kind === 'scene') {
+      sceneCount += 1;
+      estimateCorpus.push(`${st.headline} ${st.standfirst} ${st.credit}`);
+    } else {
+      alsoOnCount += 1;
+      estimateCorpus.push(`${st.oneLiner} ${st.credit}`);
+    }
+  }
 
   let labelledEstimates = 0;
-  for (const token of AUDITED_ESTIMATE_TOKENS) {
+  for (const token of estimateTokens) {
     if (estimateCorpus.some((line) => line.includes(token) && line.includes('[EST]'))) {
       labelledEstimates += 1;
     }
   }
 
   return {
-    storyCount,
+    storyCount: stories.length,
     regionTally,
     zoneTally,
     beatTally,
@@ -3088,20 +3549,46 @@ function tallyEdition(): EditionAudit {
     activeRegions: REGION_SEQUENCE.filter((r) => regionTally[r] > 0).length,
     activeZones: ZONE_SEQUENCE.filter((z) => zoneTally[z] > 0).length,
     activeBeats: BEAT_SEQUENCE.filter((b) => beatTally[b] > 0).length,
-    sceneCount: LEAD_TRIPTYCH.length + SCENE_REPORTS.length,
-    alsoOnCount: ALSO_ON_STORIES.length,
+    sceneCount,
+    alsoOnCount,
     labelledEstimates,
+  };
+}
+
+function assembleEdition(
+  stories: readonly CanonicalStory[],
+  exclusions: readonly DateGateExclusion[],
+): EditionBundle {
+  const heroes = deriveHeroTriptych(stories);
+  const scenes = deriveSceneReports(stories);
+  const alsoOn = deriveAlsoOnStories(stories);
+  const metrics = deriveHeadlineMetrics(stories);
+  const utcStops = deriveUtcChronology(stories);
+  const formattedExclusions = derivePreFridayExclusions(stories, exclusions);
+  const estimateTokens = deriveAuditedEstimateTokens(stories);
+  const audit = tallyEdition(stories, estimateTokens);
+  return {
+    heroes,
+    scenes,
+    alsoOn,
+    metrics,
+    utcStops,
+    exclusions: formattedExclusions,
+    estimateTokens,
+    audit,
   };
 }
 
 class SheetComposer {
   readonly surface: RasterSurface;
+  readonly edition: EditionBundle;
   readonly audit: EditionAudit;
   clipCount = 0;
 
-  constructor(surface: RasterSurface, audit: EditionAudit) {
+  constructor(surface: RasterSurface, edition: EditionBundle) {
     this.surface = surface;
-    this.audit = audit;
+    this.edition = edition;
+    this.audit = edition.audit;
   }
 
   noteClip(outcome: { clipped: boolean }): void {
@@ -3167,35 +3654,38 @@ class SheetComposer {
   }
 
   locationBadge(num: number, label: string, x: number, y: number, compact = false): void {
-    const pillH = compact ? 13 : 18;
-    const fontSize = compact ? 6.8 : 8.4;
-    const circleR = compact ? 4.8 : 6.4;
-    const padLeft = compact ? 2.2 : 3.0;
-    const gap = compact ? 3.5 : 4.5;
-    const padRight = compact ? 4.5 : 6.0;
+    const pillH = compact ? 14.8 : 19;
+    const fontSize = compact ? 7.3 : 8.6;
+    const circleR = compact ? 5.3 : 6.7;
+    const padLeft = compact ? 2.4 : 3.2;
+    const gap = compact ? 3.8 : 4.8;
+    const padRight = compact ? 5.5 : 6.5;
     const labelStyle: TextStyle = {
       size: fontSize,
       color: PALETTE.white,
-      weight: 1.75,
+      weight: compact ? 1.98 : 1.92,
       tracking: 0.03,
-      scaleX: compact ? 0.94 : 0.98,
+      scaleX: compact ? 0.92 : 0.98,
     };
     const labelW = measureString(label, labelStyle);
     const pillW = Math.ceil(padLeft + circleR * 2 + gap + labelW + padRight);
-    this.surface.roundRect(x, y, pillW, pillH, pillH * 0.5, PALETTE.navy, 0.92);
-    this.surface.roundFrame(x, y, pillW, pillH, pillH * 0.5, 0.7, PALETTE.white, 0.4);
+    const radius = pillH * 0.5;
+    // Crisp dark drop shadow + solid navy capsule + high-contrast white outline for 300px clarity
+    this.surface.roundRect(x + 0.8, y + 1.0, pillW, pillH, radius, parseHex('#020617'), 0.42);
+    this.surface.roundRect(x, y, pillW, pillH, radius, PALETTE.navy, 0.97);
+    this.surface.roundFrame(x, y, pillW, pillH, radius, compact ? 1.05 : 1.0, PALETTE.white, 0.85);
 
     const numCx = x + padLeft + circleR;
     const numCy = y + pillH * 0.5;
     this.surface.circle(numCx, numCy, circleR, PALETTE.white);
     const numStr = String(num);
-    const numFont = compact ? (num >= 10 ? 5.8 : 6.4) : 7.8;
-    this.checked(numStr, numCx, numCy - numFont * 0.5, circleR * 2.1, {
+    const numFont = compact ? (num >= 10 ? 6.2 : 6.9) : 8.1;
+    this.checked(numStr, numCx, numCy - numFont * 0.5, circleR * 2.15, {
       size: numFont,
       color: PALETTE.navy,
-      weight: 1.95,
+      weight: 2.05,
       tracking: 0.01,
-      scaleX: num >= 10 ? 0.88 : 1.0,
+      scaleX: num >= 10 ? 0.86 : 1.0,
       align: 'center',
     });
 
@@ -3325,7 +3815,8 @@ function composeHeaderSection(c: SheetComposer): void {
   });
 
   const stripStartX = x0 + 44;
-  const slotW = (w - 48) / UTC_CHRONOLOGY.length; // ~158px per stop
+  const utcStops = c.edition.utcStops;
+  const slotW = (w - 48) / utcStops.length; // ~158px per stop
   const timeStyle: TextStyle = {
     size: 8.8,
     color: PALETTE.goldBright,
@@ -3338,8 +3829,8 @@ function composeHeaderSection(c: SheetComposer): void {
     weight: 1.15,
     tracking: 0.015,
   };
-  for (let i = 0; i < UTC_CHRONOLOGY.length; i++) {
-    const stop = UTC_CHRONOLOGY[i];
+  for (let i = 0; i < utcStops.length; i++) {
+    const stop = utcStops[i];
     const slotX = stripStartX + i * slotW;
     if (i > 0) {
       c.checked('•', slotX - 2, utcY + (utcH - 8.6) * 0.5, 8, {
@@ -3366,11 +3857,12 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
   const { y, h } = REV4_LAYOUT.heroes;
   const cardW = 256;
   const gap = 8;
+  const heroes = c.edition.heroes;
 
-  for (let i = 0; i < LEAD_TRIPTYCH.length; i++) {
-    const hero = LEAD_TRIPTYCH[i];
+  for (let i = 0; i < heroes.length; i++) {
+    const hero = heroes[i];
     const cx = REV4_LAYOUT.x0 + i * (cardW + gap);
-    const regKey = ZONE_TO_REGION[hero.zone];
+    const regKey = hero.region;
     const regCol = REGION_REGISTRY[regKey].color;
 
     c.cardBox(cx, y, cardW, h, regCol, 3);
@@ -3390,26 +3882,23 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
     s.frame(ax, ay, aw, ah, 1, PALETTE.ruleDark);
 
     // Art overlays: top-left locationBadge, top-right callout pill, bottom-right artTierPill
-    c.locationBadge(i + 1, HERO_LABELS[hero.id] ?? hero.zone, ax + 5, ay + 5, false);
+    c.locationBadge(hero.storyNumber, hero.location, ax + 5, ay + 5, false);
 
-    const callout = HERO_CALLOUTS[hero.id];
-    if (callout) {
-      const callStyle: TextStyle = {
-        size: 8.0,
-        color: PALETTE.white,
-        weight: 1.85,
-        tracking: 0.03,
-        scaleX: 0.96,
-        align: 'center',
-      };
-      const callW = Math.ceil(measureString(callout.text, callStyle) + 12);
-      const callX = ax + aw - 5 - callW;
-      const callY = ay + 5;
-      const callH = 16;
-      s.roundRect(callX, callY, callW, callH, 2.5, callout.color);
-      s.roundFrame(callX, callY, callW, callH, 2.5, 0.9, PALETTE.white, 0.9);
-      c.checked(callout.text, callX + callW * 0.5, callY + (callH - 8.0) * 0.5, callW - 2, callStyle);
-    }
+    const callStyle: TextStyle = {
+      size: 8.0,
+      color: PALETTE.white,
+      weight: 1.85,
+      tracking: 0.03,
+      scaleX: 0.96,
+      align: 'center',
+    };
+    const callW = Math.ceil(measureString(hero.calloutText, callStyle) + 12);
+    const callX = ax + aw - 5 - callW;
+    const callY = ay + 5;
+    const callH = 16;
+    s.roundRect(callX, callY, callW, callH, 2.5, hero.calloutColor);
+    s.roundFrame(callX, callY, callW, callH, 2.5, 0.9, PALETTE.white, 0.9);
+    c.checked(hero.calloutText, callX + callW * 0.5, callY + (callH - 8.0) * 0.5, callW - 2, callStyle);
 
     c.artTierPill(hero.tier, ax + aw - 5, ay + ah - 5, false);
 
@@ -3472,14 +3961,15 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
 
   const sepCol = parseHex('#1E3A5F');
   const capCol = parseHex('#E2E8F0');
-  for (let i = 0; i < HEADLINE_METRICS.length; i++) {
-    const metric = HEADLINE_METRICS[i];
+  const metrics = c.edition.metrics;
+  for (let i = 0; i < metrics.length; i++) {
+    const metric = metrics[i];
     const rowY = y + 28 + i * 39.2;
     c.fit(metric.numeral, numX + 10, rowY + 0.5, numW - 20, 20.5, {
       maxSize: 18.4,
       minSize: 16.0,
       maxLines: 1,
-      color: parseHex(metric.accentHex),
+      color: metric.accent,
       weight: 2.02,
       tracking: 0.02,
     });
@@ -3491,7 +3981,7 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
       weight: 1.15,
       vCenter: true,
     });
-    if (i < HEADLINE_METRICS.length - 1) {
+    if (i < metrics.length - 1) {
       s.rect(numX + 10, rowY + 37.2, numW - 20, 1, sepCol);
     }
   }
@@ -3502,19 +3992,20 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
 // ----------------------------------------------------------------------------
 function composeSmallScenesSection(c: SheetComposer): void {
   const s = c.surface;
-  const baseY = 451;
+  const baseY = REV4_LAYOUT.scenes.y;
   const cardW = 192;
   const cardH = 123;
   const gapX = 9;
   const gapY = 7;
+  const scenes = c.edition.scenes;
 
-  for (let i = 0; i < SCENE_REPORTS.length; i++) {
-    const story = SCENE_REPORTS[i];
+  for (let i = 0; i < scenes.length; i++) {
+    const story = scenes[i];
     const col = i % 5;
     const row = Math.floor(i / 5);
     const cx = REV4_LAYOUT.x0 + col * (cardW + gapX);
     const cy = baseY + row * (cardH + gapY);
-    const regKey = ZONE_TO_REGION[story.zone];
+    const regKey = story.region;
     const regCol = REGION_REGISTRY[regKey].color;
 
     c.cardBox(cx, cy, cardW, cardH, regCol, 2.5);
@@ -3528,7 +4019,7 @@ function composeSmallScenesSection(c: SheetComposer): void {
     s.frame(ax, ay, aw, ah, 0.8, PALETTE.ruleDark);
 
     // Overlays: compact locationBadge top-left, compact artTierPill bottom-right
-    c.locationBadge(4 + i, SCENE_LABELS[story.id] ?? story.zone, ax + 3, ay + 3, true);
+    c.locationBadge(story.storyNumber, story.location, ax + 3, ay + 3, true);
     c.artTierPill(story.tier, ax + aw - 3, ay + ah - 3, true);
 
     const tx = cx + 6;
@@ -3583,11 +4074,12 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
   // LEFT PANEL: ALSO ON FRIDAY 27 NOVEMBER (x=14..702, w=688)
   const leftX = REV4_LAYOUT.x0;
   const leftW = 688;
+  const alsoOn = c.edition.alsoOn;
   c.cardBox(leftX, y, leftW, h, PALETTE.navy, 2.5);
   s.rect(leftX + 1, y + 2.5, leftW - 2, 18, PALETTE.paperAlt);
   s.line(leftX + 1, y + 20.5, leftX + leftW - 1, y + 20.5, 0.8, PALETTE.rule);
 
-  c.checked('ALSO ON FRIDAY 27 NOVEMBER — 20 MORE STORIES', leftX + 6, y + 6.5, 380, {
+  c.checked(`ALSO ON FRIDAY 27 NOVEMBER — ${alsoOn.length} MORE STORIES`, leftX + 6, y + 6.5, 380, {
     size: 9.4,
     color: PALETTE.navy,
     weight: 1.9,
@@ -3614,8 +4106,8 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
   const rightColX = 363;
   s.rect(357.5, rowStartY, 1, rowH * 10, PALETTE.rule);
 
-  for (let i = 0; i < ALSO_ON_STORIES.length; i++) {
-    const item = ALSO_ON_STORIES[i];
+  for (let i = 0; i < alsoOn.length; i++) {
+    const item = alsoOn[i];
     const colIdx = i < 10 ? 0 : 1;
     const rowIdx = i % 10;
     const colX = colIdx === 0 ? leftColX : rightColX;
@@ -3625,11 +4117,10 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
       s.rect(colX - 3, ry, colW + 4, rowH, PALETTE.paper);
     }
 
-    const regKey = ZONE_TO_REGION[item.zone];
-    const regDesc = REGION_REGISTRY[regKey];
+    const regDesc = REGION_REGISTRY[item.region];
 
     // Story number 14..33
-    c.checked(String(14 + i), colX, ry + (rowH - 8.6) * 0.5, 18, {
+    c.checked(String(item.storyNumber), colX, ry + (rowH - 8.6) * 0.5, 18, {
       size: 8.6,
       color: regDesc.color,
       weight: 1.85,
@@ -3704,16 +4195,16 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
       s.polyline(pts, 0.8, PALETTE.mapLandStroke, 1, true);
     }
 
-    // 13 Numbered Pins (H1..H3 + S4..S13)
-    const pinned: readonly { zone: GeographicZone; pin: readonly [number, number] }[] = [
-      ...LEAD_TRIPTYCH,
-      ...SCENE_REPORTS,
+    // 13 Numbered Pins derived directly from heroes + scenes
+    const pinned: readonly { storyNumber: number; region: RegionPillKey; pin: readonly [number, number] }[] = [
+      ...c.edition.heroes,
+      ...c.edition.scenes,
     ];
     for (let i = 0; i < pinned.length; i++) {
       const p = pinned[i];
       const [px, py] = mapEquirect(p.pin[0], p.pin[1], mx, my, mw, mh);
-      const regCol = REGION_REGISTRY[ZONE_TO_REGION[p.zone]].color;
-      const num = i + 1;
+      const regCol = REGION_REGISTRY[p.region].color;
+      const num = p.storyNumber;
       s.circle(px, py, 6.4, PALETTE.white);
       s.circle(px, py, 5.4, regCol);
       const numFont = num >= 10 ? 6.2 : 6.8;
@@ -3789,7 +4280,7 @@ function composeDateCheckSection(c: SheetComposer): void {
   // Subtle horizontal divider between Row 1 and exclusions
   s.line(24, y + 23.5, x0 + w - 12, y + 23.5, 0.7, PALETTE.crimson, 0.25);
 
-  // Row 2 (y=937..951): "Left out (happened earlier):" + first 3 named exclusions
+  // Row 2 (y=937..951): "Left out (happened earlier):" + first 3 derived exclusions
   const prefix = 'Left out (happened earlier): ';
   const prefixStyle: TextStyle = {
     size: 8.8,
@@ -3798,7 +4289,8 @@ function composeDateCheckSection(c: SheetComposer): void {
     tracking: 0.02,
   };
   const prefixW = c.checked(prefix, 24, y + 27.3, 225, prefixStyle);
-  const row2Text = PRE_FRIDAY_EXCLUSIONS.slice(0, 3).join(' • ');
+  const exclusions = c.edition.exclusions;
+  const row2Text = exclusions.slice(0, 3).join(' • ');
   c.fit(row2Text, 24 + prefixW + 2, y + 25.5, w - 36 - prefixW, 14, {
     maxSize: 8.9,
     minSize: 7.8,
@@ -3808,8 +4300,8 @@ function composeDateCheckSection(c: SheetComposer): void {
     vCenter: true,
   });
 
-  // Row 3 (y=953..967): remaining 2 named exclusions
-  const row3Text = PRE_FRIDAY_EXCLUSIONS.slice(3).join(' • ');
+  // Row 3 (y=953..967): remaining 2 derived exclusions
+  const row3Text = exclusions.slice(3).join(' • ');
   c.fit(row3Text, 24 + prefixW + 2, y + 41.2, w - 36 - prefixW, 14, {
     maxSize: 8.9,
     minSize: 7.8,
@@ -3886,9 +4378,9 @@ function composeFooterSection(c: SheetComposer): void {
 // ============================================================================
 
 function buildFrontPage(): { surface: RasterSurface; audit: EditionAudit; clipped: number } {
-  const audit = tallyEdition();
+  const edition = assembleEdition(STORIES, DATE_GATE_EXCLUSIONS);
   const surface = new RasterSurface(CANVAS_W, CANVAS_H, PALETTE.paper);
-  const composer = new SheetComposer(surface, audit);
+  const composer = new SheetComposer(surface, edition);
 
   composeHeaderSection(composer);
   composeHeroAndNumbersSection(composer);
@@ -3897,7 +4389,7 @@ function buildFrontPage(): { surface: RasterSurface; audit: EditionAudit; clippe
   composeDateCheckSection(composer);
   composeFooterSection(composer);
 
-  return { surface, audit, clipped: composer.clipCount };
+  return { surface, audit: edition.audit, clipped: composer.clipCount };
 }
 
 function runCli(): void {

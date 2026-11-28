@@ -10,9 +10,11 @@
 
 ---
 
-## Revision 4 Redesign (Current Entry — 6-Section Front Page, 33 Stories)
+## Revision 4.1 Redesign (Current Entry — Single-Source Catalog + 6-Section Front Page, 33 Stories)
 
-`main.ts` deterministically renders a single `1024 x 1024` RGB8 PNG (`entry.png`, **`443,310` bytes / `432.9 KiB`**) redesigned from the ground up around a high-contrast, 300px-legible **6-section editorial broadsheet** summing up **Friday, 27 November 2026** across **33 stories, 7 bold regions (12 internal sub-zones), 10 thematic beats, and 13 bespoke vector scenes**.
+> **Rev-4.1 Update:** Refactored `PART 4` into a single canonical `STORIES` source table with pure derived builders (`deriveHeroTriptych`, `deriveSceneReports`, `deriveAlsoOnStories`, `deriveHeadlineMetrics`, `deriveUtcChronology`, `derivePreFridayExclusions`, `deriveAuditedEstimateTokens`, `assembleEdition`) eliminating parallel duplicated constants, plus deepened vector shading/detail across all 3 hero illustrations and strengthened `300 px` small-scene location badges. **All 33 facts, headlines, numbers, dates, regions, tiers, and `[EST]`/`[CLAIM]` labels are 100% unchanged from Revision 4.**
+
+`main.ts` deterministically renders a single `1024 x 1024` RGB8 PNG (`entry.png`, **`459,486` bytes / `448.7 KiB`**) redesigned from the ground up around a high-contrast, 300px-legible **6-section editorial broadsheet** summing up **Friday, 27 November 2026** across **33 stories, 7 bold regions (12 internal sub-zones), 10 thematic beats, and 13 bespoke vector scenes**.
 
 ### What Changed vs. Revision 3
 - **Giant Dominant Masthead:** Replaced Rev-3's thin nameplate/ribbon with a full-bleed dark navy top bar (`THE WORLD IN ONE DAY` | `33 STORIES • 7 REGIONS • ALL FROM THIS ONE DAY`), giant `59 px` bold navy serif **`Friday 27 November 2026`** spanning ~85% canvas width, crimson bold 3-story strapline, 7 saturated region pills (`EUROPE 7`..`WORLD 2`), and a sleek navy `UTC` chronology strip.
@@ -27,11 +29,11 @@
 
 ---
 
-## Programmatic Counts & Verification (Revision 4)
+## Programmatic Counts & Verification (Revision 4.1)
 
 - **Dimensions & Format:** `1024 x 1024` RGB8 PNG (`bit_depth=8`, `color_type=2`)
-- **Size:** **`443,310` bytes** (`432.9 KiB`, strictly `<= 1,048,576` bytes)
-- **SHA-256 (2x byte-identical, `cmp` exit `0`):** `588cb3bf86aa4f26ef15a617a68cd4c57a22df4c41f1898e772e0911553448ef`
+- **Size:** **`459,486` bytes** (`448.7 KiB`, strictly `<= 1,048,576` bytes)
+- **SHA-256 (2x byte-identical, `cmp` exit `0`):** `eafea6e9234e150f730093de4335156c98cca91031936acc83350e19e54b95e2`
 - **Stdout Audit Line:**
   ```text
   sections=6, stories=33, regions=7, subzones=12, scenes=13, beats=10, also_on=20, official=14, confirmed=8, reported=7, forecast=1, claim=3, estimates_labelled=4, clipped=0
@@ -39,7 +41,7 @@
 - **Region Pills (7, sum = 33):** `EUROPE=7`, `MIDDLE EAST=4`, `AFRICA=4`, `ASIA=7`, `AMERICAS=6`, `OCEANIA=3`, `WORLD=2`
 - **Beats (10, sum = 33):** `Politics=5`, `Economy=5`, `Conflict=4`, `Diplomacy=4`, `Health=3`, `Tech=3`, `Trade=3`, `Climate=2`, `Culture=2`, `Disaster=2`
 - **Audited `[EST]` Tokens (4/4 labelled):** `126M`, `$12.9B`, `+9.2%` (`#13`), `$12B-$15B` (`#27`)
-- **Visual QA (`1024 px` + `300 px`):** Verified across 2 render passes — Pass 2 fixed masthead top-curve clearance, hero & small-scene line-height breathing room, Numbers-column numeral/caption spacing, and badge-to-art separation on scenes `#4`, `#8`, `#9`, `#10`, `#13`. Zero text overlaps, zero missing glyphs, zero pin collisions on map (`1–13`), and clean `300 x 300 px` legibility.
+- **Visual QA (`1024 px` + `300 px`):** Verified across Revision 4 + Revision 4.1 render passes — deepened Beehive facade ribs & hemicycle sector shading, storm anvil/rain/pylon cross-arms, NYSE pediment relief/flag folds/chart grid, stronger `14.8 px` small-scene location capsules, and clean badge-to-art separation (`#8`, `#12`, `#13`). Zero text overlaps, zero missing glyphs, zero pin collisions on map (`1–13`), and clean `300 x 300 px` legibility.
 
 ---
 
