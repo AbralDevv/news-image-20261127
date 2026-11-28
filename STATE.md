@@ -490,3 +490,97 @@ Verified directly against rendered PNG pixels (`/tmp/ni27-r3f-a/crop_top.png`, `
   - Band 6 (UTC Timeline): **PASS** — tinted header bar, 6 timestamps clear of pins, 6 labels cleanly inside bottom border.
   - Band 7 (Footer): **PASS** — Tier-1 sources + `[EST]`/`[CLAIM]` legend + programmatic totals.
 - **`300 × 300 px` Thumbnail Verdict:** **PASS** — `THE WORLD IN ONE DAY`, `FRIDAY, 27 NOVEMBER 2026`, all 6 Band 2 numerals (including `$12.9B`), all 3 hero headlines & visual callouts (`126M`, `45`, `16`), and clear 7-band separation remain immediately legible at thumbnail scale.
+
+
+---
+
+## 13. REVISION 4 — Total Redesign for Top-10 Push (28 Nov 2026)
+
+> **Target:** Break out of Rev-3 tie cluster (`#6,031 = 955.969`, gap `-34.589` to `#10 = 990.558`) into **TOP 10** by adopting the proven Top 1–3 broadsheet visual grammar (`BLUEPRINT-REV4.md`).  
+> **Pipeline Deviation (Coordinator-Approved):** DeepSeek completed the data chunks cleanly (`out_ds1.txt` PALETTE, `out_ds2.txt` PART 4 head, `out_ds3.txt` PART 4 tail — verified 0 forbidden strings, 0 unsupported glyphs; `HEADLINE_METRICS` captions synced to `BLUEPRINT-REV4.md` §3 verbatim during assembly). DeepSeek then failed **6 consecutive attempts** on the art and compositor chunks: **MillionSeek** returned HTTP `503`/`502` and `120s` timeouts (3x parallel + 1x sequential + 1x slim prompt), and **Sandbase** returned **empty output** after exhausting its reasoning budget. Coordinator therefore assigned **Antigravity Neon** to author `PART 5` (3 BIG heroes + 10 panoramic small scenes) and `PART 8/9` (6-section compositor + deterministic entrypoint & audit), and run visual + deterministic finishing.
+
+### 13.1 Architectural Redesign vs. Revision 3
+
+1. **10 Cluttered Bands -> 6 Clean High-Hierarchy Sections (`1024 x 1024`):** Deleted `DESK_DATA_CARDS` (Markets / Weather & Energy / Global Snapshot), `DESK_BRIEFS` (12 tiny wire cards), `drawBeatIcon`, `paintBeatCoverageCard`, `paintZonePillsSection`, and `paintEpistemicAuditSection`.
+2. **Dominant 300px-Legible Masthead (`y=0..176`):** Full-bleed dark navy top bar (`THE WORLD IN ONE DAY` | `33 STORIES • 7 REGIONS • ALL FROM THIS ONE DAY`), giant `59 px` bold navy serif `Friday 27 November 2026` (`scaleX=1.05`, ~85% width), bold crimson 3-story strapline, 7 bold color-coded region pills (`EUROPE 7`, `MIDDLE EAST 4`, `AFRICA 4`, `ASIA 7`, `AMERICAS 6`, `OCEANIA 3`, `WORLD 2`), and a sleek dark navy `UTC` chronology strip (`01:00`–`23:00`).
+3. **3 Hard-News Vivid Hero Illustrations (`250 x 144 px` each):**
+   - `#1 WELLINGTON` (`hero_nz_parliament`): Daylight Wellington hills + Cook Strait + 7-tier Beehive Parliament with NZ flag + 130-seat Hemicycle (`OPP 58 • TOP 7 • GOV 65`, `130 SEATS`, vertical red threshold) + `66 NEEDED` + `OFFICIAL`.
+   - `#2 US EAST` (`hero_storm`): Thunderclouds + slanting rain + forked glowing lightning bolt + steel lattice power pylon with sparking snapped cable + blacked-out East Coast skyline + `70 MPH • 800K OUT` + `REPORTED`.
+   - `#3 NEW YORK` (`hero_wall_st`): Manhattan twilight skyscrapers + neoclassical NYSE pediment & 6 fluted columns + draped US flag + glowing emerald rally curve + `S&P +1.60%` + `OFFICIAL`.
+   - Black Friday `126M [EST]` demoted from hero to Scene `#13` (`FORECAST` + explicit `[EST]` on `126M`, `$12.9B`, `+9.2%`).
+4. **Right Dark Navy `THE DAY IN NUMBERS` Column (`204 x 264 px`):** 6 giant vibrant hard-news figures (`800,000`, `65/130`, `+1.60%`, `+4.2%`, `12,021`, `16`) with self-contained 1-line captions and zero forecasts.
+5. **10 Wide Panoramic Small Scenes (`188 x 52 px`, `2 x 5` Grid):** 5.6x larger artwork area than Rev-3's `42 x 42 px` tiles (`#4` Hormuz tanker/mine, `#5` Gaza Rimal, `#6` Asia rally, `#7` EU summit, `#8` Amazon EU strikes, `#9` DRC Ebola, `#10` UN hunger, `#11` F1 Qatar, `#12` Zelenskyy Kyiv, `#13` Black Friday `[EST]`).
+6. **Lower Row (`y=710..906`) + Crimson `DATE CHECK` (`y=912..970`) + Footer (`y=975..1019`):** Framed 2-column `ALSO ON FRIDAY 27 NOVEMBER` (`#14–#33`, colored region chips, zebra striping), `292 x 152 px` equirectangular world map with 13 numbered color-coded pins (`1–13`, zero overlap), crimson-framed `DATE CHECK` with 5 named pre-Friday exclusions verbatim, and 3-line programmatic footer.
+7. **Zero Self-Contradictions:** Removed morning `~660K` storm estimate (only end-of-day `800,000 [REPORTED]` appears); unified `33 STORIES • 7 REGIONS` across top bar, pills, and footer while retaining 12 internal geographic sub-zones and 10 beats.
+
+### 13.2 Coordinator-Approved Deviations Applied
+
+- **No `italic` field in `FitBoxOptions` / `TextStyle`:** PART 1–3 (`L1–1073`, except PALETTE replacement from `out_ds1.txt` and docblock line 2) kept untouched. Strapline rendered as bold crimson (`weight: 1.65`, `color: PALETTE.crimson`).
+- **Masthead Date Unclipped Rendering:** Switched from `c.fit` (whose `clipRegion(x-1, y-2, w+2, h+4)` flat-shaved top curves of `size=64` strokes on Pass 1) to `c.checked('Friday 27 November 2026', ..., { size: 59, scaleX: 1.05, serif: true })` (explicitly permitted in `prompt_ds6a.txt`), keeping `FitBoxOptions` untouched while preserving full unshaved serif curves and ~85% width.
+- **`drawSmallScene` Signature:** `(surf, kind, x, y, w, h, accent, onCheck?)` targeting `188 x 52 px` panoramic panels.
+- **Region Pills & Copy:** Strictly `7 REGIONS` (`33 STORIES • 7 REGIONS`), zero occurrences of `9 REGIONS` or `~660K`, and 100% ASCII-safe `FONT_GLYPHS` across code and strings.
+
+### 13.3 Compact 33-Story Table (Revision 4)
+
+| # | Slot | Region (`Sub-Zone`) | Beat | Tier | Headline / Report |
+|---:|---|---|---|---|---|
+| 1 | Hero 1 | OCEANIA (`OCEANIA`) | Politics | OFFICIAL | NZ coalition falls one seat short in final count |
+| 2 | Hero 2 | AMERICAS (`N. AMER`) | Disaster | REPORTED | Thanksgiving storm cuts power to 800,000 |
+| 3 | Hero 3 | AMERICAS (`N. AMER`) | Economy | OFFICIAL | Wall St rally caps best week in 19 months |
+| 4 | Scene 4 | MIDDLE EAST (`M. EAST`) | Conflict | CLAIM | Iran claims tanker hit mine in Hormuz |
+| 5 | Scene 5 | MIDDLE EAST (`M. EAST`) | Conflict | REPORTED | Israeli strike hits Gaza Rimal building |
+| 6 | Scene 6 | ASIA (`E. ASIA`) | Economy | OFFICIAL | Asia surges: Kospi +4.3%, CSI 300 +4.2% |
+| 7 | Scene 7 | EUROPE (`W. EUR`) | Politics | OFFICIAL | EU summit ends with no budget deal |
+| 8 | Scene 8 | EUROPE (`W. EUR`) | Trade | CONFIRMED | Amazon strikes hit 20+ nations, 11 German sites |
+| 9 | Scene 9 | AFRICA (`S.S. AFR`) | Health | OFFICIAL | DR Congo Ebola hits 12,021 cases (cumul.) |
+| 10 | Scene 10 | WORLD (`GLOBAL`) | Health | OFFICIAL | UN warns 16 acute hunger zones worsen |
+| 11 | Scene 11 | MIDDLE EAST (`M. EAST`) | Culture | OFFICIAL | F1 Qatar GP: Antonelli fastest in FP1 |
+| 12 | Scene 12 | EUROPE (`E. EUR`) | Diplomacy | CONFIRMED | Zelenskyy slams Trump Putin 'friend' jibe |
+| 13 | Scene 13 | AMERICAS (`N. AMER`) | Economy | FORECAST | Black Friday: 126M shoppers expected [EST] |
+| 14 | Also On | EUROPE (`W. EUR`) | Economy | OFFICIAL | France Q3 GDP cut to -0.2%; recession confirmed |
+| 15 | Also On | EUROPE (`W. EUR`) | Politics | CONFIRMED | Sanchez defies polls in final Spain rallies |
+| 16 | Also On | EUROPE (`W. EUR`) | Climate | OFFICIAL | Dutch seize 26 rare turtles at Schiphol airport |
+| 17 | Also On | EUROPE (`E. EUR`) | Conflict | CONFIRMED | NATO scrambles jets; Latvia fires anti-drone |
+| 18 | Also On | MIDDLE EAST (`M. EAST`) | Conflict | CLAIM | Coalition downs Houthi drone; 11 dead [CLAIM] |
+| 19 | Also On | AFRICA (`N. AFR`) | Health | OFFICIAL | UN: Sudan famine rising; half of shelters shut |
+| 20 | Also On | AFRICA (`N. AFR`) | Diplomacy | OFFICIAL | AU backs Ethiopia Sudan talks; Khartoum balks |
+| 21 | Also On | AFRICA (`S.S. AFR`) | Trade | OFFICIAL | Coca-Cola HBC seals Africa bottler takeover |
+| 22 | Also On | ASIA (`E. ASIA`) | Diplomacy | CONFIRMED | North Korea shuts Swiss office, expels envoy |
+| 23 | Also On | ASIA (`E. ASIA`) | Tech | REPORTED | Restricted Nvidia Blackwell racks in Shanghai |
+| 24 | Also On | ASIA (`SE ASIA`) | Trade | CONFIRMED | ASEAN, CPTPP & EU wrap Hanoi tariff talks |
+| 25 | Also On | ASIA (`SE ASIA`) | Climate | OFFICIAL | Thailand pins Myanmar mines for river arsenic |
+| 26 | Also On | ASIA (`S. ASIA`) | Politics | CONFIRMED | Bangladesh warns Hasina faces arrest Dec 16 |
+| 27 | Also On | ASIA (`S. ASIA`) | Economy | REPORTED | PhonePe restarts $12B-$15B [EST] IPO bid |
+| 28 | Also On | AMERICAS (`N. AMER`) | Tech | REPORTED | Hackers breach US Air Force 'Cloud One' |
+| 29 | Also On | AMERICAS (`LATAM`) | Diplomacy | REPORTED | Reuters: US pressed Venezuela, Iraq to quit OPEC |
+| 30 | Also On | AMERICAS (`LATAM`) | Politics | CLAIM | Costa Rica bars UN envoy Albanese [CLAIM] |
+| 31 | Also On | OCEANIA (`OCEANIA`) | Culture | CONFIRMED | Overton 5-12 bowls Australia out for 108 |
+| 32 | Also On | OCEANIA (`OCEANIA`) | Disaster | OFFICIAL | BoM warns extreme heatwave risk in W. Australia |
+| 33 | Also On | WORLD (`GLOBAL`) | Tech | REPORTED | Microsoft: Storm-0940 uses ARTEX AI attack agents |
+
+### 13.4 Mechanical Verification & Render Proof (Revision 4)
+
+- **Render Pair:** `repo/out1/entry.png` vs `repo/out2/entry.png` -> **`cmp` exit `0` (byte-identical)**
+- **SHA-256:** `588cb3bf86aa4f26ef15a617a68cd4c57a22df4c41f1898e772e0911553448ef`
+- **PNG Format & Size:** `1024 x 1024`, `bit_depth=8`, `color_type=2` (RGB8), valid PNG signature, PIL `verify()` PASS, **`443,310` bytes** (`432.9 KiB`, `<= 1,048,576` bytes)
+- **Programmatic Stdout Audit Line:**
+  ```text
+  sections=6, stories=33, regions=7, subzones=12, scenes=13, beats=10, also_on=20, official=14, confirmed=8, reported=7, forecast=1, claim=3, estimates_labelled=4, clipped=0
+  Regions: EUROPE=7, MIDDLE EAST=4, AFRICA=4, ASIA=7, AMERICAS=6, OCEANIA=3, WORLD=2
+  Beats: Politics=5, Economy=5, Tech=3, Diplomacy=4, Conflict=4, Trade=3, Climate=2, Health=3, Culture=2, Disaster=2
+  ```
+- **Forbidden-String Grep (`DRONES HIT`, `45 DRONES HIT`, `126M SHOP TODAY`, `40 VERIFIED STORIES`, `0 UNVERIFIED`, `~660K`, `9 REGIONS`):** **`0` matches** in `repo/main.ts`.
+- **Unsupported Glyph Check (`[×·‘’“”áéíóúñçüöäß]`):** **`0` matches** in `repo/main.ts`.
+
+### 13.5 Dual-Scale Visual Inspection (`1024 px` + `300 px`)
+
+- **Pass 1 Findings Fixed in Pass 2:**
+  1. Masthead top curves of `Friday 27 November 2026` were shaved by `fitBoxText`'s `y-2` clip -> switched to unclipped `c.checked` (`size=59`, `scaleX=1.05`) with generous air below the gold bar and above the crimson strapline.
+  2. Small-scene 2-line headlines (`#4–#13`) and hero headlines (`H2`, `H3`) had tight descender-to-next-line gaps -> increased card height to `123 px` (preserving `188 x 52 px` art), bumped line-heights to `1.24–1.26`, and refined kicker/headline/summary/credit spacing.
+  3. Numbers-column big numerals sat close to their captions -> widened row spacing to `39.2 px` and lowered captions for crisp separation.
+  4. Minor badge-to-art touches on `#8` (picketers), `#9` (left Ebola virion), `#10` (UN globe), `#13` (shopping bag handles), and `#4` (mine proximity to `CLAIM`) -> repositioned art elements cleanly below/clear of badges.
+  5. Boosted `DATE CHECK` exclusion typography contrast (`8.9 px`, `#0F172A`) and H1 `130`/`SEATS` internal spacing.
+- **Pass 2 Final Visual Verdict:**
+  - **`1024 x 1024 px`:** **PASS** — giant crisp serif date, bold crimson strapline, 7 saturated region pills, clean UTC strip, 3 vivid drawn heroes, glowing 6-figure dark navy Numbers column, 10 clear panoramic scenes, 20-line 2-column `ALSO ON`, 13 zero-overlap numbered world map pins, bold crimson `DATE CHECK` box with all 5 named exclusions, and clean 3-line footer. Zero text collisions, zero missing glyphs, zero artifacts.
+  - **`300 x 300 px` Thumbnail (`repo/out1/entry_300px.png`):** **PASS** — `Friday 27 November 2026`, crimson strapline, 7 colored region pills, all 3 vivid heroes, all 6 giant Numbers-column numerals, and the crimson `DATE CHECK` frame remain unmistakable and sharply hierarchical at 300px width.
+- **Coordinator Handover:** No commit, push, kit bundle/check, duel, or submit performed (left strictly to Muse).

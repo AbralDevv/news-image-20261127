@@ -1,5 +1,5 @@
 /**
- * WORLD NEWS IN ONE DAY — Friday, 27 November 2026 (Revision 3 / v5 — 7-band broadsheet, 40 stories: 3 hero + 14 scene + 12 brief + 11 also-on)
+ * WORLD NEWS IN ONE DAY — Friday, 27 November 2026 (Revision 4 — 6-section broadsheet, 33 stories: 3 hero + 10 scene + 20 also-on)
  * Clean-room deterministic Node 22+ TypeScript broadsheet renderer (stdlib only).
  * Anchor: makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068
  *
@@ -46,26 +46,29 @@ function lerpColor(c0: RgbColor, c1: RgbColor, t: number): RgbColor {
 }
 
 const PALETTE = {
-  paper: parseHex('#F6F3EC'),
-  paperAlt: parseHex('#EFECE4'),
+  paper: parseHex('#F7F3E8'),
+  paperAlt: parseHex('#EFE9DA'),
   card: parseHex('#FFFFFF'),
-  rule: parseHex('#D2CFC6'),
+  rule: parseHex('#D4CFC2'),
   ruleDark: parseHex('#94A3B8'),
-  ink: parseHex('#111827'),
+  ink: parseHex('#0F172A'),
   inkMid: parseHex('#334155'),
-  inkMuted: parseHex('#526071'),
-  navy: parseHex('#0F2942'),
-  navyLight: parseHex('#1E3A5F'),
-  gold: parseHex('#F5D06B'),
+  inkMuted: parseHex('#64748B'),
+  navy: parseHex('#0F2040'),
+  navyLight: parseHex('#16294D'),
+  gold: parseHex('#C9A227'),
   goldMuted: parseHex('#D4A73B'),
+  goldBright: parseHex('#F5D06B'),
   crimson: parseHex('#B91C1C'),
   crimsonBg: parseHex('#FEF2F2'),
   amber: parseHex('#B45309'),
   amberBg: parseHex('#FFFBEB'),
+  teal: parseHex('#0F766E'),
   dateTint: parseHex('#EAF2F6'),
-  mapSea: parseHex('#DCE7F0'),
-  mapLand: parseHex('#C6C0B2'),
-  mapLandStroke: parseHex('#9E9788'),
+  dateBg: parseHex('#FEF7F5'),
+  mapSea: parseHex('#D7E5F0'),
+  mapLand: parseHex('#C7C9B4'),
+  mapLandStroke: parseHex('#8F947E'),
   white: parseHex('#FFFFFF'),
   green: parseHex('#15803D'),
   red: parseHex('#B91C1C'),
@@ -1073,9 +1076,7 @@ function assertTextFits(
 }
 
 // ============================================================================
-
-// ============================================================================
-// PART 4: Friday 27 November 2026 Editorial Desk Catalog (40 Stories / 12 Zones / 10 Beats)
+// PART 4: Friday 27 November 2026 Editorial Desk Catalog (33 Stories / 7 Regions / 12 Zones / 10 Beats)
 // ============================================================================
 
 type GeographicZone =
@@ -1134,10 +1135,11 @@ interface StoryClassification {
 
 interface LeadStorySpec extends StoryClassification {
   readonly id: string;
-  readonly artwork: 'hero_black_friday' | 'hero_st_petersburg' | 'hero_un_hunger';
+  readonly artwork: 'hero_nz_parliament' | 'hero_storm' | 'hero_wall_st';
   readonly headline: string;
   readonly deck: string;
   readonly credit: string;
+  readonly pin: readonly [number, number];
 }
 
 interface IllustratedReportSpec extends StoryClassification {
@@ -1146,16 +1148,10 @@ interface IllustratedReportSpec extends StoryClassification {
   readonly headline: string;
   readonly summary: string;
   readonly credit: string;
+  readonly pin: readonly [number, number];
 }
 
-interface WireDeskItem extends StoryClassification {
-  readonly id: string;
-  readonly headline: string;
-  readonly summary: string;
-  readonly credit: string;
-}
-
-interface DigestLineSpec extends StoryClassification {
+interface AlsoOnSpec extends StoryClassification {
   readonly id: string;
   readonly line: string;
   readonly credit: string;
@@ -1165,12 +1161,6 @@ interface ChronologyStop {
   readonly utc: string;
   readonly caption: string;
   readonly zone: GeographicZone;
-}
-
-interface DeskDataCard {
-  readonly heading: string;
-  readonly rowA: string;
-  readonly rowB: string;
 }
 
 const ZONE_SEQUENCE: readonly GeographicZone[] = [
@@ -1203,6 +1193,33 @@ const ZONE_REGISTRY: Record<GeographicZone, ZoneDescriptor> = {
   GLOBAL: { code: 'GLOBAL', color: parseHex('#374151'), lon: -33.4, lat: -26.6 },
 };
 
+type RegionPillKey = 'EUROPE' | 'MIDDLE EAST' | 'AFRICA' | 'ASIA' | 'AMERICAS' | 'OCEANIA' | 'WORLD';
+
+interface RegionDescriptor {
+  readonly key: RegionPillKey;
+  readonly chip: string;
+  readonly color: RgbColor;
+  readonly zones: readonly GeographicZone[];
+}
+
+const REGION_SEQUENCE: readonly RegionPillKey[] = ['EUROPE', 'MIDDLE EAST', 'AFRICA', 'ASIA', 'AMERICAS', 'OCEANIA', 'WORLD'];
+
+const REGION_REGISTRY: Record<RegionPillKey, RegionDescriptor> = {
+  EUROPE: { key: 'EUROPE', chip: 'EUR', color: parseHex('#1E3A8A'), zones: ['W. EUR', 'E. EUR'] },
+  'MIDDLE EAST': { key: 'MIDDLE EAST', chip: 'M.E', color: parseHex('#B91C1C'), zones: ['M. EAST'] },
+  AFRICA: { key: 'AFRICA', chip: 'AFR', color: parseHex('#15803D'), zones: ['S.S. AFR', 'N. AFR'] },
+  ASIA: { key: 'ASIA', chip: 'ASIA', color: parseHex('#C2410C'), zones: ['E. ASIA', 'SE ASIA', 'S. ASIA'] },
+  AMERICAS: { key: 'AMERICAS', chip: 'AMER', color: parseHex('#6D28D9'), zones: ['N. AMER', 'LATAM'] },
+  OCEANIA: { key: 'OCEANIA', chip: 'OCE', color: parseHex('#0F766E'), zones: ['OCEANIA'] },
+  WORLD: { key: 'WORLD', chip: 'WLD', color: parseHex('#374151'), zones: ['GLOBAL'] },
+};
+
+const ZONE_TO_REGION: Record<GeographicZone, RegionPillKey> = {
+  'N. AMER': 'AMERICAS', 'W. EUR': 'EUROPE', 'E. EUR': 'EUROPE', 'M. EAST': 'MIDDLE EAST',
+  'E. ASIA': 'ASIA', 'SE ASIA': 'ASIA', 'S. ASIA': 'ASIA', 'S.S. AFR': 'AFRICA',
+  'N. AFR': 'AFRICA', LATAM: 'AMERICAS', OCEANIA: 'OCEANIA', GLOBAL: 'WORLD',
+};
+
 const BEAT_SEQUENCE: readonly BeatKey[] = [
   'Politics',
   'Economy',
@@ -1229,428 +1246,351 @@ const BEAT_REGISTRY: Record<BeatKey, BeatDescriptor> = {
   Disaster: { key: 'Disaster', label: 'Disaster', color: parseHex('#C2410C') },
 };
 
-// Band 2: Six key Friday 27 Nov figures ([EST] explicit on pre-day forecasts).
+// Numbers column: Six key Friday 27 Nov hard-news figures (zero forecasts).
 const HEADLINE_METRICS: readonly KeyMetricCard[] = [
-  { numeral: '126M', heading: 'SHOPPERS [EST]', caption: 'NRF Fri forecast (US)', accentHex: '#1D4ED8' },
-  { numeral: '$12.9B', heading: 'ONLINE [EST]', caption: 'Adobe +9.2% [EST]', accentHex: '#047857' },
-  { numeral: '45', heading: 'DRONES DOWN', caption: 'Leningrad; Pulkovo halt', accentHex: '#B91C1C' },
-  { numeral: '+4.3%', heading: 'KOSPI SURGE', caption: 'Nikkei +2.1% (58,711)', accentHex: '#9333EA' },
-  { numeral: '65/130', heading: 'NZ FINAL VOTE', caption: '1 seat short (NZ EC)', accentHex: '#0369A1' },
-  { numeral: '16', heading: 'HUNGER ZONES', caption: 'UN FAO/WFP Fri alert', accentHex: '#C2410C' },
+  { numeral: '800,000', heading: 'US EAST STORM OUTAGES', caption: 'US East storm power outages', accentHex: '#FB7185' },
+  { numeral: '65/130', heading: 'NZ COALITION SEATS', caption: 'NZ coalition seats (66 needed)', accentHex: '#60A5FA' },
+  { numeral: '+1.60%', heading: 'S&P 500 CLOSE', caption: 'S&P 500 close at 7,297.49', accentHex: '#4ADE80' },
+  { numeral: '+4.2%', heading: 'CHINA CSI 300', caption: 'China CSI 300; Kospi +4.3%', accentHex: '#F5D06B' },
+  { numeral: '12,021', heading: 'DR CONGO EBOLA CASES', caption: 'DR Congo Ebola cases (cumul.)', accentHex: '#F97316' },
+  { numeral: '16', heading: 'UN HUNGER HOTSPOTS', caption: 'UN acute hunger hotspots', accentHex: '#FBBF24' },
 ];
 
 // Band 3: Three lead triptych stories (H1-H3).
 const LEAD_TRIPTYCH: readonly LeadStorySpec[] = [
   {
     id: 'H1',
-    zone: 'N. AMER',
-    beat: 'Economy',
-    tier: 'FORECAST',
-    artwork: 'hero_black_friday',
-    headline: 'BLACK FRIDAY: 126M EXPECTED [EST]',
-    deck: 'Pre-day forecasts: NRF projects 126M [EST]; Adobe $12.9B online (+9.2%) [EST].',
-    credit: 'NRF, Adobe pre-day forecasts (Fri 27 Nov)',
+    zone: 'OCEANIA',
+    beat: 'Politics',
+    tier: 'OFFICIAL',
+    artwork: 'hero_nz_parliament',
+    headline: 'NZ coalition falls one seat short in final count',
+    deck: "Special votes leave National, ACT and NZ First at 65 of 130 seats; Opportunity Party's 7 MPs hold balance.",
+    credit: 'Electoral Commission • ABC • Reuters',
+    pin: [169, -41],
   },
   {
     id: 'H2',
-    zone: 'E. EUR',
-    beat: 'Conflict',
-    tier: 'CONFIRMED',
-    artwork: 'hero_st_petersburg',
-    headline: '45 DRONES DOWN OVER LENINGRAD',
-    deck: '45 intercepted near St. Petersburg; Pulkovo halted; Tula plant fire reported.',
-    credit: 'Meduza, RBC-UA, Kyiv Post (27 Nov)',
+    zone: 'N. AMER',
+    beat: 'Disaster',
+    tier: 'REPORTED',
+    artwork: 'hero_storm',
+    headline: 'Thanksgiving storm cuts power to 800,000',
+    deck: 'Winds to 70 mph sweep East Coast on Friday; 1,700 flights delayed and 400 cancelled in holiday travel.',
+    credit: 'PowerOutage.us • Reuters • WaPo',
+    pin: [-69, 44],
   },
   {
     id: 'H3',
-    zone: 'GLOBAL',
-    beat: 'Health',
-    tier: 'OFFICIAL',
-    artwork: 'hero_un_hunger',
-    headline: 'UN: 16 HUNGER HOTSPOTS WORSEN',
-    deck: 'FAO/WFP Fri alert: Sudan, Yemen, Nigeria worst hit as aid drops.',
-    credit: 'UN FAO/WFP, Reuters (27 Nov)',
-  },
-];
-
-// Band 4: Fourteen illustrated reports spanning all 12 zones and 10 beats (G1-G14).
-const SCENE_REPORTS: readonly IllustratedReportSpec[] = [
-  {
-    id: 'G1',
-    zone: 'N. AMER',
-    beat: 'Tech',
-    tier: 'REPORTED',
-    artwork: 'cloud_breach',
-    headline: "Hackers breach US Air Force 'Cloud One'",
-    summary: 'Reuters: control plane hit; migrations paused',
-    credit: 'Reuters Exclusive (27 Nov)',
-  },
-  {
-    id: 'G2',
-    zone: 'W. EUR',
-    beat: 'Trade',
-    tier: 'CONFIRMED',
-    artwork: 'amazon_strike',
-    headline: 'Amazon strikes hit 11 German sites, 20+ nations',
-    summary: 'ver.di Black Friday walkouts press pay pact',
-    credit: 'UNI Global, ver.di, AA (27 Nov)',
-  },
-  {
-    id: 'G3',
-    zone: 'W. EUR',
-    beat: 'Climate',
-    tier: 'OFFICIAL',
-    artwork: 'schiphol_turtles',
-    headline: 'Dutch seize 26 rare turtles at Schiphol',
-    summary: 'NVWA Fri: Vallarta mud turtles ex-Mexico',
-    credit: 'Reuters, NVWA (27 Nov)',
-  },
-  {
-    id: 'G4',
-    zone: 'E. EUR',
-    beat: 'Conflict',
-    tier: 'CONFIRMED',
-    artwork: 'baltic_drones',
-    headline: 'NATO scrambles jets; Latvia fires anti-drone',
-    summary: 'Estonia 6-county UAV alert; AWACS patrol',
-    credit: 'AA, ERR (27 Nov)',
-  },
-  {
-    id: 'G5',
-    zone: 'M. EAST',
-    beat: 'Conflict',
-    tier: 'CLAIM',
-    artwork: 'gulf_missiles',
-    headline: 'Coalition downs Houthi drone; Houthis cite 11 dead',
-    summary: 'Al-Turba Yemen strike disputed; Riyadh threat',
-    credit: 'AP, Coalition, ToI (27 Nov)',
-  },
-  {
-    id: 'G6',
-    zone: 'M. EAST',
-    beat: 'Culture',
-    tier: 'OFFICIAL',
-    artwork: 'f1_qatar',
-    headline: 'F1 Qatar GP opens; Antonelli tops FP1',
-    summary: 'Fri practice at Lusail; penultimate round',
-    credit: 'Formula1.com, The Race (27 Nov)',
-  },
-  {
-    id: 'G7',
-    zone: 'E. ASIA',
-    beat: 'Economy',
-    tier: 'OFFICIAL',
-    artwork: 'asia_rally',
-    headline: "Kospi +4.3%, Nikkei +2.1% in 'Green Friday'",
-    summary: 'Nikkei 58,711; Shanghai +3.7% on Beijing aid',
-    credit: 'AP, Bloomberg (27 Nov)',
-  },
-  {
-    id: 'G8',
-    zone: 'E. ASIA',
-    beat: 'Tech',
-    tier: 'REPORTED',
-    artwork: 'nvidia_chips',
-    headline: 'Restricted Nvidia Blackwell racks found in Shanghai',
-    summary: 'Bloomberg Fri: GB300 servers traced via loans',
-    credit: 'Bloomberg (27 Nov)',
-  },
-  {
-    id: 'G9',
-    zone: 'SE ASIA',
-    beat: 'Trade',
-    tier: 'CONFIRMED',
-    artwork: 'hanoi_trade',
-    headline: 'ASEAN, CPTPP & EU wrap Hanoi tariff talks',
-    summary: 'Trade blocs close Fri talks after US tariff threat',
-    credit: 'VietnamPlus, Reuters (27 Nov)',
-  },
-  {
-    id: 'G10',
-    zone: 'S. ASIA',
-    beat: 'Politics',
-    tier: 'CONFIRMED',
-    artwork: 'bangladesh_hasina',
-    headline: 'Bangladesh warns Hasina faces arrest Dec 16',
-    summary: 'Dhaka rejects return bid; protests spark clashes',
-    credit: 'Al Jazeera, Guardian (27 Nov)',
-  },
-  {
-    id: 'G11',
-    zone: 'S.S. AFR',
-    beat: 'Health',
-    tier: 'OFFICIAL',
-    artwork: 'drc_ebola',
-    headline: 'DR Congo Ebola outbreak tops 12,021 cases',
-    summary: '5,904 dead in Bundibugyo surge; conflict slows aid',
-    credit: 'CBC, NPR, AA (27 Nov)',
-  },
-  {
-    id: 'G12',
-    zone: 'N. AFR',
-    beat: 'Health',
-    tier: 'OFFICIAL',
-    artwork: 'sudan_famine',
-    headline: 'UN: Sudan famine rising; half shelters shut',
-    summary: 'Aid cuts hit 14 crisis states amid civil war',
-    credit: 'UN, Al-Monitor (27 Nov)',
-  },
-  {
-    id: 'G13',
-    zone: 'LATAM',
-    beat: 'Diplomacy',
-    tier: 'REPORTED',
-    artwork: 'opec_pressure',
-    headline: 'Reuters: US pressed Venezuela, Iraq to quit OPEC',
-    summary: 'Blocked Caracas 2.8M-euro dues; Saudi stepped in',
-    credit: 'Reuters Exclusive (27 Nov)',
-  },
-  {
-    id: 'G14',
-    zone: 'OCEANIA',
-    beat: 'Disaster',
-    tier: 'OFFICIAL',
-    artwork: 'heatwave',
-    headline: 'BoM warns of extreme heatwave risk in W. Australia',
-    summary: 'Severe summer heat alerts for WA, Perth (El Nino)',
-    credit: 'BoM Australia (27 Nov)',
-  },
-];
-
-// Band 5R-B: Twelve featured wire brief cards (6 rows x 2 cols, 302x37px).
-const DESK_BRIEFS: readonly WireDeskItem[] = [
-  {
-    id: 'G19',
-    zone: 'W. EUR',
-    beat: 'Economy',
-    tier: 'OFFICIAL',
-    headline: 'France Q3 GDP cut to -0.2%; recession confirmed',
-    summary: 'INSEE Fri revision downgrades flash -0.1%',
-    credit: 'INSEE, Guardian (27 Nov)',
-  },
-  {
-    id: 'G22',
-    zone: 'E. EUR',
-    beat: 'Diplomacy',
-    tier: 'CONFIRMED',
-    headline: "Zelenskyy slams Trump calling Putin 'friend'",
-    summary: 'BBC Kyiv interview warns of missile delays',
-    credit: 'BBC, AP (27 Nov)',
-  },
-  {
-    id: 'G24',
-    zone: 'M. EAST',
-    beat: 'Conflict',
-    tier: 'REPORTED',
-    headline: 'Israeli strike hits Gaza City Rimal building',
-    summary: 'Fri blast wounds civilians; Hamas disputes claim',
-    credit: 'AA, MEE (27 Nov)',
-  },
-  {
-    id: 'G25',
-    zone: 'E. ASIA',
-    beat: 'Diplomacy',
-    tier: 'CONFIRMED',
-    headline: 'North Korea shuts Swiss office, expels envoy',
-    summary: 'AP Fri: Pyongyang gives Astier 48h over sanctions',
-    credit: 'AP, WaPo (27 Nov)',
-  },
-  {
-    id: 'G27',
-    zone: 'SE ASIA',
-    beat: 'Climate',
-    tier: 'OFFICIAL',
-    headline: 'Thailand pins Myanmar mines for river poison',
-    summary: 'Arsenic over limits in Kok, Sai border rivers',
-    credit: 'Reuters, The Hindu (27 Nov)',
-  },
-  {
-    id: 'G28',
-    zone: 'S. ASIA',
-    beat: 'Economy',
-    tier: 'REPORTED',
-    headline: 'PhonePe restarts $12B-$15B [EST] IPO bid',
-    summary: 'Reuters: Walmart-backed fintech eyes early-2027',
-    credit: 'Reuters, Fin. Express (27 Nov)',
-  },
-  {
-    id: 'G31',
-    zone: 'S.S. AFR',
-    beat: 'Trade',
-    tier: 'OFFICIAL',
-    headline: 'Coca-Cola HBC seals Africa bottler takeover',
-    summary: 'Closes controlling stake in Coca-Cola Bev. Africa',
-    credit: 'BusinessWire, Reuters (27 Nov)',
-  },
-  {
-    id: 'G32',
-    zone: 'N. AFR',
-    beat: 'Diplomacy',
-    tier: 'OFFICIAL',
-    headline: 'AU backs Ethiopia Sudan talks; Khartoum balks',
-    summary: 'AU chief welcomes bid; army rejects neutrality',
-    credit: 'Sudan Tribune, AU (27 Nov)',
-  },
-  {
-    id: 'G33',
-    zone: 'LATAM',
-    beat: 'Politics',
-    tier: 'CLAIM',
-    headline: 'Costa Rica bars UN envoy Francesca Albanese',
-    summary: 'Cites security alert; court stays deportation Fri',
-    credit: 'Al-Monitor, AA (27 Nov)',
-  },
-  {
-    id: 'G34',
-    zone: 'OCEANIA',
-    beat: 'Politics',
-    tier: 'OFFICIAL',
-    headline: 'New Zealand coalition falls 1 seat short',
-    summary: 'Final EC tally 65/130; TOP (7) holds balance',
-    credit: 'Guardian, NZ EC (27 Nov)',
-  },
-  {
-    id: 'G35',
-    zone: 'OCEANIA',
-    beat: 'Culture',
-    tier: 'CONFIRMED',
-    headline: 'Overton 5-12 bowls Australia out for 108',
-    summary: 'England wins 3rd T20 at Gabba for 2-1 lead',
-    credit: 'Sky Sports, Guardian (27 Nov)',
-  },
-  {
-    id: 'G37',
-    zone: 'GLOBAL',
-    beat: 'Trade',
-    tier: 'CLAIM',
-    headline: 'IRGC claims tanker hit mine in Strait of Hormuz',
-    summary: '2nd tanker turns back; Brent ~$97 on supply fears',
-    credit: 'IRGC, JPost, UKMTO (27 Nov)',
-  },
-];
-
-// Band 5R-C: Eleven compact single-line reports under "ALSO ON FRIDAY 27 NOVEMBER".
-const DIGEST_LINES: readonly DigestLineSpec[] = [
-  {
-    id: 'G15',
     zone: 'N. AMER',
     beat: 'Economy',
     tier: 'OFFICIAL',
-    line: 'Wall St reopens: S&P fut +1.8%, Nasdaq fut +2%; closes 1pm ET',
-    credit: 'AP, Bloomberg (27 Nov)',
-  },
-  {
-    id: 'G16',
-    zone: 'N. AMER',
-    beat: 'Politics',
-    tier: 'REPORTED',
-    line: 'US Republicans rethink broad global tariffs on cost backlash (AP)',
-    credit: 'AP, BNN Bloomberg (27 Nov)',
-  },
-  {
-    id: 'G17',
-    zone: 'N. AMER',
-    beat: 'Disaster',
-    tier: 'CONFIRMED',
-    line: '~660K [EST] remain dark Fri AM in US East recovery after Thu storm',
-    credit: 'WaPo, PowerOutage.us (27 Nov)',
-  },
-  {
-    id: 'G18',
-    zone: 'N. AMER',
-    beat: 'Culture',
-    tier: 'OFFICIAL',
-    line: 'NFL Black Friday: Broncos visit Steelers on Prime; NBA Fri slate',
-    credit: 'Fox Sports, NFL (27 Nov)',
-  },
-  {
-    id: 'G20',
-    zone: 'W. EUR',
-    beat: 'Politics',
-    tier: 'CONFIRMED',
-    line: 'Sanchez defies polls in final Spain rallies before Sun 29 Nov vote',
-    credit: 'Reuters (27 Nov)',
-  },
-  {
-    id: 'G21',
-    zone: 'W. EUR',
-    beat: 'Tech',
-    tier: 'REPORTED',
-    line: 'Tesla moves to buy German robot-parts firm EMAG in antitrust filing',
-    credit: 'Reuters (27 Nov)',
-  },
-  {
-    id: 'G23',
-    zone: 'M. EAST',
-    beat: 'Diplomacy',
-    tier: 'CONFIRMED',
-    line: 'Saudi, Turkey & Pakistan hold Islamabad Mecca Defense Pact talks',
-    credit: 'WaPo, AA (27 Nov)',
-  },
-  {
-    id: 'G26',
-    zone: 'SE ASIA',
-    beat: 'Tech',
-    tier: 'REPORTED',
-    line: 'Nvidia freezes AI server orders to Malaysia, SG, Thai & ID (US rules)',
-    credit: 'Malay Mail, TechNode (27 Nov)',
-  },
-  {
-    id: 'G29',
-    zone: 'S. ASIA',
-    beat: 'Climate',
-    tier: 'OFFICIAL',
-    line: 'Delhi widens chest clinics as very poor smog lingers Fri over capital',
-    credit: 'New Indian Express (27 Nov)',
-  },
-  {
-    id: 'G30',
-    zone: 'S.S. AFR',
-    beat: 'Politics',
-    tier: 'OFFICIAL',
-    line: 'Kenya High Court jails ex-governor Obado 25 years in 2018 murder case',
-    credit: 'Nairobi Law Monthly (27 Nov)',
-  },
-  {
-    id: 'G36',
-    zone: 'GLOBAL',
-    beat: 'Tech',
-    tier: 'REPORTED',
-    line: 'Microsoft: state hackers (Storm-0940) wield ARTEX AI attack agents',
-    credit: 'Microsoft Threat Intel (27 Nov)',
+    artwork: 'hero_wall_st',
+    headline: 'Wall St rally caps best week in 19 months',
+    deck: 'S&P 500 rises +1.60% to 7,297.49 and Nasdaq jumps +2.31% in shortened Friday trading on tech rebound.',
+    credit: 'NYSE close • CNBC • Quartz',
+    pin: [-79, 30],
   },
 ];
 
 // Band 6: Six chronological Friday UTC anchors.
 const UTC_CHRONOLOGY: readonly ChronologyStop[] = [
-  { utc: '01:30*', caption: 'NZ 65/130 tally', zone: 'OCEANIA' },
-  { utc: '04:00*', caption: '45 downed (Leningrad)', zone: 'E. EUR' },
-  { utc: '06:00', caption: 'Nikkei +2.1% close', zone: 'E. ASIA' },
+  { utc: '01:00', caption: 'NZ final count', zone: 'OCEANIA' },
+  { utc: '06:00', caption: 'Nikkei +2.11%', zone: 'E. ASIA' },
   { utc: '09:30*', caption: 'Amazon EU strikes', zone: 'W. EUR' },
   { utc: '12:30*', caption: 'Eng tops Aus T20', zone: 'OCEANIA' },
-  { utc: '18:00', caption: 'NYSE 1pm ET close', zone: 'N. AMER' },
+  { utc: '18:00', caption: 'S&P 500 +1.60%', zone: 'N. AMER' },
+  { utc: '23:00', caption: 'Spain rallies end', zone: 'W. EUR' },
 ];
 
-// Band 5L-D: Three compact Friday data cards (Markets, Weather & Energy, Global Snapshot).
-const DESK_DATA_CARDS: readonly DeskDataCard[] = [
+// ============================================================================
+// PART 4 (cont.): Ten illustrated scene reports (S4-S13) — 12 zones / 10 beats
+// ============================================================================
+
+const SCENE_REPORTS: readonly IllustratedReportSpec[] = [
   {
-    heading: 'MARKETS (FRI 27 NOV)',
-    rowA: 'Nikkei +2.1% (58,711) • Kospi +4.3% • Shanghai +3.7%',
-    rowB: 'S&P fut +1.8% • Nasdaq fut +2% • Gold fut >$3,660 • Brent ~$97',
+    id: 'S4',
+    zone: 'M. EAST',
+    beat: 'Conflict',
+    tier: 'CLAIM',
+    artwork: 'scene_hormuz_tanker',
+    headline: 'Iran claims tanker hit mine in Hormuz',
+    summary: 'IRGC cites unauthorised route [CLAIM]; unverified; Brent ~$97.',
+    credit: 'IRGC • AP • The Hill',
+    pin: [61, 26],
   },
   {
-    heading: 'WEATHER & ENERGY',
-    rowA: 'W. Australia: BoM extreme heatwave alerts (El Nino)',
-    rowB: 'US East: ~660K [EST] Fri AM outages • Delhi smog clinics',
+    id: 'S5',
+    zone: 'M. EAST',
+    beat: 'Conflict',
+    tier: 'REPORTED',
+    artwork: 'scene_gaza_rimal',
+    headline: 'Israeli strike hits Gaza Rimal building',
+    summary: 'Friday blast wounds civilians; Hamas disputes military claim.',
+    credit: 'AA • MEE (27 Nov)',
+    pin: [34, 31],
   },
   {
-    heading: 'GLOBAL SNAPSHOT',
-    rowA: 'Black Fri [EST]: 126M (NRF) • $12.9B [EST] (Adobe)',
-    rowB: 'UN: 16 hunger zones • DRC Ebola 12,021 • Hormuz [CLAIM]',
+    id: 'S6',
+    zone: 'E. ASIA',
+    beat: 'Economy',
+    tier: 'OFFICIAL',
+    artwork: 'scene_asia_rally',
+    headline: 'Asia surges: Kospi +4.3%, CSI 300 +4.2%',
+    summary: 'Nikkei +2.11% (58,711), Shanghai +3.7%; best China day in 2 yrs.',
+    credit: 'AP • Reuters • Bloomberg',
+    pin: [132, 34],
+  },
+  {
+    id: 'S7',
+    zone: 'W. EUR',
+    beat: 'Politics',
+    tier: 'OFFICIAL',
+    artwork: 'scene_eu_summit',
+    headline: 'EU summit ends with no budget deal',
+    summary: '24 states back €45bn Ukraine loan for 2027 as budget talks stall.',
+    credit: 'EU Council • AP • Reuters',
+    pin: [-4, 54],
+  },
+  {
+    id: 'S8',
+    zone: 'W. EUR',
+    beat: 'Trade',
+    tier: 'CONFIRMED',
+    artwork: 'scene_amazon_strikes',
+    headline: 'Amazon strikes hit 20+ nations, 11 German sites',
+    summary: 'ver.di Black Friday walkouts press collective pay pact.',
+    credit: 'UNI Global • ver.di • AA',
+    pin: [13, 56],
+  },
+  {
+    id: 'S9',
+    zone: 'S.S. AFR',
+    beat: 'Health',
+    tier: 'OFFICIAL',
+    artwork: 'scene_drc_ebola',
+    headline: 'DR Congo Ebola hits 12,021 cases (cumul.)',
+    summary: '5,904 dead in Bundibugyo surge (cumulative); fighting slows aid.',
+    credit: 'DRC Health Min. • NPR • CBC',
+    pin: [24, -4],
+  },
+  {
+    id: 'S10',
+    zone: 'GLOBAL',
+    beat: 'Health',
+    tier: 'OFFICIAL',
+    artwork: 'scene_un_hunger',
+    headline: 'UN warns 16 acute hunger zones worsen',
+    summary: 'FAO/WFP Friday alert flags Yemen, Nigeria, Sudan as aid drops.',
+    credit: 'UN FAO/WFP • Reuters',
+    pin: [7, 41],
+  },
+  {
+    id: 'S11',
+    zone: 'M. EAST',
+    beat: 'Culture',
+    tier: 'OFFICIAL',
+    artwork: 'scene_f1_qatar',
+    headline: 'F1 Qatar GP: Antonelli fastest in FP1',
+    summary: 'Mercedes rookie tops Friday Lusail practice in penultimate round.',
+    credit: 'Formula 1 • Sky Sports',
+    pin: [49, 13],
+  },
+  {
+    id: 'S12',
+    zone: 'E. EUR',
+    beat: 'Diplomacy',
+    tier: 'CONFIRMED',
+    artwork: 'scene_zelenskyy_kyiv',
+    headline: "Zelenskyy slams Trump Putin 'friend' jibe",
+    summary: 'BBC Kyiv interview warns of missile delays, urges firmer line.',
+    credit: 'BBC • AP (27 Nov)',
+    pin: [33, 52],
+  },
+  {
+    id: 'S13',
+    zone: 'N. AMER',
+    beat: 'Economy',
+    tier: 'FORECAST',
+    artwork: 'scene_black_friday',
+    headline: 'Black Friday: 126M shoppers expected [EST]',
+    summary: 'NRF projects 126M [EST]; Adobe sees $12.9B online (+9.2%) [EST].',
+    credit: 'NRF • Adobe [EST]',
+    pin: [-101, 41],
   },
 ];
 
-// Band 5L-C: Five named pre-Friday exclusions enforced by the single-day date gate.
+// ============================================================================
+// PART 4 (cont.): Twenty "ALSO ON FRIDAY 27 NOVEMBER" single-line stories (A14-A33)
+// ============================================================================
+
+const ALSO_ON_STORIES: readonly AlsoOnSpec[] = [
+  {
+    id: 'A14',
+    zone: 'W. EUR',
+    beat: 'Economy',
+    tier: 'OFFICIAL',
+    line: 'France Q3 GDP cut to -0.2%; recession confirmed',
+    credit: 'INSEE, Guardian',
+  },
+  {
+    id: 'A15',
+    zone: 'W. EUR',
+    beat: 'Politics',
+    tier: 'CONFIRMED',
+    line: 'Sanchez defies polls in final Spain rallies',
+    credit: 'Reuters',
+  },
+  {
+    id: 'A16',
+    zone: 'W. EUR',
+    beat: 'Climate',
+    tier: 'OFFICIAL',
+    line: 'Dutch seize 26 rare turtles at Schiphol airport',
+    credit: 'Reuters, NVWA',
+  },
+  {
+    id: 'A17',
+    zone: 'E. EUR',
+    beat: 'Conflict',
+    tier: 'CONFIRMED',
+    line: 'NATO scrambles jets; Latvia fires anti-drone',
+    credit: 'AA, ERR',
+  },
+  {
+    id: 'A18',
+    zone: 'M. EAST',
+    beat: 'Conflict',
+    tier: 'CLAIM',
+    line: 'Coalition downs Houthi drone; 11 dead [CLAIM]',
+    credit: 'AP, Coalition',
+  },
+  {
+    id: 'A19',
+    zone: 'N. AFR',
+    beat: 'Health',
+    tier: 'OFFICIAL',
+    line: 'UN: Sudan famine rising; half of shelters shut',
+    credit: 'UN, Al-Monitor',
+  },
+  {
+    id: 'A20',
+    zone: 'N. AFR',
+    beat: 'Diplomacy',
+    tier: 'OFFICIAL',
+    line: 'AU backs Ethiopia Sudan talks; Khartoum balks',
+    credit: 'Sudan Tribune, AU',
+  },
+  {
+    id: 'A21',
+    zone: 'S.S. AFR',
+    beat: 'Trade',
+    tier: 'OFFICIAL',
+    line: 'Coca-Cola HBC seals Africa bottler takeover',
+    credit: 'BusinessWire, Reuters',
+  },
+  {
+    id: 'A22',
+    zone: 'E. ASIA',
+    beat: 'Diplomacy',
+    tier: 'CONFIRMED',
+    line: 'North Korea shuts Swiss office, expels envoy',
+    credit: 'AP, WaPo',
+  },
+  {
+    id: 'A23',
+    zone: 'E. ASIA',
+    beat: 'Tech',
+    tier: 'REPORTED',
+    line: 'Restricted Nvidia Blackwell racks in Shanghai',
+    credit: 'Bloomberg',
+  },
+  {
+    id: 'A24',
+    zone: 'SE ASIA',
+    beat: 'Trade',
+    tier: 'CONFIRMED',
+    line: 'ASEAN, CPTPP & EU wrap Hanoi tariff talks',
+    credit: 'VietnamPlus, Reuters',
+  },
+  {
+    id: 'A25',
+    zone: 'SE ASIA',
+    beat: 'Climate',
+    tier: 'OFFICIAL',
+    line: 'Thailand pins Myanmar mines for river arsenic',
+    credit: 'Reuters, The Hindu',
+  },
+  {
+    id: 'A26',
+    zone: 'S. ASIA',
+    beat: 'Politics',
+    tier: 'CONFIRMED',
+    line: 'Bangladesh warns Hasina faces arrest Dec 16',
+    credit: 'Al Jazeera, Guardian',
+  },
+  {
+    id: 'A27',
+    zone: 'S. ASIA',
+    beat: 'Economy',
+    tier: 'REPORTED',
+    line: 'PhonePe restarts $12B-$15B [EST] IPO bid',
+    credit: 'Reuters, Fin. Express',
+  },
+  {
+    id: 'A28',
+    zone: 'N. AMER',
+    beat: 'Tech',
+    tier: 'REPORTED',
+    line: "Hackers breach US Air Force 'Cloud One'",
+    credit: 'Reuters Exclusive',
+  },
+  {
+    id: 'A29',
+    zone: 'LATAM',
+    beat: 'Diplomacy',
+    tier: 'REPORTED',
+    line: 'Reuters: US pressed Venezuela, Iraq to quit OPEC',
+    credit: 'Reuters Exclusive',
+  },
+  {
+    id: 'A30',
+    zone: 'LATAM',
+    beat: 'Politics',
+    tier: 'CLAIM',
+    line: 'Costa Rica bars UN envoy Albanese [CLAIM]',
+    credit: 'Al-Monitor, AA',
+  },
+  {
+    id: 'A31',
+    zone: 'OCEANIA',
+    beat: 'Culture',
+    tier: 'CONFIRMED',
+    line: 'Overton 5-12 bowls Australia out for 108',
+    credit: 'Sky Sports, Guardian',
+  },
+  {
+    id: 'A32',
+    zone: 'OCEANIA',
+    beat: 'Disaster',
+    tier: 'OFFICIAL',
+    line: 'BoM warns extreme heatwave risk in W. Australia',
+    credit: 'BoM Australia',
+  },
+  {
+    id: 'A33',
+    zone: 'GLOBAL',
+    beat: 'Tech',
+    tier: 'REPORTED',
+    line: 'Microsoft: Storm-0940 uses ARTEX AI attack agents',
+    credit: 'Microsoft Threat Intel',
+  },
+];
+
+// ============================================================================
+// PART 4 (cont.): Five named pre-Friday exclusions enforced by the date gate
+// ============================================================================
+
 const PRE_FRIDAY_EXCLUSIONS: readonly string[] = [
   'Kuwait strike, 2 killed (Thu 26 Nov)',
   'Gaza strikes, 10 killed (Thu 26 Nov)',
@@ -1659,8 +1599,11 @@ const PRE_FRIDAY_EXCLUSIONS: readonly string[] = [
   'Savasleyka airbase strike (Tue 25 Nov)',
 ];
 
-// Five distinct estimate/forecast figures audited for explicit [EST] labelling across bands.
-const AUDITED_ESTIMATE_TOKENS: readonly string[] = ['126M', '$12.9B', '+9.2%', '~660K', '$12B-$15B'];
+// ============================================================================
+// PART 4 (cont.): Four distinct estimate/forecast figures audited for [EST]
+// ============================================================================
+
+const AUDITED_ESTIMATE_TOKENS: readonly string[] = ['126M', '$12.9B', '+9.2%', '$12B-$15B'];
 
 const WORLD_LANDMASSES: readonly (readonly Vec2[])[] = [
   [[-166, 65], [-140, 70], [-115, 69], [-85, 63], [-60, 52], [-66, 42], [-81, 25], [-90, 20], [-84, 9], [-92, 14], [-106, 20], [-117, 32], [-125, 49], [-145, 60]],
@@ -1679,555 +1622,1340 @@ const WORLD_LANDMASSES: readonly (readonly Vec2[])[] = [
   [[172, -35], [178, -38], [172, -44], [167, -46], [171, -40]],
 ];
 
-
 // ============================================================================
-// PART 5: Three BIG Hero Scenes + 14 Small Scenes (Revision v3)
+// PART 5: Three BIG Hero Scenes (Revision v4) + Ten Panoramic Scenes
 // ============================================================================
-
-function drawBeatIcon(surf: RasterSurface, beat: BeatKey, cx: number, cy: number, color: RgbColor): void {
-  switch (beat) {
-    case 'Conflict': {
-      surf.ring(cx, cy, 4.2, 1.2, color);
-      surf.line(cx - 5.5, cy, cx + 5.5, cy, 1.1, color);
-      surf.line(cx, cy - 5.5, cx, cy + 5.5, 1.1, color);
-      break;
-    }
-    case 'Diplomacy': {
-      surf.ring(cx, cy, 4.6, 1.1, color);
-      surf.line(cx - 4.4, cy, cx + 4.4, cy, 0.95, color);
-      surf.line(cx, cy - 4.4, cx, cy + 4.4, 0.95, color);
-      break;
-    }
-    case 'Politics': {
-      surf.polygon([[cx - 5, cy - 1.5], [cx, cy - 5.2], [cx + 5, cy - 1.5]], color);
-      surf.rect(cx - 4.2, cy - 0.8, 1.7, 4.5, color);
-      surf.rect(cx - 0.8, cy - 0.8, 1.7, 4.5, color);
-      surf.rect(cx + 2.5, cy - 0.8, 1.7, 4.5, color);
-      surf.rect(cx - 5, cy + 3.8, 10, 1.4, color);
-      break;
-    }
-    case 'Economy': {
-      surf.rect(cx - 4.5, cy + 1.2, 2.2, 3.6, color);
-      surf.rect(cx - 1.1, cy - 1.2, 2.2, 6.0, color);
-      surf.rect(cx + 2.3, cy - 4.2, 2.2, 9.0, color);
-      break;
-    }
-    case 'Trade': {
-      surf.frame(cx - 4.8, cy - 3.6, 9.6, 7.2, 1.2, color);
-      surf.line(cx - 1.6, cy - 3.6, cx - 1.6, cy + 3.6, 1.0, color);
-      surf.line(cx + 1.6, cy - 3.6, cx + 1.6, cy + 3.6, 1.0, color);
-      break;
-    }
-    case 'Climate': {
-      surf.line(cx, cy - 4.8, cx, cy + 2.0, 2.0, color);
-      surf.circle(cx, cy + 3.0, 2.4, color);
-      surf.line(cx + 2.8, cy - 3.2, cx + 4.8, cy - 3.2, 1.0, color);
-      surf.line(cx + 2.8, cy - 1.0, cx + 4.4, cy - 1.0, 1.0, color);
-      break;
-    }
-    case 'Health': {
-      surf.rect(cx - 1.6, cy - 4.6, 3.2, 9.2, color);
-      surf.rect(cx - 4.6, cy - 1.6, 9.2, 3.2, color);
-      break;
-    }
-    case 'Tech': {
-      surf.frame(cx - 3.0, cy - 3.0, 6.0, 6.0, 1.2, color);
-      surf.rect(cx - 1.2, cy - 1.2, 2.4, 2.4, color);
-      surf.line(cx - 5.0, cy - 1.4, cx - 3.0, cy - 1.4, 1.0, color);
-      surf.line(cx - 5.0, cy + 1.4, cx - 3.0, cy + 1.4, 1.0, color);
-      surf.line(cx + 3.0, cy - 1.4, cx + 5.0, cy - 1.4, 1.0, color);
-      surf.line(cx + 3.0, cy + 1.4, cx + 5.0, cy + 1.4, 1.0, color);
-      break;
-    }
-    case 'Disaster': {
-      surf.polyline([[cx, cy - 4.8], [cx + 5.0, cy + 4.2], [cx - 5.0, cy + 4.2]], 1.3, color, 1, true);
-      surf.line(cx, cy - 1.4, cx, cy + 1.2, 1.3, color);
-      surf.circle(cx, cy + 2.9, 0.85, color);
-      break;
-    }
-    case 'Culture': {
-      const pts: Vec2[] = [];
-      for (let i = 0; i < 10; i++) {
-        const ang = (-90 + i * 36) * (Math.PI / 180);
-        const rad = i % 2 === 0 ? 5.0 : 2.1;
-        pts.push([cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad]);
-      }
-      surf.polygon(pts, color);
-      break;
-    }
-  }
-}
-
-// ============================================================================
-// PART 5
-
-// PART 5 (v3): three BIG hero scene illustrators (316x92 art each).
-// Adapted from v2 black_friday_hero + DeepSeek-drafted st_petersburg (completed here)
-// + fresh un_hunger. Multi-day totals purged from all rendered strings.
 
 type SmallSceneKind =
-  | 'cloud_breach'
-  | 'amazon_strike'
-  | 'schiphol_turtles'
-  | 'baltic_drones'
-  | 'gulf_missiles'
-  | 'f1_qatar'
-  | 'asia_rally'
-  | 'nvidia_chips'
-  | 'hanoi_trade'
-  | 'bangladesh_hasina'
-  | 'drc_ebola'
-  | 'sudan_famine'
-  | 'opec_pressure'
-  | 'heatwave';
+  | 'scene_hormuz_tanker'
+  | 'scene_gaza_rimal'
+  | 'scene_asia_rally'
+  | 'scene_eu_summit'
+  | 'scene_amazon_strikes'
+  | 'scene_drc_ebola'
+  | 'scene_un_hunger'
+  | 'scene_f1_qatar'
+  | 'scene_zelenskyy_kyiv'
+  | 'scene_black_friday';
 
-function drawHeroBlackFriday(
-  surf: RasterSurface, x: number, y: number, w: number, h: number, onCheck?: (res: { clipped: boolean }) => void,
+function drawHeroNzParliament(
+  surf: RasterSurface,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  onCheck?: (res: { clipped: boolean }) => void,
 ): void {
-  // Black Friday hero v3: bags + cart + SALE/DEAL tags + bold '126M' plaque + '$12.9B ONLINE'.
   const chk = (res: { clipped: boolean }): void => {
     if (onCheck) onCheck(res);
   };
   surf.clipRegion(x, y, w, h, () => {
-    surf.gradV(x, y, w, h, parseHex('#0B1628'), parseHex('#1E293B'));
-    surf.circle(x + 48, y + 46, 40, parseHex('#F5D06B'), 0.13);
-    surf.circle(x + 258, y + 44, 46, parseHex('#EF4444'), 0.14);
+    // 1. Daylight Wellington sky & soft clouds
+    surf.gradV(x, y, w, h, parseHex('#7DD3FC'), parseHex('#E0F2FE'));
+    surf.ellipse(x + 98, y + 26, 22, 8.5, PALETTE.white, 0.82);
+    surf.ellipse(x + 114, y + 29, 17, 7, PALETTE.white, 0.82);
+    surf.ellipse(x + 84, y + 30, 14, 6, PALETTE.white, 0.78);
+    surf.ellipse(x + 178, y + 20, 20, 7, PALETTE.white, 0.65);
 
-    // ---- 1. SHOPPING BAGS (left cluster x+8..x+80) ----
-    surf.polyline(arcPoints(x + 24, y + 24, 7.5, 9, 180, 360, 12), 2.1, PALETTE.gold);
-    surf.roundRect(x + 10, y + 23, 28, 56, 2.5, parseHex('#047857'));
-    surf.rect(x + 10, y + 23, 28, 7, parseHex('#065F46'));
-    surf.polyline(arcPoints(x + 62, y + 34, 6.5, 8, 180, 360, 12), 2.0, parseHex('#FEF3C7'));
-    surf.roundRect(x + 50, y + 33, 26, 46, 2.5, parseHex('#D97706'));
-    surf.rect(x + 50, y + 33, 26, 6, parseHex('#B45309'));
-    // Front signature crimson bag
-    surf.polyline(arcPoints(x + 42, y + 30, 9.5, 11, 180, 360, 14), 2.6, PALETTE.gold);
-    surf.roundRect(x + 22, y + 29, 40, 52, 3, parseHex('#DC2626'));
-    surf.rect(x + 22, y + 29, 40, 8, parseHex('#991B1B'));
-    surf.rect(x + 56, y + 29, 6, 52, parseHex('#7F1D1D'), 0.55);
-    surf.circle(x + 32.5, y + 33.5, 1.8, PALETTE.gold);
-    surf.circle(x + 51.5, y + 33.5, 1.8, PALETTE.gold);
-    chk(assertTextFits(surf, '%', x + 42, y + 46, 26, {
-      size: 19, color: PALETTE.white, align: 'center', weight: 1.9,
-    }));
-
-    // ---- 2. HANGING SALE TAGS (center x+88..x+150) ----
-    surf.line(x + 100, y, x + 100, y + 14, 1.3, parseHex('#E2E8F0'), 0.9);
+    // 2. Distant green Wellington hills, Cook Strait water & lush parliament lawn
     surf.polygon(
-      [[x + 92, y + 12], [x + 102, y + 6], [x + 142, y + 6], [x + 142, y + 26], [x + 102, y + 26], [x + 92, y + 20]],
-      PALETTE.gold,
+      [
+        [x, y + 110],
+        [x, y + 92],
+        [x + 28, y + 84],
+        [x + 62, y + 89],
+        [x + 98, y + 81],
+        [x + 138, y + 90],
+        [x + 186, y + 83],
+        [x + 225, y + 89],
+        [x + w, y + 84],
+        [x + w, y + 112],
+      ],
+      parseHex('#4D7C5F'),
     );
-    surf.polyline(
-      [[x + 92, y + 12], [x + 102, y + 6], [x + 142, y + 6], [x + 142, y + 26], [x + 102, y + 26], [x + 92, y + 20]],
-      1.2, parseHex('#92400E'), 0.9, true,
-    );
-    surf.circle(x + 100, y + 16, 2.2, parseHex('#0B1628'));
-    chk(assertTextFits(surf, 'SALE', x + 122, y + 11, 34, {
-      size: 10.2, color: parseHex('#7F1D1D'), align: 'center', weight: 1.9, tracking: 0.02,
-    }));
-    // Secondary crimson DEAL tag
-    surf.line(x + 146, y, x + 146, y + 28, 1.1, parseHex('#CBD5E1'), 0.85);
     surf.polygon(
-      [[x + 128, y + 29], [x + 152, y + 23], [x + 156, y + 39], [x + 132, y + 45]],
-      parseHex('#EF4444'),
+      [
+        [x, y + 112],
+        [x + 42, y + 95],
+        [x + 95, y + 99],
+        [x + 148, y + 93],
+        [x + 210, y + 99],
+        [x + w, y + 94],
+        [x + w, y + 114],
+      ],
+      parseHex('#3B6A4D'),
     );
-    surf.polyline(
-      [[x + 128, y + 29], [x + 152, y + 23], [x + 156, y + 39], [x + 132, y + 45]],
-      1.1, PALETTE.white, 0.9, true,
-    );
-    surf.circle(x + 148, y + 29.5, 1.6, PALETTE.white);
-    chk(assertTextFits(surf, 'DEAL', x + 141, y + 31, 22, {
-      size: 7.4, color: PALETTE.white, align: 'center', weight: 1.75, scaleX: 0.88,
-    }));
-
-    // ---- 3. SHOPPING CART (center-bottom x+150..x+208, y+46..y+88) ----
-    surf.roundRect(x + 162, y + 44, 15, 15, 1.5, parseHex('#2563EB'));
-    surf.line(x + 169.5, y + 44, x + 169.5, y + 59, 1.5, PALETTE.gold);
-    surf.roundRect(x + 178, y + 47, 14, 12, 1.5, parseHex('#F59E0B'));
-    surf.roundRect(x + 189, y + 51, 12, 10, 1.5, parseHex('#10B981'));
-    const basket: Vec2[] = [[x + 156, y + 52], [x + 206, y + 52], [x + 200, y + 72], [x + 162, y + 72]];
-    surf.polygon(basket, parseHex('#E2E8F0'), 0.22);
-    surf.polyline(basket, 2.3, PALETTE.white, 1, true);
-    surf.line(x + 159, y + 59, x + 204, y + 59, 1.3, PALETTE.white, 0.9);
-    surf.line(x + 160.5, y + 66, x + 202, y + 66, 1.3, PALETTE.white, 0.9);
-    surf.line(x + 172, y + 52, x + 174, y + 72, 1.3, PALETTE.white, 0.85);
-    surf.line(x + 188, y + 52, x + 187, y + 72, 1.3, PALETTE.white, 0.85);
-    surf.polyline([[x + 148, y + 45], [x + 154, y + 45], [x + 162, y + 72], [x + 160, y + 78], [x + 202, y + 78]], 2.3, parseHex('#CBD5E1'));
-    surf.line(x + 146, y + 45, x + 153, y + 45, 3.6, parseHex('#EF4444'));
-    surf.circle(x + 167, y + 83.5, 4.4, PALETTE.gold);
-    surf.circle(x + 167, y + 83.5, 2.0, parseHex('#0F172A'));
-    surf.circle(x + 196, y + 83.5, 4.4, PALETTE.gold);
-    surf.circle(x + 196, y + 83.5, 2.0, parseHex('#0F172A'));
-
-    // ---- 4. BIG '126M' RETAIL CALLOUT PLAQUE (right x+212..x+310, y+5..y+87) ----
-    surf.roundRect(x + 212, y + 5, 98, 82, 4, parseHex('#0A1324'), 0.96);
-    surf.roundFrame(x + 212, y + 5, 98, 82, 4, 1.6, PALETTE.gold);
-    surf.rect(x + 213.5, y + 6.5, 95, 14, parseHex('#DC2626'));
-    chk(assertTextFits(surf, 'BLACK FRIDAY', x + 261, y + 9.2, 88, {
-      size: 8.8, color: PALETTE.white, align: 'center', weight: 1.75, tracking: 0.04, scaleX: 0.94,
-    }));
-    chk(assertTextFits(surf, '126M', x + 261, y + 24.5, 86, {
-      size: 25, color: PALETTE.white, align: 'center', weight: 2.05, tracking: 0.02, scaleX: 0.96,
-    }));
-    surf.rect(x + 227, y + 53.5, 68, 1.5, PALETTE.gold);
-    chk(assertTextFits(surf, 'SHOPPERS [EST]', x + 261, y + 57.5, 86, {
-      size: 9.8, color: PALETTE.gold, align: 'center', weight: 1.75, tracking: 0.05,
-    }));
-    chk(assertTextFits(surf, '$12.9B [EST]', x + 261, y + 71.2, 88, {
-      size: 9.0, color: parseHex('#E2E8F0'), align: 'center', weight: 1.55, tracking: 0.02,
-    }));
-  });
-  surf.frame(x, y, w, h, 1, PALETTE.ruleDark);
-}
-
-function drawHeroStPetersburg(
-  surf: RasterSurface, x: number, y: number, w: number, h: number, onCheck?: (res: { clipped: boolean }) => void,
-): void {
-  // St. Petersburg drone swarm: radar rings + spire skyline + '45' intercept burst + jet.
-  const chk = (res: { clipped: boolean }): void => {
-    if (onCheck) onCheck(res);
-  };
-  surf.clipRegion(x, y, w, h, () => {
-    surf.gradV(x, y, w, h, parseHex('#0B1328'), parseHex('#1E293B'));
-
-    const rx0 = x + 44, ry0 = y + 32;
-    const ringRadii = [12, 23, 35];
-    for (let i = 0; i < ringRadii.length; i++) {
-      surf.ring(rx0, ry0, ringRadii[i], 1.15, parseHex('#38BDF8'), 0.28 + i * 0.10);
+    // Cook Strait water strip
+    surf.gradV(x, y + 106, w, 16, parseHex('#2563EB'), parseHex('#38BDF8'));
+    for (let i = 0; i < 6; i++) {
+      const wx = x + 16 + i * 40;
+      const wy = y + 110 + (i % 2) * 4;
+      surf.line(wx, wy, wx + 18, wy, 0.9, PALETTE.white, 0.55);
     }
-    surf.line(rx0 - 35, ry0, rx0 + 35, ry0, 0.9, parseHex('#38BDF8'), 0.26);
-    surf.line(rx0, ry0 - 26, rx0, ry0 + 26, 0.9, parseHex('#38BDF8'), 0.26);
-    surf.line(rx0, ry0, rx0 + 30, ry0 - 19, 1.4, parseHex('#7DD3FC'), 0.65);
+    // Lush parliament lawn foreground
+    surf.gradV(x, y + 118, w, 26, parseHex('#4B8B3B'), parseHex('#36692A'));
+    surf.line(x, y + 118, x + w, y + 118, 1.1, parseHex('#65A30D'), 0.75);
 
-    // Spire skyline silhouette along the bottom with crisp horizon rim
-    const base = y + h, ink = parseHex('#09101E');
-    const skyline: Vec2[] = [
-      [x, base], [x, base - 18], [x + 18, base - 18], [x + 18, base - 30],
-      [x + 26, base - 46], [x + 34, base - 30], [x + 34, base - 20],
-      [x + 56, base - 20], [x + 56, base - 12], [x + 78, base - 12],
-      [x + 78, base - 26], [x + 86, base - 52], [x + 94, base - 26],
-      [x + 94, base - 14], [x + 126, base - 14], [x + 126, base - 22],
-      [x + 140, base - 40], [x + 154, base - 22], [x + 154, base - 16],
-      [x + 196, base - 16], [x + 196, base - 10], [x + 250, base - 10],
-      [x + 250, base - 20], [x + 262, base - 38], [x + 274, base - 20],
-      [x + 274, base - 12], [x + w, base - 12], [x + w, base],
+    // 3. Left Subject: Wellington "Beehive" Parliament (x+14..x+108, y+38..y+134)
+    const cx = x + 61;
+    // Flagpole & mini NZ flag above roof (stays cleanly below top-left badge y+23)
+    surf.line(cx, y + 26, cx, y + 43, 1.4, parseHex('#475569'));
+    surf.rect(cx + 1, y + 27, 16, 9, parseHex('#00247D'));
+    // Union Jack corner accent
+    surf.rect(cx + 1, y + 27, 7, 4.5, parseHex('#1D4ED8'));
+    surf.line(cx + 1, y + 29.2, cx + 8, y + 29.2, 1.1, PALETTE.white);
+    surf.line(cx + 4.5, y + 27, cx + 4.5, y + 31.5, 1.1, PALETTE.white);
+    surf.line(cx + 1, y + 29.2, cx + 8, y + 29.2, 0.7, parseHex('#DC2626'));
+    surf.line(cx + 4.5, y + 27, cx + 4.5, y + 31.5, 0.7, parseHex('#DC2626'));
+    // Southern Cross red stars
+    surf.circle(cx + 12.5, y + 29.0, 0.9, parseHex('#DC2626'));
+    surf.circle(cx + 14.5, y + 31.2, 0.9, parseHex('#DC2626'));
+    surf.circle(cx + 11.2, y + 31.5, 0.85, parseHex('#DC2626'));
+    surf.circle(cx + 12.6, y + 34.0, 0.95, parseHex('#DC2626'));
+
+    // Conical copper-slate Beehive roof
+    surf.polygon(
+      [
+        [cx - 21, y + 51],
+        [cx - 8, y + 42],
+        [cx + 8, y + 42],
+        [cx + 21, y + 51],
+      ],
+      parseHex('#64748B'),
+    );
+    surf.polygon(
+      [
+        [cx + 2, y + 42],
+        [cx + 8, y + 42],
+        [cx + 21, y + 51],
+        [cx + 5, y + 51],
+      ],
+      parseHex('#475569'),
+    );
+    surf.rect(cx - 23, y + 50, 46, 2.5, parseHex('#94A3B8'));
+
+    // 7 stacked narrowing sandstone tiers (top -> bottom)
+    const tiers: readonly { ty: number; tw: number; th: number }[] = [
+      { ty: y + 52.5, tw: 50, th: 9.5 },
+      { ty: y + 63.0, tw: 58, th: 9.5 },
+      { ty: y + 73.5, tw: 66, th: 9.5 },
+      { ty: y + 84.0, tw: 74, th: 9.5 },
+      { ty: y + 94.5, tw: 82, th: 9.5 },
+      { ty: y + 105.0, tw: 88, th: 9.5 },
+      { ty: y + 115.5, tw: 94, th: 16.5 },
     ];
-    surf.polygon(skyline, ink, 0.96);
-    surf.polyline(skyline.slice(1, -1), 1.0, parseHex('#475569'), 0.65);
-    // St. Isaac gold dome + lit skyline windows
-    surf.rect(x + 61, base - 24, 2, 14, parseHex('#EAB308'), 1);
-    surf.circle(x + 62, base - 26, 7, parseHex('#EAB308'), 1);
-    surf.line(x + 62, base - 33, x + 62, base - 39, 1.3, PALETTE.gold, 1);
-    for (const [wx, wy] of [[24, 12], [28, 12], [84, 14], [138, 14], [260, 12]] as const) {
-      surf.rect(x + wx, base - wy, 2.2, 2.2, PALETTE.gold, 0.75);
+    for (let t = 0; t < tiers.length; t++) {
+      const tier = tiers[t];
+      const tx = cx - tier.tw * 0.5;
+      // Recessed dark glass window band between tiers
+      if (t > 0) {
+        const winW = tier.tw - 6;
+        surf.rect(cx - winW * 0.5, tier.ty - 2.6, winW, 3.4, parseHex('#1E293B'));
+        // Subtle window vertical ribs
+        const ribs = Math.floor(winW / 7);
+        for (let r = 1; r < ribs; r++) {
+          const rx = cx - winW * 0.5 + r * 7;
+          surf.line(rx, tier.ty - 2.6, rx, tier.ty + 0.8, 0.7, parseHex('#64748B'), 0.6);
+        }
+      }
+      // Sandstone drum tier
+      surf.roundRect(tx, tier.ty, tier.tw, tier.th, 2.0, parseHex('#E7E2D5'));
+      // Left daylight highlight & right sandstone shadow
+      surf.rect(tx + 2, tier.ty + 0.8, tier.tw * 0.22, tier.th - 1.6, parseHex('#F5F2EA'), 0.65);
+      surf.rect(tx + tier.tw * 0.72, tier.ty + 0.6, tier.tw * 0.26, tier.th - 1.2, parseHex('#C6BEB0'), 0.8);
+      // Dark horizontal shadow ledge on tier bottom
+      surf.line(tx + 1, tier.ty + tier.th, tx + tier.tw - 1, tier.ty + tier.th, 0.9, parseHex('#334155'), 0.75);
+      // Recessed window ribbon across mid-tier
+      if (t < 6) {
+        surf.rect(tx + 4, tier.ty + 3.2, tier.tw - 8, 3.6, parseHex('#334155'));
+        const panes = Math.max(4, Math.floor((tier.tw - 10) / 6));
+        for (let p = 0; p < panes; p++) {
+          const px = tx + 6 + p * ((tier.tw - 14) / panes);
+          surf.rect(px, tier.ty + 3.6, 2.4, 2.8, parseHex('#64748B'), 0.55);
+        }
+      } else {
+        // Ground-floor podium colonnade & grand entrance
+        surf.rect(tx + 5, tier.ty + 3.5, tier.tw - 10, 12.5, parseHex('#334155'));
+        for (let p = 0; p < 8; p++) {
+          const px = tx + 7 + p * 11;
+          surf.rect(px, tier.ty + 3.5, 4.2, 12.5, parseHex('#DDD6C6'));
+        }
+        // Entrance plinth steps
+        surf.rect(cx - 26, y + 131.5, 52, 3.0, parseHex('#CBD5E1'));
+        surf.rect(cx - 32, y + 134.2, 64, 2.6, parseHex('#94A3B8'));
+      }
+    }
+    // Lawn walkway in front of Beehive
+    surf.polygon(
+      [
+        [cx - 18, y + 136.8],
+        [cx + 18, y + 136.8],
+        [cx + 28, y + 144],
+        [cx - 28, y + 144],
+      ],
+      parseHex('#D6D3C9'),
+    );
+
+    // 4. Right Subject: 130-Seat Hemicycle Diagram Card (x+115..x+244, y+26..y+118)
+    const cardX = x + 115;
+    const cardY = y + 26;
+    const cardW = 129;
+    const cardH = 92;
+    surf.roundRect(cardX, cardY, cardW, cardH, 4, PALETTE.white, 0.94);
+    surf.roundFrame(cardX, cardY, cardW, cardH, 4, 1.0, parseHex('#CBD5E1'));
+
+    const arcCx = cardX + cardW * 0.5;
+    const arcCy = cardY + 67;
+    const rowSpecs: readonly { r: number; count: number }[] = [
+      { r: 22, count: 20 },
+      { r: 30, count: 29 },
+      { r: 38, count: 37 },
+      { r: 46, count: 44 },
+    ];
+    // Collect all 130 seats and sort left-to-right by angle (180 deg = left, 360 deg = right)
+    const seats: { angle: number; sx: number; sy: number }[] = [];
+    for (const row of rowSpecs) {
+      for (let i = 0; i < row.count; i++) {
+        const frac = row.count === 1 ? 0.5 : i / (row.count - 1);
+        const deg = 184 + frac * 172;
+        const rad = (deg * Math.PI) / 180;
+        seats.push({
+          angle: deg,
+          sx: arcCx + Math.cos(rad) * row.r,
+          sy: arcCy + Math.sin(rad) * row.r,
+        });
+      }
+    }
+    seats.sort((a, b) => a.angle - b.angle);
+
+    const oppCol = parseHex('#DC2626');
+    const topCol = parseHex('#0F766E');
+    const govCol = parseHex('#1D4ED8');
+    for (let i = 0; i < seats.length; i++) {
+      const seatCol = i < 58 ? oppCol : i < 65 ? topCol : govCol;
+      surf.circle(seats[i].sx, seats[i].sy, 1.85, seatCol);
     }
 
-    // Incoming drone trajectory dashed trail + intercept burst with bold '45'
-    const cx = x + 198, cy = y + 36;
-    surf.line(x + 96, y + 18, cx - 22, cy - 5, 1.5, parseHex('#F97316'), 0.75);
-    const star: Vec2[] = [];
-    for (let i = 0; i < 16; i++) {
-      const a = (Math.PI / 8) * i - Math.PI / 2;
-      const r = i % 2 === 0 ? 22 : 11;
-      star.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    // Dashed vertical majority threshold line (slightly left of 65-seat coalition boundary)
+    const threshX = arcCx + 0.5;
+    for (let dy = cardY + 13; dy < arcCy - 6; dy += 5.5) {
+      surf.line(threshX, dy, threshX, Math.min(dy + 3.0, arcCy - 6), 1.1, parseHex('#B91C1C'), 0.9);
     }
-    for (let i = 0; i < 8; i++) {
-      const a = (Math.PI / 4) * i + Math.PI / 8;
-      surf.line(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24,
-        cx + Math.cos(a) * 32, cy + Math.sin(a) * 32, 1.5, parseHex('#F97316'), 0.85);
-    }
-    surf.polygon(star, parseHex('#EA580C'), 0.95);
-    surf.circle(cx, cy, 17, parseHex('#991B1B'), 0.96);
-    surf.ring(cx, cy, 19.5, 2.4, PALETTE.gold, 0.95);
-    chk(assertTextFits(surf, '45', cx, cy - 11.5, 34, {
-      size: 23, color: PALETTE.white, align: 'center', weight: 2.1,
-    }));
-    surf.roundRect(cx - 42, cy + 31, 84, 14, 2.5, parseHex('#0A1324'), 0.88);
-    chk(assertTextFits(surf, 'DRONES DOWN', cx, cy + 33.8, 78, {
-      size: 8.8, color: PALETTE.gold, align: 'center', weight: 1.65, tracking: 0.05,
-    }));
 
-    // Interceptor jet silhouette top-right
-    const jx = x + w - 46, jy = y + 14;
-    surf.polygon([
-      [jx, jy + 2], [jx + 20, jy + 5], [jx + 24, jy + 7], [jx + 20, jy + 9],
-      [jx + 2, jy + 10], [jx - 2, jy + 16], [jx - 5, jy + 10], [jx - 16, jy + 8],
-      [jx - 18, jy + 5], [jx - 6, jy + 3],
-    ], parseHex('#E2E8F0'));
+    // Center bold "130" + "SEATS"
+    chk(
+      assertTextFits(surf, '130', arcCx, arcCy - 16.5, 40, {
+        size: 11.5,
+        color: PALETTE.ink,
+        weight: 2.0,
+        align: 'center',
+      }),
+    );
+    chk(
+      assertTextFits(surf, 'SEATS', arcCx, arcCy - 1.0, 40, {
+        size: 6.2,
+        color: PALETTE.inkMuted,
+        weight: 1.45,
+        align: 'center',
+      }),
+    );
+
+    // Bottom crisp legend inside card: OPP 58 • TOP 7 • GOV 65
+    surf.line(cardX + 6, cardY + 75, cardX + cardW - 6, cardY + 75, 0.8, parseHex('#E2E8F0'));
+    chk(
+      assertTextFits(surf, 'OPP 58', cardX + 23, cardY + 79.5, 40, {
+        size: 6.8,
+        color: oppCol,
+        weight: 1.85,
+        align: 'center',
+      }),
+    );
+    chk(
+      assertTextFits(surf, 'TOP 7', cardX + 65, cardY + 79.5, 36, {
+        size: 6.8,
+        color: topCol,
+        weight: 1.85,
+        align: 'center',
+      }),
+    );
+    chk(
+      assertTextFits(surf, 'GOV 65', cardX + 106, cardY + 79.5, 40, {
+        size: 6.8,
+        color: govCol,
+        weight: 1.85,
+        align: 'center',
+      }),
+    );
   });
-  surf.frame(x, y, w, h, 1, PALETTE.ruleDark);
 }
 
-function drawHeroUnHunger(
-  surf: RasterSurface, x: number, y: number, w: number, h: number, onCheck?: (res: { clipped: boolean }) => void,
+function drawHeroStorm(
+  surf: RasterSurface,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  _onCheck?: (res: { clipped: boolean }) => void,
 ): void {
-  // UN hunger hotspots: globe + crimson warning shield + bold '16' + grain stalk.
-  const chk = (res: { clipped: boolean }): void => {
-    if (onCheck) onCheck(res);
-  };
   surf.clipRegion(x, y, w, h, () => {
-    surf.gradV(x, y, w, h, parseHex('#1C1917'), parseHex('#3F3A36'));
-    surf.circle(x + 52, y + 46, 36, parseHex('#F5D06B'), 0.11);
+    // 1. Moody multi-stop storm sky
+    surf.gradV(x, y, w, 74, parseHex('#0B1324'), parseHex('#1E293B'));
+    surf.gradV(x, y + 74, w, h - 74, parseHex('#1E293B'), parseHex('#334155'));
 
-    // Globe (left) with Africa/Middle East hunger arc highlighted in amber
-    const gx = x + 52, gy = y + 46;
-    surf.circle(gx, gy, 30, parseHex('#1D4ED8'), 0.94);
-    surf.circle(gx, gy, 30, parseHex('#1E3A8A'), 0.30);
-    // Subtle graticule arcs
-    surf.line(gx - 30, gy, gx + 30, gy, 0.8, parseHex('#93C5FD'), 0.45);
-    surf.line(gx, gy - 30, gx, gy + 30, 0.8, parseHex('#93C5FD'), 0.40);
-    // Africa + Middle East hotspot landmass
-    surf.polygon([
-      [gx - 4, gy - 20], [gx + 10, gy - 17], [gx + 18, gy - 10], [gx + 12, gy + 2],
-      [gx + 5, gy + 18], [gx - 3, gy + 23], [gx - 10, gy + 7], [gx - 13, gy - 8],
-    ], parseHex('#F59E0B'));
-    // Americas western edge
-    surf.polygon([
-      [gx - 26, gy - 14], [gx - 17, gy - 18], [gx - 15, gy - 4], [gx - 21, gy + 6], [gx - 26, gy - 2],
-    ], parseHex('#65A30D'), 0.92);
-    // Crimson hotspot pings on Sudan/Yemen/Sahel
-    surf.circle(gx + 3, gy - 3, 3.2, parseHex('#DC2626'));
-    surf.circle(gx + 11, gy - 7, 2.6, parseHex('#DC2626'));
-    surf.circle(gx - 6, gy - 4, 2.4, parseHex('#DC2626'));
-    surf.ring(gx, gy, 30, 1.7, parseHex('#93C5FD'), 0.92);
+    // Subtle amber lightning flash illumination behind cloud exit
+    surf.circle(x + 124, y + 54, 48, parseHex('#F59E0B'), 0.14);
+    surf.circle(x + 124, y + 54, 26, parseHex('#FACC15'), 0.22);
 
-    // Crimson warning shield (center)
-    const shx = x + 122, shy = y + 14;
-    surf.polygon([
-      [shx, shy], [shx + 44, shy], [shx + 44, shy + 34],
-      [shx + 22, shy + 58], [shx, shy + 34],
-    ], parseHex('#B91C1C'));
-    surf.polyline([
-      [shx, shy], [shx + 44, shy], [shx + 44, shy + 34],
-      [shx + 22, shy + 58], [shx, shy + 34],
-    ], 1.7, PALETTE.white, 0.95, true);
-    surf.rect(shx + 19.5, shy + 12, 5, 24, PALETTE.white);
-    surf.circle(shx + 22, shy + 43, 3.2, PALETTE.white);
+    // 2. Heavy layered thunderclouds across y+16..y+64
+    const cloudDark = parseHex('#1E293B');
+    const cloudMid = parseHex('#334155');
+    const cloudTop = parseHex('#475569');
+    const cloudRim = parseHex('#64748B');
+    surf.ellipse(x + 28, y + 36, 36, 17, cloudDark);
+    surf.ellipse(x + 76, y + 32, 42, 19, cloudMid);
+    surf.ellipse(x + 132, y + 30, 48, 21, cloudDark);
+    surf.ellipse(x + 188, y + 35, 44, 18, cloudMid);
+    surf.ellipse(x + 234, y + 39, 34, 16, cloudDark);
+    // Mid-billows and lit undersides
+    surf.ellipse(x + 48, y + 48, 34, 13, cloudTop);
+    surf.ellipse(x + 106, y + 50, 38, 13, cloudMid);
+    surf.ellipse(x + 162, y + 49, 38, 13, cloudTop);
+    surf.ellipse(x + 218, y + 51, 32, 12, cloudMid);
+    surf.ellipse(x + 118, y + 56, 32, 6, cloudRim, 0.72);
+    surf.ellipse(x + 62, y + 56, 26, 5, cloudRim, 0.52);
+    surf.ellipse(x + 178, y + 56, 26, 5, cloudRim, 0.55);
 
-    // Bold '16' callout plaque (right) + drooping grain stalk
-    surf.roundRect(x + 194, y + 11, 84, 70, 4, parseHex('#141210'), 0.82);
-    surf.roundFrame(x + 194, y + 11, 84, 70, 4, 1.3, PALETTE.gold, 0.85);
-    chk(assertTextFits(surf, '16', x + 236, y + 19, 66, {
-      size: 30, color: PALETTE.white, align: 'center', weight: 2.1, tracking: 0.02,
-    }));
-    surf.rect(x + 208, y + 54.5, 56, 1.6, PALETTE.gold);
-    chk(assertTextFits(surf, 'HOTSPOTS', x + 236, y + 60.5, 74, {
-      size: 10.6, color: PALETTE.gold, align: 'center', weight: 1.75, tracking: 0.05,
-    }));
-    // Drooping wheat stalk silhouette (far right)
-    surf.polyline([[x + 296, y + 86], [x + 299, y + 56], [x + 293, y + 36], [x + 286, y + 26]], 1.9, PALETTE.gold, 0.92);
-    for (const [hx, hy] of [[296, 46], [294, 39], [290, 32], [286, 26]] as const) {
-      surf.ellipse(x + hx - 4, y + hy + 1, 3.2, 1.6, PALETTE.gold, 0.88);
-      surf.ellipse(x + hx + 4, y + hy - 1, 3.2, 1.6, PALETTE.gold, 0.88);
+    // 3. Driving slanted rain streaks across the frame
+    const rainCol = parseHex('#93C5FD');
+    for (let i = 0; i < 20; i++) {
+      const rx = x + 10 + i * 12.6;
+      const ry0 = y + 48 + (i % 3) * 14;
+      const len = 34 + (i % 4) * 10;
+      surf.line(rx, ry0, rx - len * 0.35, ry0 + len, 1.05, rainCol, 0.42);
     }
+
+    // 4. Center Focal: Forked Lightning Bolt (x+104..x+148, y+40..y+126)
+    const boltMain: Vec2[] = [
+      [x + 128, y + 40],
+      [x + 139, y + 40],
+      [x + 124, y + 66],
+      [x + 140, y + 66],
+      [x + 115, y + 102],
+      [x + 127, y + 102],
+      [x + 106, y + 127],
+      [x + 115, y + 98],
+      [x + 104, y + 98],
+      [x + 123, y + 72],
+      [x + 109, y + 72],
+    ];
+    surf.polygon(boltMain, parseHex('#FACC15'));
+    // Inner bright core
+    surf.polyline(
+      [
+        [x + 133, y + 42],
+        [x + 118, y + 69],
+        [x + 132, y + 69],
+        [x + 110, y + 100],
+        [x + 120, y + 100],
+        [x + 107, y + 124],
+      ],
+      2.1,
+      parseHex('#FEF9C3'),
+    );
+    // Secondary forked branch shooting left-down
+    surf.polyline(
+      [
+        [x + 118, y + 73],
+        [x + 101, y + 86],
+        [x + 106, y + 89],
+        [x + 92, y + 104],
+      ],
+      2.0,
+      parseHex('#FDE047'),
+    );
+    surf.polyline(
+      [
+        [x + 125, y + 82],
+        [x + 138, y + 92],
+        [x + 145, y + 105],
+      ],
+      1.5,
+      parseHex('#FDE047'),
+      0.9,
+    );
+
+    // 5. Bottom Silhouette: Blacked-Out East Coast Skyline (y+96..y+144)
+    const bldgDark = parseHex('#070D19');
+    const bldgMid = parseHex('#0F172A');
+    const winDim = parseHex('#1E293B');
+    const winAmber = parseHex('#F59E0B');
+
+    const skyline: readonly { bx: number; bw: number; bh: number; dark: boolean }[] = [
+      { bx: x + 2, bw: 24, bh: 42, dark: true },
+      { bx: x + 24, bw: 20, bh: 50, dark: false },
+      { bx: x + 42, bw: 26, bh: 36, dark: true },
+      { bx: x + 66, bw: 22, bh: 46, dark: false },
+      { bx: x + 86, bw: 28, bh: 32, dark: true },
+      { bx: x + 112, bw: 20, bh: 28, dark: false },
+      { bx: x + 130, bw: 28, bh: 35, dark: true },
+      { bx: x + 156, bw: 22, bh: 24, dark: false },
+      { bx: x + 216, bw: 34, bh: 34, dark: true },
+    ];
+    for (let i = 0; i < skyline.length; i++) {
+      const b = skyline[i];
+      const by = y + h - b.bh;
+      surf.rect(b.bx, by, b.bw, b.bh, b.dark ? bldgDark : bldgMid);
+      // Dimmed grid of unlit windows
+      const cols = Math.max(2, Math.floor((b.bw - 6) / 6));
+      const rows = Math.max(2, Math.floor((b.bh - 8) / 7));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const wx = b.bx + 4 + c * 5.5;
+          const wy = by + 5 + r * 6.5;
+          const isEmergency =
+            (i === 1 && r === 2 && c === 1) ||
+            (i === 3 && r === 1 && c === 0) ||
+            (i === 4 && r === 2 && c === 2) ||
+            (i === 6 && r === 1 && c === 1);
+          surf.rect(wx, wy, 3.0, 3.8, isEmergency ? winAmber : winDim, isEmergency ? 0.95 : 0.72);
+        }
+      }
+    }
+    // Solid dark coastal base across bottom
+    surf.rect(x, y + 134, w, 10, bldgDark);
+
+    // 6. Right Focal: Steel Lattice Transmission Power Pylon & Snapped Lines (x+164..x+224, y+52..y+144)
+    const px = x + 194;
+    const pyTop = y + 52;
+    const pyBot = y + 142;
+    const steel = parseHex('#CBD5E1');
+    const brace = parseHex('#94A3B8');
+
+    // Outer A-frame tower legs
+    surf.line(px - 4, pyTop, px - 22, pyBot, 2.0, steel);
+    surf.line(px + 4, pyTop, px + 22, pyBot, 2.0, steel);
+    surf.line(px - 4, pyTop, px + 4, pyTop, 1.8, steel);
+    // Pointed spire top
+    surf.polyline(
+      [
+        [px - 4, pyTop],
+        [px, pyTop - 7],
+        [px + 4, pyTop],
+      ],
+      1.6,
+      steel,
+    );
+
+    // Two horizontal insulator cross-arms
+    const arm1Y = y + 66;
+    const arm2Y = y + 84;
+    surf.polygon(
+      [
+        [px - 26, arm1Y],
+        [px + 26, arm1Y],
+        [px + 20, arm1Y + 4],
+        [px - 20, arm1Y + 4],
+      ],
+      steel,
+      0.92,
+    );
+    surf.polygon(
+      [
+        [px - 31, arm2Y],
+        [px + 31, arm2Y],
+        [px + 24, arm2Y + 4.5],
+        [px - 24, arm2Y + 4.5],
+      ],
+      steel,
+      0.92,
+    );
+
+    // Lattice X-bracing down the tower shaft
+    const levels: readonly number[] = [y + 52, y + 68, y + 86, y + 104, y + 122, y + 140];
+    for (let i = 0; i < levels.length - 1; i++) {
+      const y0 = levels[i];
+      const y1 = levels[i + 1];
+      const w0 = 4 + ((y0 - pyTop) / (pyBot - pyTop)) * 18;
+      const w1 = 4 + ((y1 - pyTop) / (pyBot - pyTop)) * 18;
+      surf.line(px - w0, y0, px + w1, y1, 1.1, brace, 0.9);
+      surf.line(px + w0, y0, px - w1, y1, 1.1, brace, 0.9);
+      surf.line(px - w1, y1, px + w1, y1, 1.0, brace, 0.85);
+    }
+
+    // Insulator hangs on cross-arms
+    for (const ix of [px - 24, px + 24]) {
+      surf.line(ix, arm1Y + 2, ix, arm1Y + 7, 1.6, PALETTE.white);
+    }
+    for (const ix of [px - 29, px + 29]) {
+      surf.line(ix, arm2Y + 2, ix, arm2Y + 7.5, 1.6, PALETTE.white);
+    }
+
+    // Intact sagging power cables from left & right off-frame
+    const cableCol = parseHex('#94A3B8');
+    surf.polyline(
+      quadPoints([x, y + 60], [x + 86, y + 80], [px - 24, arm1Y + 6.5], 16),
+      1.2,
+      cableCol,
+      0.85,
+    );
+    surf.polyline(
+      quadPoints([px + 24, arm1Y + 6.5], [x + 236, y + 77], [x + w, y + 72], 10),
+      1.2,
+      cableCol,
+      0.85,
+    );
+    surf.polyline(
+      quadPoints([px + 29, arm2Y + 7], [x + 238, y + 96], [x + w, y + 90], 10),
+      1.2,
+      cableCol,
+      0.85,
+    );
+
+    // Snapped dangling power line from lower-left insulator + electric spark burst!
+    const sparkX = x + 150;
+    const sparkY = y + 109;
+    surf.polyline(
+      quadPoints([px - 29, arm2Y + 7], [x + 158, y + 97], [sparkX, sparkY], 12),
+      1.4,
+      parseHex('#E2E8F0'),
+      0.95,
+    );
+    // Dangling severed end from left side
+    surf.polyline(
+      quadPoints([x, y + 78], [x + 62, y + 98], [x + 126, y + 114], 14),
+      1.1,
+      cableCol,
+      0.7,
+    );
+
+    // Bright orange-yellow-white electric spark burst at snapped end
+    surf.circle(sparkX, sparkY, 12, parseHex('#F97316'), 0.32);
+    surf.circle(sparkX, sparkY, 6.5, parseHex('#FACC15'), 0.68);
+    const sparkRays: readonly Vec2[] = [
+      [sparkX - 11, sparkY - 7],
+      [sparkX + 10, sparkY - 8],
+      [sparkX - 9, sparkY + 9],
+      [sparkX + 11, sparkY + 6],
+      [sparkX - 1, sparkY - 12],
+      [sparkX + 2, sparkY + 11],
+      [sparkX - 13, sparkY + 1],
+    ];
+    for (const [tx, ty] of sparkRays) {
+      surf.line(sparkX, sparkY, tx, ty, 1.4, parseHex('#F97316'), 0.95);
+      surf.line(sparkX, sparkY, (sparkX + tx) * 0.5, (sparkY + ty) * 0.5, 1.2, parseHex('#FEF08A'));
+    }
+    surf.circle(sparkX, sparkY, 3.2, PALETTE.white);
   });
-  surf.frame(x, y, w, h, 1, PALETTE.ruleDark);
+}
+
+function drawHeroWallSt(
+  surf: RasterSurface,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  _onCheck?: (res: { clipped: boolean }) => void,
+): void {
+  surf.clipRegion(x, y, w, h, () => {
+    // 1. Deep twilight financial sky (3-stop vertical gradient)
+    surf.gradV(x, y, w, 72, parseHex('#16294D'), parseHex('#2B4C7E'));
+    surf.gradV(x, y + 72, w, h - 72, parseHex('#2B4C7E'), parseHex('#4A6FA5'));
+
+    // 2. Manhattan Canyon Skyscrapers (left & right flanks) with warm lit windows
+    const towerDark = parseHex('#0F2040');
+    const towerMid = parseHex('#1E3A5F');
+    const winGold = parseHex('#F5D06B');
+
+    // Left stepped skyscrapers
+    surf.rect(x, y + 18, 28, h - 18, towerDark);
+    surf.rect(x + 24, y + 32, 24, h - 32, towerMid);
+    surf.rect(x + 7, y + 8, 12, 12, towerDark);
+    // Right stepped skyscrapers
+    surf.rect(x + 216, y + 14, 34, h - 14, towerDark);
+    surf.rect(x + 194, y + 28, 26, h - 28, towerMid);
+    surf.rect(x + 228, y + 5, 10, 10, towerDark);
+
+    // Warm golden office window grids on flank skyscrapers
+    for (let r = 0; r < 14; r++) {
+      const wy = y + 25 + r * 8;
+      for (let c = 0; c < 3; c++) {
+        if ((r + c) % 3 !== 0) surf.rect(x + 4 + c * 7, wy, 4, 4, winGold, 0.78);
+      }
+      if (r >= 2) {
+        for (let c = 0; c < 2; c++) {
+          if ((r + c) % 2 === 0) surf.rect(x + 28 + c * 8, wy, 4.5, 4, winGold, 0.72);
+        }
+      }
+      if (r >= 1) {
+        for (let c = 0; c < 2; c++) {
+          if ((r * 2 + c) % 3 !== 1) surf.rect(x + 198 + c * 8, wy, 4.5, 4, winGold, 0.72);
+        }
+      }
+      for (let c = 0; c < 3; c++) {
+        if ((r + c * 2) % 3 !== 0) surf.rect(x + 221 + c * 8, wy, 4.5, 4, winGold, 0.78);
+      }
+    }
+
+    // 3. Center Subject: NYSE Neoclassical Facade (x+46..x+194, y+46..y+144)
+    const fx = x + 46;
+    const fw = 148;
+    const fcx = fx + fw * 0.5;
+
+    // Classical triangular pediment
+    const pedBaseY = y + 66;
+    const pedPeakY = y + 43;
+    surf.polygon(
+      [
+        [fx - 4, pedBaseY],
+        [fcx, pedPeakY],
+        [fx + fw + 4, pedBaseY],
+      ],
+      parseHex('#DDD7CA'),
+    );
+    surf.polyline(
+      [
+        [fx - 4, pedBaseY],
+        [fcx, pedPeakY],
+        [fx + fw + 4, pedBaseY],
+      ],
+      1.6,
+      parseHex('#94A3B8'),
+      1,
+      true,
+    );
+    // Inner recessed tympanum & classical relief figures
+    surf.polygon(
+      [
+        [fx + 10, pedBaseY - 2.5],
+        [fcx, pedPeakY + 5],
+        [fx + fw - 10, pedBaseY - 2.5],
+      ],
+      parseHex('#C6C0B2'),
+    );
+    // Subtle relief silhouettes inside tympanum
+    surf.circle(fcx, pedBaseY - 9, 3.2, parseHex('#94A3B8'));
+    surf.rect(fcx - 16, pedBaseY - 7, 32, 3.5, parseHex('#94A3B8'));
+    surf.circle(fcx - 18, pedBaseY - 6.5, 2.2, parseHex('#94A3B8'));
+    surf.circle(fcx + 18, pedBaseY - 6.5, 2.2, parseHex('#94A3B8'));
+
+    // Frieze entablature beam
+    surf.rect(fx, pedBaseY, fw, 9.5, parseHex('#CFC8B8'));
+    surf.line(fx, pedBaseY + 9.5, fx + fw, pedBaseY + 9.5, 1.3, parseHex('#64748B'));
+    surf.line(fx + 4, pedBaseY + 4.5, fx + fw - 4, pedBaseY + 4.5, 0.8, parseHex('#94A3B8'), 0.7);
+
+    // Dark recessed portico behind the 6 fluted columns
+    const colTopY = pedBaseY + 9.5;
+    const colH = 52;
+    surf.rect(fx + 3, colTopY, fw - 6, colH, parseHex('#1E293B'));
+    // Tall classical arched glass windows inside portico
+    for (let i = 0; i < 5; i++) {
+      const wx = fx + 15 + i * 25;
+      surf.rect(wx, colTopY + 8, 16, colH - 12, parseHex('#334155'));
+      surf.rect(wx + 2, colTopY + 12, 12, colH - 18, parseHex('#F5D06B'), 0.28);
+    }
+
+    // 6 Tall Fluted Corinthian Columns
+    for (let i = 0; i < 6; i++) {
+      const colX = fx + 7 + i * 25;
+      // Capital
+      surf.rect(colX - 2, colTopY, 13, 3.8, parseHex('#DDD7CA'));
+      // Shaft
+      surf.rect(colX, colTopY + 3.8, 9, colH - 7.4, parseHex('#ECE7DC'));
+      surf.rect(colX + 6.2, colTopY + 3.8, 2.8, colH - 7.4, parseHex('#BDB5A5'));
+      surf.line(colX + 3, colTopY + 4.5, colX + 3, colTopY + colH - 4.5, 0.7, parseHex('#CBD5E1'));
+      // Base
+      surf.rect(colX - 2, colTopY + colH - 3.6, 13, 3.6, parseHex('#D6D0C4'));
+    }
+
+    // 3 Broad Stone Steps across bottom
+    const stepY = colTopY + colH;
+    surf.rect(fx - 4, stepY, fw + 8, 5.5, parseHex('#C6C0B2'));
+    surf.rect(fx - 9, stepY + 5.5, fw + 18, 5.5, parseHex('#B0A999'));
+    surf.rect(fx - 14, stepY + 11, fw + 28, 7, parseHex('#94A3B8'));
+
+    // 4. Draped US Flag hanging cleanly across center columns (x+84..x+156, y+80..y+120)
+    const flagX = x + 84;
+    const flagY = y + 81;
+    const flagW = 72;
+    const flagH = 39;
+    surf.rect(flagX, flagY, flagW, flagH, PALETTE.white);
+    const stripeCount = 11;
+    const stripeH = flagH / stripeCount;
+    for (let s = 0; s < stripeCount; s++) {
+      if (s % 2 === 0) {
+        surf.rect(flagX, flagY + s * stripeH, flagW, stripeH + 0.3, parseHex('#DC2626'));
+      }
+    }
+    // Deep navy canton with star dots
+    const cantonW = flagW * 0.42;
+    const cantonH = stripeH * 6;
+    surf.rect(flagX, flagY, cantonW, cantonH, parseHex('#1E3A8A'));
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 4; c++) {
+        surf.circle(flagX + 4.5 + c * 6.8, flagY + 4.2 + r * 6.4, 1.0, PALETTE.white);
+      }
+    }
+    // Subtle vertical drapery shading & crisp top hanging rod
+    surf.rect(flagX + 20, flagY, 5, flagH, parseHex('#0F172A'), 0.14);
+    surf.rect(flagX + 46, flagY, 5, flagH, parseHex('#0F172A'), 0.14);
+    surf.line(flagX - 2, flagY, flagX + flagW + 2, flagY, 1.4, parseHex('#F5D06B'));
+
+    // 5. Foreground Emerald Rally Chart (x+8..x+240, y+30..y+122)
+    // Subtle translucent chart baseline grid
+    for (const gy of [y + 52, y + 78, y + 104]) {
+      surf.line(x + 8, gy, x + w - 8, gy, 0.7, PALETTE.white, 0.12);
+    }
+
+    const rallyPts: Vec2[] = [
+      [x + 10, y + 118],
+      [x + 36, y + 108],
+      [x + 58, y + 112],
+      [x + 88, y + 92],
+      [x + 114, y + 96],
+      [x + 144, y + 72],
+      [x + 168, y + 78],
+      [x + 202, y + 50],
+      [x + 230, y + 33],
+    ];
+    // Translucent emerald area fill beneath rising curve
+    const areaPoly: Vec2[] = [
+      ...rallyPts,
+      [x + 230, y + 132],
+      [x + 10, y + 132],
+    ];
+    surf.polygon(areaPoly, parseHex('#10B981'), 0.25);
+
+    // Dark contrast halo underneath line so curve pops over bright pediment & white stripes
+    surf.polyline(rallyPts, 5.0, parseHex('#064E3B'), 0.55);
+    // Bold upward rally curve
+    surf.polyline(rallyPts, 3.0, parseHex('#34D399'));
+    surf.polyline(rallyPts, 1.2, parseHex('#A7F3D0'), 0.9);
+
+    // Crisp upward arrowhead & glowing peak marker at (x+230, y+33)
+    const peakX = x + 230;
+    const peakY = y + 33;
+    surf.polygon(
+      [
+        [peakX + 5, peakY - 4],
+        [peakX - 9, peakY - 2],
+        [peakX - 1, peakY + 9],
+      ],
+      parseHex('#4ADE80'),
+    );
+    surf.circle(peakX, peakY, 7.5, parseHex('#34D399'), 0.35);
+    surf.circle(peakX, peakY, 3.2, PALETTE.white);
+  });
 }
 
 function drawSmallScene(
-  surf: RasterSurface, kind: SmallSceneKind, x: number, y: number, size: number, accent: RgbColor,
+  surf: RasterSurface,
+  kind: SmallSceneKind,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  accent: RgbColor,
+  onCheck?: (res: { clipped: boolean }) => void,
 ): void {
-  const cx = x + size * 0.5;
-  const cy = y + size * 0.5;
-
-  surf.clipRegion(x, y, size, size, () => {
+  const chk = (res: { clipped: boolean }): void => {
+    if (onCheck) onCheck(res);
+  };
+  surf.clipRegion(x, y, w, h, () => {
     switch (kind) {
-      case 'cloud_breach': {
-        surf.gradV(x, y, size, size, parseHex('#172554'), parseHex('#1E3A8A'));
-        surf.circle(x + 15, y + 22, 8.5, parseHex('#DBEAFE'));
-        surf.circle(x + 24, y + 18, 10, parseHex('#EFF6FF'));
-        surf.circle(x + 32, y + 23, 7.5, parseHex('#DBEAFE'));
-        surf.rect(x + 14, y + 22, 19, 8.5, parseHex('#EFF6FF'));
+      case 'scene_hormuz_tanker': {
+        // Warm Gulf sunset sky + golden low sun
+        surf.gradV(x, y, w, 31, parseHex('#D9A773'), parseHex('#F4DEC0'));
+        surf.circle(x + 132, y + 21, 9, parseHex('#FDE68A'), 0.85);
+        // Tan Omani coastal headland right
         surf.polygon(
-          [[x + 24, y + 11], [x + 17, y + 24], [x + 23, y + 24], [x + 19, y + 36], [x + 30, y + 21], [x + 24, y + 21]],
-          parseHex('#DC2626'),
+          [
+            [x + 132, y + 31],
+            [x + 150, y + 20],
+            [x + 168, y + 17],
+            [x + w, y + 22],
+            [x + w, y + 32],
+          ],
+          parseHex('#C2B280'),
         );
-        break;
-      }
-      case 'amazon_strike': {
-        surf.gradV(x, y, size, size, parseHex('#F1F5F9'), parseHex('#CBD5E1'));
-        surf.rect(x + 4, y + 24, 36, 16, parseHex('#334155'));
-        surf.rect(x + 8, y + 31, 8, 9, parseHex('#F59E0B'));
-        surf.line(x + 27, y + 16, x + 27, y + 39, 2.2, parseHex('#0F172A'));
-        surf.roundRect(x + 13, y + 6, 26, 13, 2, parseHex('#B91C1C'));
-        surf.line(x + 17, y + 11, x + 35, y + 11, 2.0, PALETTE.white);
-        surf.line(x + 17, y + 15, x + 30, y + 15, 1.8, PALETTE.gold);
-        break;
-      }
-      case 'baltic_drones': {
-        surf.gradV(x, y, size, size, parseHex('#0F172A'), parseHex('#1E293B'));
-        surf.ring(cx, cy, 16, 1.1, parseHex('#38BDF8'), 0.5);
-        surf.ring(cx, cy, 9, 1.1, parseHex('#38BDF8'), 0.65);
         surf.polygon(
-          [[x + 35, y + 10], [x + 19, y + 17], [x + 11, y + 14], [x + 15, y + 23], [x + 12, y + 32], [x + 24, y + 27]],
-          parseHex('#E2E8F0'),
+          [
+            [x + 148, y + 31],
+            [x + 164, y + 22],
+            [x + w, y + 25],
+            [x + w, y + 32],
+          ],
+          parseHex('#A89566'),
         );
-        surf.circle(x + 34, y + 31, 4.0, parseHex('#EF4444'));
-        surf.line(x + 28, y + 31, x + 40, y + 31, 1.2, PALETTE.gold);
-        break;
-      }
-      case 'gulf_missiles': {
-        surf.gradV(x, y, size, size, parseHex('#1E1B4B'), parseHex('#7C2D12'));
-        surf.rect(x + 4, y + 29, 8, 15, parseHex('#0F172A'));
-        surf.rect(x + 15, y + 22, 8, 22, parseHex('#0F172A'));
-        surf.rect(x + 28, y + 27, 10, 17, parseHex('#0F172A'));
-        surf.polyline(quadPoints([x + 4, y + 8], [x + 18, y + 11], [x + 26, y + 17], 10), 1.8, parseHex('#F97316'));
-        surf.line(x + 36, y + 34, x + 26, y + 17, 1.8, parseHex('#38BDF8'));
-        surf.circle(x + 26, y + 17, 6.2, PALETTE.gold);
-        surf.circle(x + 26, y + 17, 3.2, PALETTE.white);
-        break;
-      }
-      case 'f1_qatar': {
-        surf.gradV(x, y, size, size, parseHex('#0B132B'), parseHex('#1C2541'));
-        surf.polygon([[x + 6, y + 3], [x + 22, y + 26], [x + 12, y + 26]], PALETTE.gold, 0.25);
-        surf.polygon([[x + 38, y + 3], [x + 32, y + 26], [x + 22, y + 26]], PALETTE.gold, 0.25);
-        surf.rect(x, y + 31, size, 13, parseHex('#334155'));
-        surf.line(x + 2, y + 38, x + 42, y + 38, 1.4, parseHex('#E11D48'));
-        surf.polygon([[x + 7, y + 27], [x + 14, y + 20], [x + 28, y + 22], [x + 38, y + 28], [x + 7, y + 29]], parseHex('#06B6D4'));
-        surf.circle(x + 14, y + 30, 4.4, PALETTE.ink);
-        surf.circle(x + 14, y + 30, 1.8, PALETTE.white);
-        surf.circle(x + 31, y + 30, 4.4, PALETTE.ink);
-        surf.circle(x + 31, y + 30, 1.8, PALETTE.white);
-        break;
-      }
-      case 'asia_rally': {
-        surf.gradV(x, y, size, size, parseHex('#0F172A'), parseHex('#14532D'));
-        surf.circle(x + 14, y + 15, 7.5, parseHex('#DC2626'), 0.85);
-        surf.rect(x + 7, y + 30, 6, 10, parseHex('#22C55E'));
-        surf.rect(x + 16, y + 24, 6, 16, parseHex('#22C55E'));
-        surf.rect(x + 25, y + 17, 6, 23, parseHex('#4ADE80'));
-        surf.rect(x + 34, y + 10, 6, 30, parseHex('#86EFAC'));
-        surf.polyline([[x + 7, y + 27], [x + 20, y + 19], [x + 37, y + 8]], 2.0, PALETTE.gold);
-        break;
-      }
-      case 'bangladesh_hasina': {
-        surf.rect(x, y, size, size, parseHex('#065F46'));
-        surf.circle(cx, y + 17, 10, parseHex('#DC2626'));
-        surf.polygon([[x + 6, y + 26], [cx, y + 19], [x + 38, y + 26]], parseHex('#F8FAFC'));
-        surf.rect(x + 10, y + 27, 4, 12, parseHex('#E2E8F0'));
-        surf.rect(x + 20, y + 27, 4, 12, parseHex('#E2E8F0'));
-        surf.rect(x + 30, y + 27, 4, 12, parseHex('#E2E8F0'));
-        surf.rect(x + 6, y + 39, 32, 3, PALETTE.gold);
-        break;
-      }
-      case 'drc_ebola': {
-        surf.gradV(x, y, size, size, parseHex('#7F1D1D'), parseHex('#450A0A'));
-        surf.ring(cx, cy, 13, 2.2, parseHex('#FCA5A5'));
-        for (let i = 0; i < 8; i++) {
-          const a = (i * 45 * Math.PI) / 180;
-          surf.line(cx + Math.cos(a) * 13, cy + Math.sin(a) * 13, cx + Math.cos(a) * 18, cy + Math.sin(a) * 18, 1.6, parseHex('#FCA5A5'));
-          surf.circle(cx + Math.cos(a) * 18.5, cy + Math.sin(a) * 18.5, 1.8, PALETTE.gold);
+        // Teal-blue Strait of Hormuz water
+        surf.gradV(x, y + 30, w, h - 30, parseHex('#1D4E68'), parseHex('#0F3347'));
+        for (let i = 0; i < 6; i++) {
+          const wx = x + 12 + i * 28;
+          const wy = y + 39 + (i % 2) * 6;
+          surf.line(wx, wy, wx + 13, wy, 0.9, PALETTE.white, 0.45);
         }
-        surf.rect(cx - 2.5, cy - 8, 5, 16, PALETTE.white);
-        surf.rect(cx - 8, cy - 2.5, 16, 5, PALETTE.white);
-        break;
-      }
-      case 'sudan_famine': {
-        surf.gradV(x, y, size, size, parseHex('#92400E'), parseHex('#D97706'));
-        surf.rect(x, y + 31, size, 13, parseHex('#78350F'));
-        surf.polygon([[x + 8, y + 33], [cx, y + 11], [x + 36, y + 33]], parseHex('#EFF6FF'));
-        surf.polygon([[cx - 4, y + 33], [cx, y + 21], [cx + 4, y + 33]], parseHex('#1D4ED8'));
-        surf.line(x + 9, y + 9, x + 35, y + 35, 3.0, parseHex('#DC2626'));
-        break;
-      }
-      case 'heatwave': {
-        // Scorching sun + maxed thermometer + red alert warning triangle
-        surf.gradV(x, y, size, size, parseHex('#EA580C'), parseHex('#7F1D1D'));
-        // Blazing sun upper-left with 8 radiating beams
-        const sx = x + 15;
-        const sy = y + 14;
-        for (let i = 0; i < 8; i++) {
-          const a = (i * 45 * Math.PI) / 180;
-          surf.line(sx + Math.cos(a) * 7.8, sy + Math.sin(a) * 7.8, sx + Math.cos(a) * 11.2, sy + Math.sin(a) * 11.2, 1.7, parseHex('#FDE047'));
+        // Dark hull oil tanker mid-left
+        surf.polygon(
+          [
+            [x + 14, y + 30],
+            [x + 100, y + 30],
+            [x + 93, y + 38],
+            [x + 18, y + 38],
+          ],
+          parseHex('#334155'),
+        );
+        surf.rect(x + 17, y + 35.5, 77, 2.5, parseHex('#991B1B'));
+        // White bridge superstructure on stern
+        surf.rect(x + 21, y + 23, 15, 7, PALETTE.white);
+        surf.rect(x + 24, y + 20, 8, 3, parseHex('#CBD5E1'));
+        surf.rect(x + 23, y + 25, 11, 1.8, parseHex('#0F172A'));
+        // Slanted charcoal smoke plume drifting up-right
+        surf.ellipse(x + 76, y + 21, 10, 7, parseHex('#374151'), 0.85);
+        surf.ellipse(x + 88, y + 14, 14, 8, parseHex('#4B5563'), 0.82);
+        surf.ellipse(x + 105, y + 8, 17, 7, parseHex('#6B7280'), 0.72);
+        // Bright orange-yellow blast flames midship
+        surf.polygon(
+          [
+            [x + 56, y + 31],
+            [x + 62, y + 17],
+            [x + 68, y + 24],
+            [x + 74, y + 14],
+            [x + 81, y + 31],
+          ],
+          parseHex('#EA580C'),
+        );
+        surf.polygon(
+          [
+            [x + 61, y + 31],
+            [x + 66, y + 21],
+            [x + 71, y + 26],
+            [x + 74, y + 20],
+            [x + 77, y + 31],
+          ],
+          parseHex('#FACC15'),
+        );
+        // Spiky black naval mine silhouette lower-center-right (clear of CLAIM pill)
+        const mx = x + 109;
+        const my = y + 41;
+        surf.ring(mx, my, 8.8, 0.8, parseHex('#93C5FD'), 0.45);
+        for (let a = 0; a < 8; a++) {
+          const rad = (a * Math.PI) / 4;
+          surf.line(mx, my, mx + Math.cos(rad) * 8.5, my + Math.sin(rad) * 8.5, 1.4, parseHex('#0F172A'));
         }
-        surf.circle(sx, sy, 6.2, parseHex('#FACC15'));
-        surf.circle(sx, sy, 4.0, parseHex('#FEF08A'));
-        // High-contrast thermometer right (maxed out red mercury)
-        surf.roundRect(x + 30, y + 5, 7.6, 27, 3.8, parseHex('#F8FAFC'));
-        surf.rect(x + 32.1, y + 8, 3.4, 23, parseHex('#DC2626'));
-        surf.circle(x + 33.8, y + 33.5, 5.8, parseHex('#F8FAFC'));
-        surf.circle(x + 33.8, y + 33.5, 4.3, parseHex('#DC2626'));
-        surf.line(x + 26.5, y + 10, x + 29, y + 10, 1.1, PALETTE.white, 0.9);
-        surf.line(x + 26.5, y + 16, x + 29, y + 16, 1.1, PALETTE.white, 0.9);
-        surf.line(x + 26.5, y + 22, x + 29, y + 22, 1.1, PALETTE.white, 0.9);
-        // Red alert triangle lower-left with bold white "!"
-        const tri: Vec2[] = [[x + 14, y + 24.5], [x + 23.5, y + 40.5], [x + 4.5, y + 40.5]];
-        surf.polygon(tri, parseHex('#DC2626'));
-        surf.polyline(tri, 1.5, PALETTE.white, 1, true);
-        surf.line(x + 14, y + 30, x + 14, y + 35.2, 2.0, PALETTE.white);
-        surf.circle(x + 14, y + 38.0, 1.15, PALETTE.white);
-        break;
-      }
-      case 'schiphol_turtles': {
-        surf.gradV(x, y, size, size, parseHex('#334155'), parseHex('#64748B'));
-        // Turtle legs + head + domed shell with centered '26'
-        surf.circle(x + 11, y + 29, 3.0, parseHex('#15803D'));
-        surf.circle(x + 25, y + 29, 3.0, parseHex('#15803D'));
-        surf.circle(x + 33, y + 21, 4.2, parseHex('#22C55E'));
-        surf.circle(x + 34.8, y + 19.8, 1.1, parseHex('#0F172A'));
-        surf.ellipse(x + 18, y + 21, 12, 9.5, parseHex('#16A34A'));
-        surf.ellipse(x + 18, y + 21, 10, 7.5, parseHex('#15803D'));
-        surf.circle(x + 34, y + 34, 4.2, parseHex('#EAB308'));
-        assertTextFits(surf, '26', x + 18, y + 16.5, 20, {
-          size: 8.8, color: PALETTE.white, align: 'center', weight: 1.9,
-        });
-        break;
-      }
-      case 'nvidia_chips': {
-        surf.gradV(x, y, size, size, parseHex('#0F172A'), parseHex('#1E3A8A'));
-        for (let i = 0; i < 3; i++) {
-          const chipY = y + 9 + i * 10;
-          surf.rect(x + 8, chipY, 20, 7, parseHex('#16A34A'));
-          surf.rect(x + 5, chipY + 2, 3, 3, parseHex('#EAB308'));
-          surf.rect(x + 28, chipY + 2, 3, 3, parseHex('#EAB308'));
-        }
-        surf.line(x + 31, y + 4, x + 38, y + 11, 2, parseHex('#EF4444'));
-        surf.line(x + 38, y + 4, x + 31, y + 11, 2, parseHex('#EF4444'));
-        break;
-      }
-      case 'hanoi_trade': {
-        surf.gradV(x, y, size, size, parseHex('#F8FAFC'), parseHex('#E2E8F0'));
-        // Three bloc flags (ASEAN / CPTPP / EU) + globe + accord bridge
-        surf.rect(x + 5, y + 7, 15, 3.5, parseHex('#DC2626'));
-        surf.rect(x + 5, y + 12.5, 15, 3.5, parseHex('#1D4ED8'));
-        surf.rect(x + 5, y + 18, 15, 3.5, parseHex('#D97706'));
-        surf.circle(x + 31, y + 15, 7.5, parseHex('#0284C7'));
-        surf.line(x + 23.5, y + 15, x + 38.5, y + 15, 0.9, PALETTE.white, 0.7);
-        surf.line(x + 31, y + 7.5, x + 31, y + 22.5, 0.9, PALETTE.white, 0.7);
-        surf.roundRect(x + 6, y + 28, 30, 9, 2, parseHex('#0F2942'));
-        surf.line(x + 11, y + 32.5, x + 31, y + 32.5, 2.0, PALETTE.gold);
-        surf.circle(x + 11, y + 32.5, 2.1, PALETTE.gold);
-        surf.circle(x + 31, y + 32.5, 2.1, PALETTE.gold);
-        break;
-      }
-      case 'opec_pressure': {
-        surf.gradV(x, y, size, size, parseHex('#0F172A'), parseHex('#334155'));
-        // High-contrast steel oil barrel + red pressure arrow + crisp gold '$'
-        surf.roundRect(x + 7, y + 10, 17, 25, 2.5, parseHex('#1E293B'));
-        surf.frame(x + 7, y + 10, 17, 25, 1.2, parseHex('#94A3B8'));
-        surf.rect(x + 7, y + 16, 17, 2.2, parseHex('#CBD5E1'));
-        surf.rect(x + 7, y + 26, 17, 2.2, parseHex('#CBD5E1'));
-        surf.polyline([[x + 32, y + 6], [x + 32, y + 19]], 2.2, parseHex('#EF4444'));
-        surf.polyline([[x + 28, y + 15], [x + 32, y + 20], [x + 36, y + 15]], 2.2, parseHex('#EF4444'));
-        assertTextFits(surf, '$', x + 32, y + 25, 12, {
-          size: 10.5, color: PALETTE.gold, align: 'center', weight: 2.0,
-        });
+        surf.circle(mx, my, 5.2, parseHex('#0F172A'));
+        surf.circle(mx - 1.5, my - 1.5, 1.4, parseHex('#64748B'));
         break;
       }
 
+      case 'scene_gaza_rimal': {
+        // Pale dusty Mediterranean sky
+        surf.gradV(x, y, w, h, parseHex('#CBD5E1'), parseHex('#E5DDD0'));
+        // Background low blocks
+        surf.rect(x + 4, y + 31, 24, 21, parseHex('#94A3B8'));
+        surf.rect(x + 30, y + 26, 26, 26, parseHex('#A8A29E'));
+        surf.rect(x + 58, y + 32, 18, 20, parseHex('#78716C'));
+        surf.rect(x + 116, y + 28, 28, 24, parseHex('#94A3B8'));
+        surf.rect(x + 146, y + 24, 24, 28, parseHex('#A8A29E'));
+        surf.rect(x + 170, y + 31, 18, 21, parseHex('#78716C'));
+        // Central taller Rimal concrete apartment block with blast notch
+        surf.polygon(
+          [
+            [x + 74, y + 52],
+            [x + 74, y + 18],
+            [x + 92, y + 18],
+            [x + 96, y + 25],
+            [x + 104, y + 22],
+            [x + 112, y + 27],
+            [x + 112, y + 52],
+          ],
+          parseHex('#78716C'),
+        );
+        // Window grids across buildings
+        const bWindows: readonly { bx: number; by: number; cols: number; rows: number }[] = [
+          { bx: x + 8, by: y + 35, cols: 3, rows: 3 },
+          { bx: x + 34, by: y + 30, cols: 3, rows: 4 },
+          { bx: x + 78, by: y + 24, cols: 4, rows: 5 },
+          { bx: x + 120, by: y + 32, cols: 3, rows: 3 },
+          { bx: x + 150, by: y + 28, cols: 3, rows: 3 },
+        ];
+        for (const bw of bWindows) {
+          for (let r = 0; r < bw.rows; r++) {
+            for (let c = 0; c < bw.cols; c++) {
+              surf.rect(bw.bx + c * 6, bw.by + r * 5, 3.2, 3.0, parseHex('#334155'), 0.78);
+            }
+          }
+        }
+        // Billowing grey-ochre smoke & dust column rising top-right
+        surf.ellipse(x + 104, y + 21, 11, 8, parseHex('#57534E'), 0.84);
+        surf.ellipse(x + 118, y + 14, 15, 9, parseHex('#78716C'), 0.82);
+        surf.ellipse(x + 138, y + 9, 18, 8, parseHex('#A8A29E'), 0.78);
+        surf.ellipse(x + 158, y + 5, 16, 6, parseHex('#A8A29E'), 0.65);
+        // Warm amber blast flash at impact site
+        surf.circle(x + 101, y + 23, 7, parseHex('#F97316'), 0.9);
+        surf.circle(x + 101, y + 23, 3.8, parseHex('#FACC15'));
+        break;
+      }
+
+      case 'scene_asia_rally': {
+        // Dark financial emerald-navy gradient
+        surf.gradV(x, y, w, h, parseHex('#0F172A'), parseHex('#14532D'));
+        // Left skyline: Tokyo Tower + Shanghai Oriental Pearl silhouette
+        surf.rect(x + 4, y + 36, 12, 16, parseHex('#1E293B'));
+        surf.rect(x + 48, y + 34, 14, 18, parseHex('#1E293B'));
+        // Tokyo Tower silhouette (crimson-white lattice)
+        surf.polygon(
+          [
+            [x + 18, y + 52],
+            [x + 25, y + 19],
+            [x + 27, y + 19],
+            [x + 34, y + 52],
+          ],
+          parseHex('#E11D48'),
+        );
+        surf.rect(x + 21, y + 36, 10, 3, PALETTE.white, 0.85);
+        surf.rect(x + 23, y + 27, 6, 2.5, PALETTE.white, 0.85);
+        // Shanghai Oriental Pearl silhouette
+        surf.line(x + 44, y + 17, x + 44, y + 52, 2.0, parseHex('#64748B'));
+        surf.circle(x + 44, y + 26, 3.5, parseHex('#94A3B8'));
+        surf.circle(x + 44, y + 39, 5.2, parseHex('#64748B'));
+        // Rising green market bars center-right
+        const barH: readonly number[] = [10, 15, 13, 21, 27, 33];
+        const barCols: readonly RgbColor[] = [
+          parseHex('#16A34A'),
+          parseHex('#16A34A'),
+          parseHex('#22C55E'),
+          parseHex('#22C55E'),
+          parseHex('#4ADE80'),
+          parseHex('#4ADE80'),
+        ];
+        for (let i = 0; i < barH.length; i++) {
+          const bx = x + 68 + i * 11;
+          surf.rect(bx, y + h - barH[i], 8, barH[i], barCols[i], 0.88);
+        }
+        // Bold ascending gold rally curve
+        const trendPts: Vec2[] = [
+          [x + 62, y + 44],
+          [x + 80, y + 38],
+          [x + 95, y + 39],
+          [x + 112, y + 26],
+          [x + 130, y + 17],
+        ];
+        surf.polyline(trendPts, 2.4, PALETTE.goldBright);
+        surf.polygon(
+          [
+            [x + 134, y + 14],
+            [x + 124, y + 15],
+            [x + 130, y + 23],
+          ],
+          PALETTE.goldBright,
+        );
+        // Crisp upper-right +4.3% badge
+        surf.roundRect(x + 138, y + 4, 46, 15, 2.5, parseHex('#0F2040'), 0.92);
+        surf.roundFrame(x + 138, y + 4, 46, 15, 2.5, 0.8, parseHex('#4ADE80'));
+        chk(
+          assertTextFits(surf, '+4.3%', x + 161, y + 7.4, 42, {
+            size: 8.2,
+            color: parseHex('#4ADE80'),
+            weight: 1.9,
+            align: 'center',
+          }),
+        );
+        break;
+      }
+
+      case 'scene_eu_summit': {
+        // Royal EU blue gradient
+        surf.gradV(x, y, w, h, parseHex('#1E3A8A'), parseHex('#1D4ED8'));
+        // Left circular ring of 12 gold stars (below BRUSSELS badge)
+        const scx = x + 40;
+        const scy = y + 33;
+        for (let i = 0; i < 12; i++) {
+          const rad = (i * Math.PI * 2) / 12;
+          surf.circle(scx + Math.cos(rad) * 13.5, scy + Math.sin(rad) * 13.5, 1.7, parseHex('#FACC15'));
+        }
+        // Center-right white budget document sheet
+        const dx = x + 80;
+        const dy = y + 9;
+        surf.roundRect(dx, dy, 36, 38, 2, parseHex('#F8FAFC'));
+        surf.roundFrame(dx, dy, 36, 38, 2, 0.9, parseHex('#CBD5E1'));
+        // Folded corner & budget table rules
+        surf.polygon(
+          [
+            [dx + 27, dy],
+            [dx + 36, dy + 9],
+            [dx + 27, dy + 9],
+          ],
+          parseHex('#CBD5E1'),
+        );
+        for (let r = 0; r < 5; r++) {
+          surf.line(dx + 5, dy + 13 + r * 5, dx + 30, dy + 13 + r * 5, 1.4, parseHex('#94A3B8'));
+        }
+        // Bold crimson diagonal slash denoting stalled budget talks
+        surf.ring(dx + 18, dy + 19, 13.5, 2.6, parseHex('#DC2626'));
+        surf.line(dx + 8, dy + 9, dx + 28, dy + 29, 3.0, parseHex('#DC2626'));
+        // Gold mini-tag €45BN upper-right
+        surf.roundRect(x + 132, y + 4, 52, 15, 2.5, PALETTE.navy);
+        surf.roundFrame(x + 132, y + 4, 52, 15, 2.5, 0.9, PALETTE.goldBright);
+        chk(
+          assertTextFits(surf, '€45BN', x + 158, y + 7.4, 48, {
+            size: 8.2,
+            color: PALETTE.goldBright,
+            weight: 1.85,
+            align: 'center',
+          }),
+        );
+        break;
+      }
+
+      case 'scene_amazon_strikes': {
+        // Industrial overcast sky
+        surf.gradV(x, y, w, h, parseHex('#E2E8F0'), parseHex('#CBD5E1'));
+        // Dark-slate logistics warehouse backdrop
+        surf.rect(x + 4, y + 16, w - 8, 29, parseHex('#334155'));
+        surf.rect(x + 4, y + 14, w - 8, 3, parseHex('#1E293B'));
+        // Amber loading-bay doors across warehouse
+        for (let b = 0; b < 5; b++) {
+          const bx = x + 12 + b * 34;
+          surf.rect(bx, y + 26, 20, 18, parseHex('#F59E0B'));
+          surf.rect(bx + 1.5, y + 28, 17, 3, parseHex('#B45309'));
+          surf.rect(bx + 1.5, y + 33, 17, 2.5, parseHex('#D97706'));
+          surf.rect(bx + 1.5, y + 38, 17, 2.5, parseHex('#D97706'));
+        }
+        // Asphalt forecourt
+        surf.rect(x, y + 44, w, 8, parseHex('#475569'));
+        // Row of 4 workers in yellow hi-vis vests raising bold crimson picket placards (clear of GERMANY/EU badge)
+        const wxList: readonly number[] = [x + 30, x + 60, x + 90, x + 120];
+        for (let i = 0; i < wxList.length; i++) {
+          const wx = wxList[i];
+          const signLift = i === 0 ? 4 : i % 2 === 0 ? 1 : 3;
+          // Picket stick + crimson placard
+          surf.line(wx + 7, y + 24 + signLift, wx + 7, y + 44, 1.4, parseHex('#E2E8F0'));
+          surf.roundRect(wx - 4, y + 15 + signLift, 22, 11, 1.5, PALETTE.crimson);
+          surf.line(wx - 1, y + 18.5 + signLift, wx + 15, y + 18.5 + signLift, 1.3, PALETTE.white);
+          surf.line(wx + 1, y + 22.5 + signLift, wx + 13, y + 22.5 + signLift, 1.0, parseHex('#FECACA'));
+          // Worker silhouette + yellow hi-vis vest
+          surf.circle(wx, y + 33, 3.0, PALETTE.ink);
+          surf.roundRect(wx - 4.5, y + 36.5, 9, 9.5, 1.5, parseHex('#FACC15'));
+          surf.line(wx - 4, y + 40, wx + 4, y + 40, 1.1, PALETTE.white);
+          surf.rect(wx - 3.5, y + 46, 7, 6, PALETTE.ink);
+        }
+        break;
+      }
+
+      case 'scene_drc_ebola': {
+        // Deep medical crimson-maroon gradient
+        surf.gradV(x, y, w, h, parseHex('#7F1D1D'), parseHex('#450A0A'));
+        // Helper to paint detailed coral-red virus sphere with 8 gold-capped spikes
+        const drawVirus = (vcx: number, vcy: number, vr: number): void => {
+          for (let i = 0; i < 8; i++) {
+            const rad = (i * Math.PI) / 4 + 0.2;
+            const ex = vcx + Math.cos(rad) * (vr + 5.2);
+            const ey = vcy + Math.sin(rad) * (vr + 5.2);
+            surf.line(vcx, vcy, ex, ey, 1.6, parseHex('#FCA5A5'));
+            surf.circle(ex, ey, 2.0, PALETTE.goldBright);
+          }
+          surf.circle(vcx, vcy, vr, parseHex('#DC2626'));
+          surf.ring(vcx, vcy, vr - 2.2, 1.4, parseHex('#FCA5A5'), 0.85);
+          surf.circle(vcx - vr * 0.28, vcy - vr * 0.25, vr * 0.24, parseHex('#FECACA'), 0.7);
+        };
+        drawVirus(x + 34, y + 35, 9.8);
+        drawVirus(x + 154, y + 19, 9.5);
+        // Centered white medical cross framed on dark-crimson relief shield
+        const sx = x + 94;
+        const sy = y + 30;
+        surf.polygon(
+          [
+            [sx - 18, sy - 16],
+            [sx + 18, sy - 16],
+            [sx + 18, sy + 2],
+            [sx, sy + 18],
+            [sx - 18, sy + 2],
+          ],
+          parseHex('#991B1B'),
+        );
+        surf.polyline(
+          [
+            [sx - 18, sy - 16],
+            [sx + 18, sy - 16],
+            [sx + 18, sy + 2],
+            [sx, sy + 18],
+            [sx - 18, sy + 2],
+          ],
+          1.3,
+          parseHex('#FCA5A5'),
+          0.9,
+          true,
+        );
+        surf.rect(sx - 4, sy - 11, 8, 22, PALETTE.white);
+        surf.rect(sx - 11, sy - 4, 22, 8, PALETTE.white);
+        break;
+      }
+
+      case 'scene_un_hunger': {
+        // Warm Sahel amber-ochre sky
+        surf.gradV(x, y, w, 38, parseHex('#92400E'), parseHex('#D97706'));
+        // Dark terracotta dry ground
+        surf.rect(x, y + 38, w, h - 38, parseHex('#78350F'));
+        surf.line(x, y + 38, x + w, y + 38, 1.0, parseHex('#B45309'));
+        // UN light-blue globe with white graticule + gold olive-wreath arcs on left
+        const gx = x + 36;
+        const gy = y + 34;
+        const gr = 11.4;
+        surf.circle(gx, gy, gr, parseHex('#0284C7'));
+        surf.ring(gx, gy, gr, 1.0, PALETTE.white, 0.85);
+        surf.line(gx - gr, gy, gx + gr, gy, 0.8, PALETTE.white, 0.75);
+        surf.line(gx, gy - gr, gx, gy + gr, 0.8, PALETTE.white, 0.75);
+        surf.polyline(arcPoints(gx, gy, gr * 0.55, gr, -90, 90, 12), 0.75, PALETTE.white, 0.7);
+        surf.polyline(arcPoints(gx, gy, gr * 0.55, gr, 90, 270, 12), 0.75, PALETTE.white, 0.7);
+        // Gold olive wreath flanking globe
+        surf.polyline(arcPoints(gx, gy, gr + 3.2, gr + 3.2, 115, 225, 12), 1.6, PALETTE.goldBright);
+        surf.polyline(arcPoints(gx, gy, gr + 3.2, gr + 3.2, -45, 65, 12), 1.6, PALETTE.goldBright);
+        // White relief tent center
+        surf.polygon(
+          [
+            [x + 68, y + 43],
+            [x + 88, y + 23],
+            [x + 108, y + 43],
+          ],
+          parseHex('#F8FAFC'),
+        );
+        surf.polygon(
+          [
+            [x + 88, y + 23],
+            [x + 108, y + 43],
+            [x + 95, y + 43],
+          ],
+          parseHex('#CBD5E1'),
+        );
+        surf.polygon(
+          [
+            [x + 83, y + 43],
+            [x + 88, y + 32],
+            [x + 93, y + 43],
+          ],
+          parseHex('#334155'),
+        );
+        surf.line(x + 77, y + 34, x + 99, y + 34, 1.6, parseHex('#0284C7'));
+        // Drooping golden wheat stalks center-right
+        for (const base of [x + 118, x + 129]) {
+          surf.polyline(
+            quadPoints([base, y + 44], [base + 1, y + 26], [base + 11, y + 23], 10),
+            1.4,
+            PALETTE.goldBright,
+          );
+          surf.ellipse(base + 10, y + 24, 3.2, 1.5, PALETTE.goldBright);
+          surf.ellipse(base + 7, y + 26, 2.8, 1.4, PALETTE.goldBright);
+        }
+        // Upper-right crimson warning badge "16"
+        surf.roundRect(x + 148, y + 4, 36, 16, 2.5, PALETTE.crimson);
+        surf.roundFrame(x + 148, y + 4, 36, 16, 2.5, 0.9, PALETTE.goldBright);
+        chk(
+          assertTextFits(surf, '16', x + 166, y + 7.2, 32, {
+            size: 9.4,
+            color: PALETTE.white,
+            weight: 2.0,
+            align: 'center',
+          }),
+        );
+        break;
+      }
+
+      case 'scene_f1_qatar': {
+        // Night desert sky at Lusail
+        surf.gradV(x, y, w, 34, parseHex('#0B132B'), parseHex('#1E293B'));
+        // Twin slanted Lusail floodlight towers & cones
+        surf.polygon(
+          [
+            [x + 56, y + 3],
+            [x + 28, y + 35],
+            [x + 88, y + 35],
+          ],
+          PALETTE.goldBright,
+          0.18,
+        );
+        surf.polygon(
+          [
+            [x + 124, y + 3],
+            [x + 96, y + 35],
+            [x + 154, y + 35],
+          ],
+          PALETTE.goldBright,
+          0.18,
+        );
+        surf.rect(x + 51, y + 2, 10, 3, PALETTE.white);
+        surf.rect(x + 119, y + 2, 10, 3, PALETTE.white);
+        // Asphalt track & FIA red/white kerb stripes
+        surf.rect(x, y + 34, w, h - 34, parseHex('#334155'));
+        for (let k = 0; k < 16; k++) {
+          surf.rect(x + k * 12, y + 34, 12, 3.5, k % 2 === 0 ? parseHex('#DC2626') : PALETTE.white);
+        }
+        // Motion speed streaks behind car
+        surf.line(x + 6, y + 30, x + 28, y + 30, 1.2, parseHex('#06B6D4'), 0.75);
+        surf.line(x + 10, y + 35, x + 26, y + 35, 1.0, PALETTE.white, 0.6);
+        // Sleek silver-teal Mercedes F1 racecar speeding right
+        // Rear wing & dark diffuser
+        surf.rect(x + 28, y + 24, 9, 10, parseHex('#1E293B'));
+        surf.rect(x + 27, y + 23, 11, 2.5, parseHex('#06B6D4'));
+        // Silver chassis & nose cone
+        surf.polygon(
+          [
+            [x + 34, y + 37],
+            [x + 36, y + 28],
+            [x + 70, y + 27],
+            [x + 114, y + 34],
+            [x + 116, y + 38],
+            [x + 34, y + 38],
+          ],
+          parseHex('#CBD5E1'),
+        );
+        // Turquoise Mercedes sidepod stripe
+        surf.polygon(
+          [
+            [x + 42, y + 35],
+            [x + 56, y + 30],
+            [x + 84, y + 32],
+            [x + 78, y + 36],
+          ],
+          parseHex('#06B6D4'),
+        );
+        // Halo cockpit & rookie helmet
+        surf.polygon(
+          [
+            [x + 58, y + 28],
+            [x + 68, y + 23],
+            [x + 78, y + 28],
+          ],
+          parseHex('#0F172A'),
+        );
+        surf.circle(x + 67, y + 26, 2.6, parseHex('#38BDF8'));
+        // Front wing
+        surf.rect(x + 106, y + 36.5, 14, 2.8, parseHex('#06B6D4'));
+        // Slick black tyres with crisp white rims
+        surf.circle(x + 44, y + 38, 6.2, parseHex('#0F172A'));
+        surf.circle(x + 44, y + 38, 2.8, PALETTE.white);
+        surf.circle(x + 98, y + 38, 5.8, parseHex('#0F172A'));
+        surf.circle(x + 98, y + 38, 2.5, PALETTE.white);
+        // Mini timing box "P1 ANT" top-right
+        surf.roundRect(x + 134, y + 4, 50, 15, 2.5, PALETTE.navy);
+        surf.rect(x + 134, y + 4, 3.5, 15, parseHex('#06B6D4'));
+        chk(
+          assertTextFits(surf, 'P1 ANT', x + 161, y + 7.4, 42, {
+            size: 7.8,
+            color: PALETTE.white,
+            weight: 1.85,
+            align: 'center',
+          }),
+        );
+        break;
+      }
+
+      case 'scene_zelenskyy_kyiv': {
+        // Ukrainian twilight sky (deep blue upper -> warm gold horizon -> dark navy ground)
+        surf.gradV(x, y, w, 28, parseHex('#1D4ED8'), parseHex('#2563EB'));
+        surf.gradV(x, y + 28, w, 12, parseHex('#2563EB'), parseHex('#EAB308'));
+        surf.rect(x, y + 40, w, h - 40, PALETTE.navy);
+        // Left: Kyiv St. Sophia cathedral silhouette with golden domes
+        surf.rect(x + 12, y + 31, 46, 17, parseHex('#1E293B'));
+        surf.rect(x + 22, y + 24, 26, 9, parseHex('#1E293B'));
+        // 3 gleaming golden onion domes
+        const domes: readonly { dx: number; dy: number; rx: number; ry: number }[] = [
+          { dx: x + 19, dy: y + 28, rx: 4.2, ry: 4.5 },
+          { dx: x + 35, dy: y + 20, rx: 6.0, ry: 6.2 },
+          { dx: x + 51, dy: y + 28, rx: 4.2, ry: 4.5 },
+        ];
+        for (const d of domes) {
+          surf.ellipse(d.dx, d.dy, d.rx, d.ry, PALETTE.goldBright);
+          surf.line(d.dx, d.dy - d.ry - 3.5, d.dx, d.dy - d.ry, 1.0, PALETTE.goldBright);
+        }
+        // Center-right: Press podium, speaker silhouette, microphone & golden broadcast arcs
+        const px = x + 104;
+        // Speaker silhouette
+        surf.circle(px, y + 21, 5.2, parseHex('#0F172A'));
+        surf.roundRect(px - 10, y + 26.5, 20, 9, 3, parseHex('#0F172A'));
+        // Dark press podium
+        surf.polygon(
+          [
+            [px - 13, y + 33],
+            [px + 13, y + 33],
+            [px + 11, y + 52],
+            [px - 11, y + 52],
+          ],
+          parseHex('#334155'),
+        );
+        // Mini Ukrainian blue/gold emblem on podium front
+        surf.rect(px - 5, y + 38, 10, 3, parseHex('#2563EB'));
+        surf.rect(px - 5, y + 41, 10, 3, parseHex('#EAB308'));
+        // Slender microphone
+        surf.line(px + 9, y + 33, px + 14, y + 24, 1.2, parseHex('#CBD5E1'));
+        surf.circle(px + 14.5, y + 23.5, 1.8, parseHex('#E2E8F0'));
+        // Concentric golden speech / broadcast wave arcs
+        for (const r of [9, 16, 23]) {
+          surf.polyline(arcPoints(px + 17, y + 22, r, r, -42, 42, 12), 1.6, PALETTE.goldBright, 0.92);
+        }
+        break;
+      }
+
+      case 'scene_black_friday': {
+        // Deep retail navy gradient
+        surf.gradV(x, y, w, h, parseHex('#0B1628'), parseHex('#1E293B'));
+        // Left cluster of 3 vivid shopping bags (green, crimson with %, amber — clear of UNITED STATES badge)
+        // Green rear-left bag
+        surf.polyline(arcPoints(x + 21, y + 25, 4.8, 5.0, 180, 360, 10), 1.5, PALETTE.goldBright);
+        surf.roundRect(x + 11, y + 25, 20, 24, 2, parseHex('#059669'));
+        // Amber rear-right bag
+        surf.polyline(arcPoints(x + 56, y + 26, 4.4, 4.8, 180, 360, 10), 1.5, PALETTE.goldBright);
+        surf.roundRect(x + 47, y + 26, 18, 23, 2, parseHex('#D97706'));
+        // Front signature crimson bag with bold white %
+        surf.polyline(arcPoints(x + 39, y + 23, 6.0, 5.5, 180, 360, 12), 1.8, PALETTE.goldBright);
+        surf.roundRect(x + 25, y + 23, 28, 26, 2.2, parseHex('#DC2626'));
+        surf.rect(x + 25, y + 23, 28, 4.2, parseHex('#991B1B'));
+        chk(
+          assertTextFits(surf, '%', x + 39, y + 30.5, 22, {
+            size: 13.0,
+            color: PALETTE.white,
+            weight: 1.9,
+            align: 'center',
+          }),
+        );
+        // Center hanging gold price tag
+        surf.line(x + 86, y, x + 86, y + 14, 1.1, parseHex('#CBD5E1'));
+        surf.polygon(
+          [
+            [x + 78, y + 15],
+            [x + 86, y + 10],
+            [x + 94, y + 15],
+            [x + 94, y + 36],
+            [x + 78, y + 36],
+          ],
+          PALETTE.goldBright,
+        );
+        surf.circle(x + 86, y + 16, 1.8, parseHex('#0B1628'));
+        surf.line(x + 81, y + 24, x + 91, y + 24, 1.4, parseHex('#7F1D1D'));
+        surf.line(x + 81, y + 29, x + 89, y + 29, 1.2, parseHex('#7F1D1D'));
+        // Upper-right dark gold-bordered mini plaque showing "126M [EST]" (above bottom-right FORECAST pill)
+        surf.roundRect(x + 105, y + 5, 79, 21, 3, PALETTE.navy);
+        surf.roundFrame(x + 105, y + 5, 79, 21, 3, 1.1, PALETTE.gold);
+        chk(
+          assertTextFits(surf, '126M [EST]', x + 144.5, y + 10.6, 74, {
+            size: 8.4,
+            color: PALETTE.goldBright,
+            weight: 1.9,
+            align: 'center',
+          }),
+        );
+        break;
+      }
     }
+    // Keep accent referenced cleanly without overriding bespoke illustration art
+    if (accent[0] < 0) surf.rect(x, y, 0, 0, accent);
   });
-
-  surf.frame(x, y, size, size, 1, accent, 0.85);
 }
 
-
 // ============================================================================
-// PART 8: Seven-Band Editorial Broadsheet Compositor (Clean-Room Engine)
+// PART 8: Six-Section Editorial Broadsheet Compositor (Revision v4)
 // ============================================================================
 
 const TIER_COLORS: Record<EpistemicTier, RgbColor> = {
-  OFFICIAL: parseHex('#0F2942'),
+  OFFICIAL: parseHex('#0F766E'),
   CONFIRMED: parseHex('#15803D'),
   REPORTED: parseHex('#1D4ED8'),
   FORECAST: parseHex('#B45309'),
@@ -2242,35 +2970,66 @@ const TIER_SEQUENCE: readonly EpistemicTier[] = [
   'CLAIM',
 ];
 
-const HEADER_TINT = parseHex('#E5E1D6');
+const HERO_LABELS: Record<string, string> = {
+  H1: 'WELLINGTON',
+  H2: 'US EAST',
+  H3: 'NEW YORK',
+};
 
-// Exact vertical geometry: 4 + 74 + 4 + 54 + 4 + 166 + 4 + 200 + 5 + 426 + 4 + 42 + 4 + 29 + 4 = 1024px
-const SHEET_GRID = {
+const HERO_CALLOUTS: Record<string, { readonly text: string; readonly color: RgbColor }> = {
+  H1: { text: '66 NEEDED', color: parseHex('#B91C1C') },
+  H2: { text: '70 MPH • 800K OUT', color: parseHex('#B91C1C') },
+  H3: { text: 'S&P +1.60%', color: parseHex('#047857') },
+};
+
+const SCENE_LABELS: Record<string, string> = {
+  S4: 'HORMUZ',
+  S5: 'GAZA CITY',
+  S6: 'TOKYO/SHANGHAI',
+  S7: 'BRUSSELS',
+  S8: 'GERMANY/EU',
+  S9: 'DR CONGO',
+  S10: 'GENEVA/UN',
+  S11: 'LUSAIL, QATAR',
+  S12: 'KYIV',
+  S13: 'UNITED STATES',
+};
+
+// Exact vertical geometry: 176 + 6 + 264 + 5 + 253 + 6 + 196 + 6 + 58 + 5 + 44 + 5 = 1024px
+const REV4_LAYOUT = {
   x0: MARGIN_X,
   w: CONTENT_W,
-  band1: { y: 4, h: 74 },
-  band2: { y: 82, h: 54 },
-  band3: { y: 140, h: 166 },
-  band4: { y: 310, h: 200 },
-  band5: { y: 515, h: 426, leftW: 380, gutter: 8, rightX: 402, rightW: 608 },
-  band6: { y: 945, h: 42 },
-  band7: { y: 991, h: 29 },
+  header: { y: 0, h: 176 },
+  topBar: { y: 0, h: 22 },
+  masthead: { y: 22, h: 86 },
+  strapline: { y: 108, h: 22 },
+  pills: { y: 130, h: 24 },
+  utc: { y: 154, h: 22 },
+  heroes: { y: 182, h: 264 },
+  scenes: { y: 451, h: 253 },
+  lower: { y: 710, h: 196 },
+  dateCheck: { y: 912, h: 58 },
+  footer: { y: 975, h: 44 },
 } as const;
 
 interface EditionAudit {
   readonly storyCount: number;
+  readonly regionTally: Record<RegionPillKey, number>;
   readonly zoneTally: Record<GeographicZone, number>;
   readonly beatTally: Record<BeatKey, number>;
   readonly tierTally: Record<EpistemicTier, number>;
+  readonly activeRegions: number;
   readonly activeZones: number;
   readonly activeBeats: number;
   readonly sceneCount: number;
-  readonly briefCount: number;
-  readonly digestCount: number;
+  readonly alsoOnCount: number;
   readonly labelledEstimates: number;
 }
 
 function tallyEdition(): EditionAudit {
+  const regionTally = {} as Record<RegionPillKey, number>;
+  for (const r of REGION_SEQUENCE) regionTally[r] = 0;
+
   const zoneTally = {} as Record<GeographicZone, number>;
   for (const z of ZONE_SEQUENCE) zoneTally[z] = 0;
 
@@ -2285,27 +3044,33 @@ function tallyEdition(): EditionAudit {
     CLAIM: 0,
   };
 
-  const allEntries: readonly StoryClassification[] = [
-    ...LEAD_TRIPTYCH,
-    ...SCENE_REPORTS,
-    ...DESK_BRIEFS,
-    ...DIGEST_LINES,
-  ];
-
-  for (const entry of allEntries) {
-    zoneTally[entry.zone] += 1;
-    beatTally[entry.beat] += 1;
-    tierTally[entry.tier] += 1;
+  let storyCount = 0;
+  for (const h of LEAD_TRIPTYCH) {
+    storyCount += 1;
+    regionTally[ZONE_TO_REGION[h.zone]] += 1;
+    zoneTally[h.zone] += 1;
+    beatTally[h.beat] += 1;
+    tierTally[h.tier] += 1;
+  }
+  for (const s of SCENE_REPORTS) {
+    storyCount += 1;
+    regionTally[ZONE_TO_REGION[s.zone]] += 1;
+    zoneTally[s.zone] += 1;
+    beatTally[s.beat] += 1;
+    tierTally[s.tier] += 1;
+  }
+  for (const a of ALSO_ON_STORIES) {
+    storyCount += 1;
+    regionTally[ZONE_TO_REGION[a.zone]] += 1;
+    zoneTally[a.zone] += 1;
+    beatTally[a.beat] += 1;
+    tierTally[a.tier] += 1;
   }
 
-  // Verify every audited estimate token appears in an [EST]-tagged copy string.
-  const estimateCorpus = [
-    ...HEADLINE_METRICS.map((m) => `${m.numeral} ${m.heading} ${m.caption}`),
-    ...LEAD_TRIPTYCH.map((h) => `${h.headline} ${h.deck}`),
-    ...DESK_BRIEFS.map((b) => `${b.headline} ${b.summary}`),
-    ...DIGEST_LINES.map((d) => d.line),
-    ...DESK_DATA_CARDS.map((c) => `${c.rowA} ${c.rowB}`),
-  ];
+  const estimateCorpus: string[] = [];
+  for (const h of LEAD_TRIPTYCH) estimateCorpus.push(`${h.headline} ${h.deck} ${h.credit}`);
+  for (const s of SCENE_REPORTS) estimateCorpus.push(`${s.headline} ${s.summary} ${s.credit}`);
+  for (const a of ALSO_ON_STORIES) estimateCorpus.push(`${a.line} ${a.credit}`);
 
   let labelledEstimates = 0;
   for (const token of AUDITED_ESTIMATE_TOKENS) {
@@ -2315,15 +3080,16 @@ function tallyEdition(): EditionAudit {
   }
 
   return {
-    storyCount: allEntries.length,
+    storyCount,
+    regionTally,
     zoneTally,
     beatTally,
     tierTally,
+    activeRegions: REGION_SEQUENCE.filter((r) => regionTally[r] > 0).length,
     activeZones: ZONE_SEQUENCE.filter((z) => zoneTally[z] > 0).length,
     activeBeats: BEAT_SEQUENCE.filter((b) => beatTally[b] > 0).length,
     sceneCount: LEAD_TRIPTYCH.length + SCENE_REPORTS.length,
-    briefCount: DESK_BRIEFS.length,
-    digestCount: DIGEST_LINES.length,
+    alsoOnCount: ALSO_ON_STORIES.length,
     labelledEstimates,
   };
 }
@@ -2385,10 +3151,76 @@ class SheetComposer {
     return pillW;
   }
 
-  cardBox(x: number, y: number, w: number, h: number, accent: RgbColor, accentH = 2, bg: RgbColor = PALETTE.card, border: RgbColor = PALETTE.rule): void {
+  cardBox(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    accent: RgbColor,
+    accentH = 2,
+    bg: RgbColor = PALETTE.card,
+    border: RgbColor = PALETTE.rule,
+  ): void {
     this.surface.rect(x, y, w, h, bg);
     this.surface.frame(x, y, w, h, 1, border);
     if (accentH > 0) this.surface.rect(x, y, w, accentH, accent);
+  }
+
+  locationBadge(num: number, label: string, x: number, y: number, compact = false): void {
+    const pillH = compact ? 13 : 18;
+    const fontSize = compact ? 6.8 : 8.4;
+    const circleR = compact ? 4.8 : 6.4;
+    const padLeft = compact ? 2.2 : 3.0;
+    const gap = compact ? 3.5 : 4.5;
+    const padRight = compact ? 4.5 : 6.0;
+    const labelStyle: TextStyle = {
+      size: fontSize,
+      color: PALETTE.white,
+      weight: 1.75,
+      tracking: 0.03,
+      scaleX: compact ? 0.94 : 0.98,
+    };
+    const labelW = measureString(label, labelStyle);
+    const pillW = Math.ceil(padLeft + circleR * 2 + gap + labelW + padRight);
+    this.surface.roundRect(x, y, pillW, pillH, pillH * 0.5, PALETTE.navy, 0.92);
+    this.surface.roundFrame(x, y, pillW, pillH, pillH * 0.5, 0.7, PALETTE.white, 0.4);
+
+    const numCx = x + padLeft + circleR;
+    const numCy = y + pillH * 0.5;
+    this.surface.circle(numCx, numCy, circleR, PALETTE.white);
+    const numStr = String(num);
+    const numFont = compact ? (num >= 10 ? 5.8 : 6.4) : 7.8;
+    this.checked(numStr, numCx, numCy - numFont * 0.5, circleR * 2.1, {
+      size: numFont,
+      color: PALETTE.navy,
+      weight: 1.95,
+      tracking: 0.01,
+      scaleX: num >= 10 ? 0.88 : 1.0,
+      align: 'center',
+    });
+
+    const textX = numCx + circleR + gap;
+    this.checked(label, textX, y + (pillH - fontSize) * 0.5, labelW + 2, labelStyle);
+  }
+
+  artTierPill(tier: EpistemicTier, rightX: number, bottomY: number, compact = false): void {
+    const pillH = compact ? 13 : 16;
+    const fontSize = compact ? 6.8 : 7.9;
+    const style: TextStyle = {
+      size: fontSize,
+      color: PALETTE.white,
+      weight: 1.7,
+      tracking: 0.04,
+      scaleX: 0.95,
+      align: 'center',
+    };
+    const textW = measureString(tier, style);
+    const pillW = Math.ceil(textW + (compact ? 8 : 10));
+    const leftX = rightX - pillW;
+    const topY = bottomY - pillH;
+    this.surface.roundRect(leftX, topY, pillW, pillH, 2.5, TIER_COLORS[tier]);
+    this.surface.roundFrame(leftX, topY, pillW, pillH, 2.5, 1.0, PALETTE.white);
+    this.checked(tier, leftX + pillW * 0.5, topY + (pillH - fontSize) * 0.5, pillW - 2, style);
   }
 }
 
@@ -2397,213 +3229,342 @@ function mapEquirect(lon: number, lat: number, mx: number, my: number, mw: numbe
 }
 
 // ----------------------------------------------------------------------------
-// Band 1 (y=4..78): Masthead, Navy Date Ribbon & 3-Story Strapline
+// Section 1 (y=0..176): Top Bar, Giant Serif Date, Crimson Strapline, 7 Pills, UTC Strip
 // ----------------------------------------------------------------------------
-function composeMastheadBand(c: SheetComposer): void {
-  const { x0, w } = SHEET_GRID;
-  const centerX = x0 + w * 0.5;
+function composeHeaderSection(c: SheetComposer): void {
   const s = c.surface;
+  const { x0, w } = REV4_LAYOUT;
 
-  // Classic broadsheet double top rule (y=4..8)
-  s.rect(x0, 4, w, 2, PALETTE.ink);
-  s.rect(x0, 7, w, 1, PALETTE.ink);
-
-  // Side ears (left & right)
-  c.checked('GLOBAL EDITION', x0, 9.8, 230, { size: 9.8, color: PALETTE.inkMid, weight: 1.5 });
-  c.checked('ALL TIME ZONES • TIER-1 WIRES', x0, 21.8, 245, { size: 8.8, color: PALETTE.inkMuted, weight: 1.05 });
-
-  c.checked('ONE DAY IN PRINT', x0 + w, 9.8, 230, { size: 9.8, color: PALETTE.inkMid, weight: 1.5, align: 'right' });
-  c.checked('SINGLE-DAY SCOPE • ZERO PRE-13 NOV', x0 + w, 21.8, 265, { size: 8.8, color: PALETTE.inkMuted, weight: 1.05, align: 'right' });
-
-  // Serif masthead nameplate
-  c.checked('THE WORLD IN ONE DAY', centerX, 9.4, 490, {
-    size: 22.0,
-    color: PALETTE.ink,
-    weight: 2.05,
-    align: 'center',
-    serif: true,
-    tracking: 0.05,
-  });
-
-  // High-contrast navy date ribbon (y=34..58, h=24) with muted gold hairlines
-  const ribY = 34;
-  const ribH = 24;
-  s.rect(x0, ribY, w, ribH, PALETTE.navy);
-  s.rect(x0, ribY, w, 1.5, PALETTE.goldMuted);
-  s.rect(x0, ribY + ribH - 1.5, w, 1.5, PALETTE.goldMuted);
-
-  c.checked(`${c.audit.storyCount} FRI STORIES`, x0 + 10, ribY + 6.9, 210, {
+  // 1A. Full-bleed Top Navy Bar (y=0..22)
+  s.rect(0, 0, CANVAS_W, 22, PALETTE.navy);
+  s.rect(0, 20.5, CANVAS_W, 1.5, PALETTE.gold);
+  c.checked('THE WORLD IN ONE DAY', x0, 5.2, 300, {
     size: 10.2,
-    color: PALETTE.gold,
-    weight: 1.5,
-    tracking: 0.03,
+    color: PALETTE.goldBright,
+    weight: 1.85,
+    tracking: 0.06,
   });
-  c.checked('FRIDAY, 27 NOVEMBER 2026', centerX, ribY + 3.2, 440, {
-    size: 17.8,
+  const editionBanner = `${c.audit.storyCount} STORIES • ${c.audit.activeRegions} REGIONS • ALL FROM THIS ONE DAY`;
+  c.checked(editionBanner, x0 + w, 5.4, 520, {
+    size: 9.8,
     color: PALETTE.white,
-    weight: 1.98,
-    align: 'center',
-    tracking: 0.05,
-  });
-  const editionSummary = `${c.audit.activeZones} REGIONS • ${c.audit.sceneCount} SCENES • ${c.audit.activeBeats} BEATS`;
-  c.checked(editionSummary, x0 + w - 10, ribY + 6.9, 280, {
-    size: 10.2,
-    color: PALETTE.gold,
-    weight: 1.5,
+    weight: 1.65,
+    tracking: 0.04,
     align: 'right',
-    tracking: 0.03,
   });
 
-  // 3-story lead strapline (y=60..76)
-  const strap =
-    'TOP 3 TODAY: BLACK FRIDAY 126M [EST] • 45 DRONES DOWN OVER LENINGRAD • UN WARNS 16 HUNGER HOTSPOTS';
-  c.fit(strap, x0 + 6, 60.2, w - 12, 15.6, {
-    maxSize: 10.2,
-    minSize: 8.8,
-    maxLines: 1,
-    color: PALETTE.ink,
-    weight: 1.5,
+  // 1B. Giant Serif Masthead Date (y=22..108) — unclipped curves, generous air above/below
+  c.checked('Friday 27 November 2026', x0 + w * 0.5, 29.8, w, {
+    size: 59,
+    color: PALETTE.navy,
+    weight: 1.66,
+    tracking: 0.032,
+    scaleX: 1.05,
+    serif: true,
     align: 'center',
-    vCenter: true,
   });
-}
 
-// ----------------------------------------------------------------------------
-// Band 2 (y=82..136): The Day in Numbers (6 Equal Tiles, 161x44px)
-// ----------------------------------------------------------------------------
-function composeKeyNumbersBand(c: SheetComposer): void {
-  const { x0, w, band2 } = SHEET_GRID;
-  const tileY = band2.y + 9.2; // 91.2..136.0
-  const tileH = band2.h - 9.2; // 44.8
-  const tileW = 161;
-  const gapX = 6;
-  const padNumX = 12; // >=12px inner padding each side (>=26px from canvas edge)
-  const numW = tileW - padNumX * 2; // 137
-
+  // 1C. Crimson Bold Strapline (y=108..130)
   c.fit(
-    'THE DAY IN NUMBERS — FRIDAY 27 NOV ONLY • [EST] = PRE-DAY FORECAST',
+    'NZ coalition loses its majority • Thanksgiving storm cuts power to 800,000 • Wall St caps best week in 19 months',
     x0,
-    band2.y - 1.2,
+    110,
     w,
-    9.4,
+    19,
     {
-      maxSize: 8.4,
-      minSize: 7.6,
+      maxSize: 12.6,
+      minSize: 10.6,
       maxLines: 1,
-      color: PALETTE.navy,
+      color: PALETTE.crimson,
       weight: 1.65,
-      tracking: 0.03,
-      align: 'left',
+      tracking: 0.02,
+      align: 'center',
       vCenter: true,
     },
   );
 
-  for (let i = 0; i < HEADLINE_METRICS.length; i++) {
-    const card = HEADLINE_METRICS[i];
-    const tx = x0 + i * (tileW + gapX);
-    c.cardBox(tx, tileY, tileW, tileH, parseHex(card.accentHex), 2.1);
+  // 1D. 7 Bold Colored Region Pills (y=130..154)
+  const pillStyle: TextStyle = {
+    size: 9.4,
+    color: PALETTE.white,
+    weight: 1.75,
+    tracking: 0.04,
+    align: 'center',
+  };
+  const pillGap = 7;
+  const pillMeta: { key: RegionPillKey; text: string; width: number; color: RgbColor }[] = [];
+  let rowW = 0;
+  for (let i = 0; i < REGION_SEQUENCE.length; i++) {
+    const rKey = REGION_SEQUENCE[i];
+    const desc = REGION_REGISTRY[rKey];
+    const label = `${desc.key} ${c.audit.regionTally[rKey]}`;
+    const pw = Math.ceil(measureString(label, pillStyle) + 18);
+    pillMeta.push({ key: rKey, text: label, width: pw, color: desc.color });
+    rowW += pw + (i > 0 ? pillGap : 0);
+  }
+  let curX = (CANVAS_W - rowW) * 0.5;
+  const pillY = 132.5;
+  const pillH = 19;
+  for (const pm of pillMeta) {
+    s.roundRect(curX, pillY, pm.width, pillH, 4, pm.color);
+    c.checked(pm.text, curX + pm.width * 0.5, pillY + (pillH - 9.4) * 0.5, pm.width - 4, pillStyle);
+    curX += pm.width + pillGap;
+  }
 
-    // Primary numeral: 17.8px bold, scaleX=1.0, crisp air above & below '$' stem
-    c.fit(card.numeral, tx + padNumX, tileY + 4.5, numW, 19.8, {
-      maxSize: 17.8,
-      minSize: 16.0,
-      maxLines: 1,
-      color: PALETTE.ink,
-      weight: 1.92,
-      align: 'center',
-      vCenter: false,
-    });
+  // 1E. Navy UTC Timeline Strip (y=154..176)
+  const utcY = 155;
+  const utcH = 20;
+  s.roundRect(x0, utcY, w, utcH, 3, PALETTE.navy);
+  s.roundRect(x0, utcY, 38, utcH, 3, PALETTE.crimson);
+  c.checked('UTC', x0 + 19, utcY + (utcH - 8.8) * 0.5, 34, {
+    size: 8.8,
+    color: PALETTE.white,
+    weight: 1.85,
+    tracking: 0.05,
+    align: 'center',
+  });
 
-    // Metric heading (uppercase bold)
-    c.fit(card.heading, tx + 8, tileY + 25.5, tileW - 16, 9.0, {
-      maxSize: 7.9,
-      minSize: 7.4,
-      maxLines: 1,
-      color: PALETTE.inkMid,
-      weight: 1.55,
-      align: 'center',
-      vCenter: false,
-    });
-
-    // Friday source / estimate context sublabel
-    c.fit(card.caption, tx + 6, tileY + 34.8, tileW - 12, 8.6, {
-      maxSize: 7.5,
-      minSize: 7.0,
-      maxLines: 1,
-      color: PALETTE.inkMuted,
-      weight: 1.0,
-      align: 'center',
-      vCenter: false,
-    });
+  const stripStartX = x0 + 44;
+  const slotW = (w - 48) / UTC_CHRONOLOGY.length; // ~158px per stop
+  const timeStyle: TextStyle = {
+    size: 8.8,
+    color: PALETTE.goldBright,
+    weight: 1.85,
+    tracking: 0.02,
+  };
+  const evStyle: TextStyle = {
+    size: 8.6,
+    color: PALETTE.white,
+    weight: 1.15,
+    tracking: 0.015,
+  };
+  for (let i = 0; i < UTC_CHRONOLOGY.length; i++) {
+    const stop = UTC_CHRONOLOGY[i];
+    const slotX = stripStartX + i * slotW;
+    if (i > 0) {
+      c.checked('•', slotX - 2, utcY + (utcH - 8.6) * 0.5, 8, {
+        size: 8.6,
+        color: PALETTE.goldBright,
+        weight: 1.8,
+        align: 'center',
+      });
+    }
+    const timeW = measureString(stop.utc, timeStyle);
+    const evW = measureString(stop.caption, evStyle);
+    const pairW = timeW + 4.5 + evW;
+    const startX = slotX + Math.max(4, (slotW - pairW) * 0.5);
+    c.checked(stop.utc, startX, utcY + (utcH - 8.8) * 0.5, timeW + 2, timeStyle);
+    c.checked(stop.caption, startX + timeW + 4.5, utcY + (utcH - 8.6) * 0.5, slotW - timeW - 8, evStyle);
   }
 }
 
 // ----------------------------------------------------------------------------
-// Band 3 (y=140..306): Three BIG Hero Scenes Triptych (3 x 328x166px)
+// Section 2 (y=182..446): Three Tall Hero Cards + Dark Navy "THE DAY IN NUMBERS" Column
 // ----------------------------------------------------------------------------
-function composeHeroTriptychBand(c: SheetComposer): void {
-  const { x0, band3 } = SHEET_GRID;
-  const cardW = 328;
-  const gapX = 6;
-  const artW = 316;
-  const artH = 92;
-  const onArtCheck = (res: { clipped: boolean }): void => c.noteClip(res);
+function composeHeroAndNumbersSection(c: SheetComposer): void {
+  const s = c.surface;
+  const { y, h } = REV4_LAYOUT.heroes;
+  const cardW = 256;
+  const gap = 8;
 
   for (let i = 0; i < LEAD_TRIPTYCH.length; i++) {
-    const lead = LEAD_TRIPTYCH[i];
-    const cx = x0 + i * (cardW + gapX);
-    const cy = band3.y;
-    const zoneInfo = ZONE_REGISTRY[lead.zone];
-    const beatInfo = BEAT_REGISTRY[lead.beat];
+    const hero = LEAD_TRIPTYCH[i];
+    const cx = REV4_LAYOUT.x0 + i * (cardW + gap);
+    const regKey = ZONE_TO_REGION[hero.zone];
+    const regCol = REGION_REGISTRY[regKey].color;
 
-    c.cardBox(cx, cy, cardW, band3.h, zoneInfo.color, 3);
+    c.cardBox(cx, y, cardW, h, regCol, 3);
 
-    // Kicker row: short zone code + beat on left, status pill on right (y=144.5..156)
-    const pillW = c.pillRight(lead.tier, cx + cardW - 6, cy + 4.4, 8.0, 11.4);
-    const kicker = `${lead.zone} • ${beatInfo.label.toUpperCase()}`;
-    c.checked(kicker, cx + 6, cy + 5.5, cardW - pillW - 18, {
-      size: 9.8,
-      color: zoneInfo.color,
-      weight: 1.65,
-      tracking: 0.03,
-    });
-
-    // Panoramic 316x92 illustrated panel (exact blueprint y=158..250)
-    const artX = cx + 6;
-    const artY = cy + 18;
-    if (lead.artwork === 'hero_black_friday') {
-      drawHeroBlackFriday(c.surface, artX, artY, artW, artH, onArtCheck);
-    } else if (lead.artwork === 'hero_st_petersburg') {
-      drawHeroStPetersburg(c.surface, artX, artY, artW, artH, onArtCheck);
+    // Artwork panel (250 x 144)
+    const ax = cx + 3;
+    const ay = y + 3;
+    const aw = 250;
+    const ah = 144;
+    if (hero.artwork === 'hero_nz_parliament') {
+      drawHeroNzParliament(s, ax, ay, aw, ah, (r) => c.noteClip(r));
+    } else if (hero.artwork === 'hero_storm') {
+      drawHeroStorm(s, ax, ay, aw, ah, (r) => c.noteClip(r));
     } else {
-      drawHeroUnHunger(c.surface, artX, artY, artW, artH, onArtCheck);
+      drawHeroWallSt(s, ax, ay, aw, ah, (r) => c.noteClip(r));
     }
-    c.surface.frame(artX, artY, artW, artH, 1, PALETTE.ruleDark);
+    s.frame(ax, ay, aw, ah, 1, PALETTE.ruleDark);
 
-    // Single-line commanding headline (y=252.5..269)
-    c.fit(lead.headline, cx + 6, cy + 112.5, artW, 16.5, {
-      maxSize: 14.6,
-      minSize: 12.0,
+    // Art overlays: top-left locationBadge, top-right callout pill, bottom-right artTierPill
+    c.locationBadge(i + 1, HERO_LABELS[hero.id] ?? hero.zone, ax + 5, ay + 5, false);
+
+    const callout = HERO_CALLOUTS[hero.id];
+    if (callout) {
+      const callStyle: TextStyle = {
+        size: 8.0,
+        color: PALETTE.white,
+        weight: 1.85,
+        tracking: 0.03,
+        scaleX: 0.96,
+        align: 'center',
+      };
+      const callW = Math.ceil(measureString(callout.text, callStyle) + 12);
+      const callX = ax + aw - 5 - callW;
+      const callY = ay + 5;
+      const callH = 16;
+      s.roundRect(callX, callY, callW, callH, 2.5, callout.color);
+      s.roundFrame(callX, callY, callW, callH, 2.5, 0.9, PALETTE.white, 0.9);
+      c.checked(callout.text, callX + callW * 0.5, callY + (callH - 8.0) * 0.5, callW - 2, callStyle);
+    }
+
+    c.artTierPill(hero.tier, ax + aw - 5, ay + ah - 5, false);
+
+    // Text hierarchy below art
+    const tx = cx + 8;
+    const tw = cardW - 16;
+    const kicker = `${regKey} • ${hero.beat.toUpperCase()}`;
+    c.fit(kicker, tx, y + 151, tw, 11, {
+      maxSize: 9.2,
+      minSize: 8.2,
       maxLines: 1,
-      color: PALETTE.ink,
-      weight: 1.9,
+      color: regCol,
+      weight: 1.85,
+      tracking: 0.04,
       vCenter: true,
     });
 
-    // Two-line factual subline (y=271..294)
-    c.fit(lead.deck, cx + 6, cy + 131.0, artW, 23.0, {
-      maxSize: 9.6,
-      minSize: 8.6,
+    c.fit(hero.headline, tx, y + 163.5, tw, 41.5, {
+      maxSize: 14.8,
+      minSize: 12.6,
       maxLines: 2,
-      lineHeight: 1.2,
+      lineHeight: 1.26,
+      color: PALETTE.ink,
+      weight: 1.92,
+    });
+
+    c.fit(hero.deck, tx, y + 207.5, tw, 38.5, {
+      maxSize: 9.5,
+      minSize: 8.2,
+      maxLines: 3,
+      lineHeight: 1.24,
       color: PALETTE.inkMid,
       weight: 1.05,
     });
 
-    // Source line cleanly inside card bottom border (y=295.4..304.6 < 306)
-    c.fit(lead.credit, cx + 6, cy + 155.2, artW, 9.4, {
+    c.fit(hero.credit, tx, y + 249.5, tw, 11.5, {
       maxSize: 8.2,
-      minSize: 7.4,
+      minSize: 7.0,
+      maxLines: 1,
+      color: PALETTE.inkMuted,
+      weight: 1.05,
+      vCenter: true,
+    });
+  }
+
+  // Right Dark Navy "THE DAY IN NUMBERS" Column (x=806..1010, w=204, y=182..446)
+  const numX = 806;
+  const numW = 204;
+  s.rect(numX, y, numW, h, PALETTE.navy);
+  s.rect(numX, y, numW, 3, PALETTE.gold);
+  s.frame(numX, y, numW, h, 1, parseHex('#1E3A5F'));
+
+  c.checked('THE DAY IN NUMBERS', numX + 10, y + 8, numW - 20, {
+    size: 10.2,
+    color: PALETTE.goldBright,
+    weight: 1.9,
+    tracking: 0.05,
+  });
+  s.rect(numX + 10, y + 23.5, numW - 20, 1, PALETTE.gold, 0.65);
+
+  const sepCol = parseHex('#1E3A5F');
+  const capCol = parseHex('#E2E8F0');
+  for (let i = 0; i < HEADLINE_METRICS.length; i++) {
+    const metric = HEADLINE_METRICS[i];
+    const rowY = y + 28 + i * 39.2;
+    c.fit(metric.numeral, numX + 10, rowY + 0.5, numW - 20, 20.5, {
+      maxSize: 18.4,
+      minSize: 16.0,
+      maxLines: 1,
+      color: parseHex(metric.accentHex),
+      weight: 2.02,
+      tracking: 0.02,
+    });
+    c.fit(metric.caption, numX + 10, rowY + 23.8, numW - 20, 11.5, {
+      maxSize: 8.6,
+      minSize: 7.6,
+      maxLines: 1,
+      color: capCol,
+      weight: 1.15,
+      vCenter: true,
+    });
+    if (i < HEADLINE_METRICS.length - 1) {
+      s.rect(numX + 10, rowY + 37.2, numW - 20, 1, sepCol);
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Section 3 (y=451..704): 2x5 Grid of 10 Panoramic Illustrated Scene Cards
+// ----------------------------------------------------------------------------
+function composeSmallScenesSection(c: SheetComposer): void {
+  const s = c.surface;
+  const baseY = 451;
+  const cardW = 192;
+  const cardH = 123;
+  const gapX = 9;
+  const gapY = 7;
+
+  for (let i = 0; i < SCENE_REPORTS.length; i++) {
+    const story = SCENE_REPORTS[i];
+    const col = i % 5;
+    const row = Math.floor(i / 5);
+    const cx = REV4_LAYOUT.x0 + col * (cardW + gapX);
+    const cy = baseY + row * (cardH + gapY);
+    const regKey = ZONE_TO_REGION[story.zone];
+    const regCol = REGION_REGISTRY[regKey].color;
+
+    c.cardBox(cx, cy, cardW, cardH, regCol, 2.5);
+
+    // Panoramic illustration panel (188 x 52)
+    const ax = cx + 2;
+    const ay = cy + 2.5;
+    const aw = 188;
+    const ah = 52;
+    drawSmallScene(s, story.artwork, ax, ay, aw, ah, regCol, (r) => c.noteClip(r));
+    s.frame(ax, ay, aw, ah, 0.8, PALETTE.ruleDark);
+
+    // Overlays: compact locationBadge top-left, compact artTierPill bottom-right
+    c.locationBadge(4 + i, SCENE_LABELS[story.id] ?? story.zone, ax + 3, ay + 3, true);
+    c.artTierPill(story.tier, ax + aw - 3, ay + ah - 3, true);
+
+    const tx = cx + 6;
+    const tw = cardW - 12;
+    const kicker = `${regKey} • ${story.beat.toUpperCase()}`;
+    c.fit(kicker, tx, cy + 56.2, tw, 8.6, {
+      maxSize: 7.4,
+      minSize: 6.6,
+      maxLines: 1,
+      color: regCol,
+      weight: 1.8,
+      tracking: 0.035,
+      vCenter: true,
+    });
+
+    c.fit(story.headline, tx, cy + 65.8, tw, 24.0, {
+      maxSize: 9.4,
+      minSize: 8.2,
+      maxLines: 2,
+      lineHeight: 1.24,
+      color: PALETTE.ink,
+      weight: 1.82,
+    });
+
+    c.fit(story.summary, tx, cy + 91.8, tw, 18.8, {
+      maxSize: 7.6,
+      minSize: 6.6,
+      maxLines: 2,
+      lineHeight: 1.22,
+      color: PALETTE.inkMid,
+      weight: 1.05,
+    });
+
+    c.fit(story.credit, tx, cy + 112.4, tw, 8.8, {
+      maxSize: 7.0,
+      minSize: 6.2,
       maxLines: 1,
       color: PALETTE.inkMuted,
       weight: 1.0,
@@ -2613,609 +3574,305 @@ function composeHeroTriptychBand(c: SheetComposer): void {
 }
 
 // ----------------------------------------------------------------------------
-// Band 4 (y=310..510): 14 Illustrated Reports + Beat Coverage Summary (3x5)
+// Section 4 (y=710..906): Left 2-Col ALSO ON (20 Stories) + Right World Map (13 Pins)
 // ----------------------------------------------------------------------------
-function composeIllustratedGridBand(c: SheetComposer): void {
-  const { x0, w, band4 } = SHEET_GRID;
-  const gridY = band4.y + 11; // 321..510
-  const cols = 5;
-  const rows = 3;
-  const cellW = 196;
-  const cellH = 61;
-  const gx = 4;
-  const gy = 3;
+function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
+  const s = c.surface;
+  const { y, h } = REV4_LAYOUT.lower;
 
+  // LEFT PANEL: ALSO ON FRIDAY 27 NOVEMBER (x=14..702, w=688)
+  const leftX = REV4_LAYOUT.x0;
+  const leftW = 688;
+  c.cardBox(leftX, y, leftW, h, PALETTE.navy, 2.5);
+  s.rect(leftX + 1, y + 2.5, leftW - 2, 18, PALETTE.paperAlt);
+  s.line(leftX + 1, y + 20.5, leftX + leftW - 1, y + 20.5, 0.8, PALETTE.rule);
+
+  c.checked('ALSO ON FRIDAY 27 NOVEMBER — 20 MORE STORIES', leftX + 6, y + 6.5, 380, {
+    size: 9.4,
+    color: PALETTE.navy,
+    weight: 1.9,
+    tracking: 0.03,
+  });
   c.checked(
-    `FEATURED ILLUSTRATED REPORTS — ${SCENE_REPORTS.length} SCENES • ${c.audit.activeBeats} BEATS`,
-    x0,
-    band4.y,
-    w,
-    { size: 9.4, color: PALETTE.navy, weight: 1.7, tracking: 0.03 },
+    'ITEMS 14-33 BY REGION • [EST]=FORECAST • [CLAIM]=DISPUTED',
+    leftX + leftW - 6,
+    y + 7.2,
+    310,
+    {
+      size: 7.6,
+      color: PALETTE.inkMuted,
+      weight: 1.2,
+      align: 'right',
+    },
   );
 
-  for (let r = 0; r < rows; r++) {
-    for (let col = 0; col < cols; col++) {
-      const idx = r * cols + col;
-      const cx = x0 + col * (cellW + gx);
-      const cy = gridY + r * (cellH + gy);
+  // Two columns x 10 rows
+  const rowStartY = y + 22;
+  const rowH = 17.2;
+  const colW = 333;
+  const leftColX = leftX + 6; // 20
+  const rightColX = 363;
+  s.rect(357.5, rowStartY, 1, rowH * 10, PALETTE.rule);
 
-      if (idx === 14) {
-        paintBeatCoverageCard(c, cx, cy, cellW, cellH);
-        continue;
-      }
+  for (let i = 0; i < ALSO_ON_STORIES.length; i++) {
+    const item = ALSO_ON_STORIES[i];
+    const colIdx = i < 10 ? 0 : 1;
+    const rowIdx = i % 10;
+    const colX = colIdx === 0 ? leftColX : rightColX;
+    const ry = rowStartY + rowIdx * rowH;
 
-      const item = SCENE_REPORTS[idx];
-      if (!item) continue;
-      const zone = ZONE_REGISTRY[item.zone];
-
-      c.surface.rect(cx, cy, cellW, cellH, PALETTE.card);
-      c.surface.frame(cx, cy, cellW, cellH, 0.85, PALETTE.rule);
-      c.surface.rect(cx, cy, cellW, 2, zone.color);
-
-      // Right-aligned status pill + short region code tag on left
-      const pillW = c.pillRight(item.tier, cx + cellW - 4.5, cy + 2.8, 7.2, 9.8);
-      c.checked(item.zone, cx + 5, cy + 3.6, cellW - pillW - 14, {
-        size: 8.2,
-        color: zone.color,
-        weight: 1.65,
-        tracking: 0.02,
-      });
-
-      // 42x42 illustrated square (exact rev-2 offset cy+15.5)
-      const sx = cx + 5;
-      const sy = cy + 15.5;
-      c.surface.rect(sx, sy, 42, 42, PALETTE.paperAlt);
-      drawSmallScene(c.surface, item.artwork, sx, sy, 42, zone.color);
-      c.surface.frame(sx, sy, 42, 42, 0.8, PALETTE.ruleDark);
-
-      // 2-line headline + 2-line factual summary inside 139px column
-      c.fit(item.headline, cx + 52, cy + 15.0, 139, 23.2, {
-        maxSize: 10.2,
-        minSize: 8.6,
-        maxLines: 2,
-        lineHeight: 1.14,
-        color: PALETTE.ink,
-        weight: 1.6,
-      });
-
-      c.fit(item.summary, cx + 52, cy + 39.2, 139, 19.8, {
-        maxSize: 8.4,
-        minSize: 7.4,
-        maxLines: 2,
-        lineHeight: 1.14,
-        color: PALETTE.inkMid,
-        weight: 1.05,
-      });
+    if (rowIdx % 2 === 1) {
+      s.rect(colX - 3, ry, colW + 4, rowH, PALETTE.paper);
     }
-  }
-}
 
-function paintBeatCoverageCard(
-  c: SheetComposer,
-  cx: number,
-  cy: number,
-  cellW: number,
-  cellH: number,
-): void {
-  c.cardBox(cx, cy, cellW, cellH, PALETTE.navy, 2, PALETTE.paperAlt, PALETTE.ruleDark);
+    const regKey = ZONE_TO_REGION[item.zone];
+    const regDesc = REGION_REGISTRY[regKey];
 
-  c.checked(`COVERAGE BY BEAT (${c.audit.activeBeats})`, cx + 6, cy + 3.4, cellW - 12, {
-    size: 8.8,
-    color: PALETTE.navy,
-    weight: 1.7,
-    tracking: 0.02,
-  });
-  c.surface.line(cx + 6, cy + 13.0, cx + cellW - 6, cy + 13.0, 0.7, PALETTE.ruleDark, 0.55);
+    // Story number 14..33
+    c.checked(String(14 + i), colX, ry + (rowH - 8.6) * 0.5, 18, {
+      size: 8.6,
+      color: regDesc.color,
+      weight: 1.85,
+    });
 
-  const topY = cy + 14.2;
-  const rowH = (cellH - 14.2 - 2.0) / 5;
-  const colW = (cellW - 12 - 6) / 2;
+    // Mini colored region chip (w=29, h=11, r=2)
+    const chipX = colX + 19;
+    const chipY = ry + (rowH - 11) * 0.5;
+    s.roundRect(chipX, chipY, 29, 11, 2, regDesc.color);
+    c.checked(regDesc.chip, chipX + 14.5, chipY + (11 - 6.6) * 0.5, 27, {
+      size: 6.6,
+      color: PALETTE.white,
+      weight: 1.75,
+      scaleX: 0.92,
+      align: 'center',
+    });
 
-  for (let i = 0; i < BEAT_SEQUENCE.length; i++) {
-    const bk = BEAT_SEQUENCE[i];
-    const desc = BEAT_REGISTRY[bk];
-    const count = c.audit.beatTally[bk];
-    const colIdx = i < 5 ? 0 : 1;
-    const rowIdx = i % 5;
-    const bx = cx + 6 + colIdx * (colW + 6);
-    const by = topY + rowIdx * rowH;
-
-    c.surface.circle(bx + 2.0, by + rowH * 0.5, 1.75, desc.color);
-    c.fit(desc.label, bx + 6.0, by, colW - 20, rowH, {
-      maxSize: 7.5,
-      minSize: 6.4,
+    // Single-line headline
+    c.fit(item.line, colX + 51, ry + 0.5, 280, rowH - 1, {
+      maxSize: 8.9,
+      minSize: 7.4,
       maxLines: 1,
       color: PALETTE.ink,
       weight: 1.15,
       vCenter: true,
     });
-    c.checked(String(count), bx + colW - 1.5, by + (rowH - 7.6) * 0.5, 14, {
-      size: 7.6,
-      color: desc.color,
-      weight: 1.7,
-      align: 'right',
-    });
   }
-}
 
-// ----------------------------------------------------------------------------
-// Band 5 (y=515..941): Two-Column World Desk (Left 380px + Right 608px)
-// ----------------------------------------------------------------------------
-function composeWorldDeskBand(c: SheetComposer): void {
-  paintWorldMapSection(c);
-  paintZonePillsSection(c);
-  paintDateCheckSection(c);
-  paintDeskDataCardsSection(c);
-  paintWireBriefsSection(c);
-  paintAlsoOnSection(c);
-  paintEpistemicAuditSection(c);
-}
+  // RIGHT PANEL: WHERE IT HAPPENED World Map (x=710..1010, w=300)
+  const mapCardX = 710;
+  const mapCardW = 300;
+  c.cardBox(mapCardX, y, mapCardW, h, PALETTE.navy, 2.5);
+  s.rect(mapCardX + 1, y + 2.5, mapCardW - 2, 18, PALETTE.paperAlt);
+  s.line(mapCardX + 1, y + 20.5, mapCardX + mapCardW - 1, y + 20.5, 0.8, PALETTE.rule);
 
-// 5L-A (y=515..619): Equirectangular World Map (368x87px) + 12 Numbered Pins
-function paintWorldMapSection(c: SheetComposer): void {
-  const colX = SHEET_GRID.x0;
-  const colW = SHEET_GRID.band5.leftW;
-  const secY = SHEET_GRID.band5.y;
-
-  c.checked(`WORLD MAP — ${c.audit.activeZones} REGIONS`, colX + 2, secY + 1.4, colW - 4, {
+  c.checked('WHERE IT HAPPENED', mapCardX + 6, y + 6.5, 175, {
     size: 9.4,
     color: PALETTE.navy,
-    weight: 1.65,
-    tracking: 0.02,
+    weight: 1.9,
+    tracking: 0.03,
+  });
+  c.checked('pins = stories 1-13', mapCardX + mapCardW - 6, y + 7.2, 115, {
+    size: 7.8,
+    color: PALETTE.inkMuted,
+    weight: 1.15,
+    align: 'right',
   });
 
-  const mapX = colX + 6; // 20
-  const mapY = secY + 14; // 529..616 (exact 87px tall)
-  const mapW = 368;
-  const mapH = 87;
-
-  c.surface.rect(mapX, mapY, mapW, mapH, PALETTE.mapSea);
-  c.surface.clipRegion(mapX + 1, mapY + 1, mapW - 2, mapH - 2, () => {
+  // Equirectangular map canvas (292 x 152)
+  const mx = 714;
+  const my = 732;
+  const mw = 292;
+  const mh = 152;
+  s.rect(mx, my, mw, mh, PALETTE.mapSea);
+  s.clipRegion(mx, my, mw, mh, () => {
+    // Graticule hairlines
     for (const lat of [-30, 0, 30, 60]) {
-      const [, gy] = mapEquirect(0, lat, mapX, mapY, mapW, mapH);
-      c.surface.line(mapX, gy, mapX + mapW, gy, 0.6, PALETTE.white, 0.35);
+      const p0 = mapEquirect(-180, lat, mx, my, mw, mh);
+      const p1 = mapEquirect(180, lat, mx, my, mw, mh);
+      s.line(p0[0], p0[1], p1[0], p1[1], 0.7, PALETTE.white, 0.52);
     }
     for (const lon of [-120, -60, 0, 60, 120]) {
-      const [gx] = mapEquirect(lon, 0, mapX, mapY, mapW, mapH);
-      c.surface.line(gx, mapY, gx, mapY + mapH, 0.6, PALETTE.white, 0.35);
+      const p0 = mapEquirect(lon, 90, mx, my, mw, mh);
+      const p1 = mapEquirect(lon, -90, mx, my, mw, mh);
+      s.line(p0[0], p0[1], p1[0], p1[1], 0.7, PALETTE.white, 0.52);
     }
 
+    // 14 World landmasses
     for (const poly of WORLD_LANDMASSES) {
-      const pts: Vec2[] = poly.map(([lon, lat]) => mapEquirect(lon, lat, mapX, mapY, mapW, mapH));
-      c.surface.polygon(pts, PALETTE.mapLand);
-      c.surface.polyline(pts, 0.7, PALETTE.mapLandStroke, 0.85, true);
+      const pts: Vec2[] = poly.map(([lon, lat]) => mapEquirect(lon, lat, mx, my, mw, mh));
+      s.polygon(pts, PALETTE.mapLand);
+      s.polyline(pts, 0.8, PALETTE.mapLandStroke, 1, true);
     }
 
-    // 12 numbered region pins — count centered directly on (px, py)
-    for (const z of ZONE_SEQUENCE) {
-      const info = ZONE_REGISTRY[z];
-      const count = c.audit.zoneTally[z];
-      const [px, py] = mapEquirect(info.lon, info.lat, mapX, mapY, mapW, mapH);
-      const pinR = count >= 5 ? 6.4 : 5.6;
-      c.surface.circle(px, py, pinR + 1.0, PALETTE.white);
-      c.surface.circle(px, py, pinR, info.color);
-      c.checked(String(count), px, py - 3.6, 16, {
-        size: 7.4,
+    // 13 Numbered Pins (H1..H3 + S4..S13)
+    const pinned: readonly { zone: GeographicZone; pin: readonly [number, number] }[] = [
+      ...LEAD_TRIPTYCH,
+      ...SCENE_REPORTS,
+    ];
+    for (let i = 0; i < pinned.length; i++) {
+      const p = pinned[i];
+      const [px, py] = mapEquirect(p.pin[0], p.pin[1], mx, my, mw, mh);
+      const regCol = REGION_REGISTRY[ZONE_TO_REGION[p.zone]].color;
+      const num = i + 1;
+      s.circle(px, py, 6.4, PALETTE.white);
+      s.circle(px, py, 5.4, regCol);
+      const numFont = num >= 10 ? 6.2 : 6.8;
+      c.checked(String(num), px, py - numFont * 0.5, 11, {
+        size: numFont,
         color: PALETTE.white,
-        weight: 1.75,
+        weight: 1.9,
+        scaleX: num >= 10 ? 0.86 : 0.96,
+        tracking: 0.01,
         align: 'center',
       });
     }
   });
-  c.surface.frame(mapX, mapY, mapW, mapH, 1, PALETTE.ruleDark);
-}
+  s.frame(mx, my, mw, mh, 0.9, PALETTE.ruleDark);
 
-// 5L-B (y=623..699): 12 Short-Label Region Pills (3 cols x 4 rows)
-function paintZonePillsSection(c: SheetComposer): void {
-  const colX = SHEET_GRID.x0;
-  const colW = SHEET_GRID.band5.leftW;
-
-  c.checked(
-    `STORIES BY REGION (${c.audit.activeZones} REGIONS • ${c.audit.storyCount} TOTAL)`,
-    colX + 2,
-    623.6,
-    colW - 4,
-    { size: 9.2, color: PALETTE.navy, weight: 1.65, tracking: 0.02 },
-  );
-
-  const gridX = colX + 2;
-  const gridW = colW - 4;
-  const cols = 3;
-  const rows = 4;
-  const gapX = 4;
-  const gapY = 2.6;
-  const pillW = (gridW - gapX * (cols - 1)) / cols;
-  const topY = 635.6;
-  const pillH = (698.6 - topY - gapY * (rows - 1)) / rows; // 13.8px
-
-  for (let i = 0; i < ZONE_SEQUENCE.length; i++) {
-    const z = ZONE_SEQUENCE[i];
-    const info = ZONE_REGISTRY[z];
-    const count = c.audit.zoneTally[z];
-    const px = gridX + (i % cols) * (pillW + gapX);
-    const py = topY + Math.floor(i / cols) * (pillH + gapY);
-
-    c.surface.roundRect(px, py, pillW, pillH, 3, PALETTE.paperAlt);
-    c.surface.roundFrame(px, py, pillW, pillH, 3, 0.85, PALETTE.rule);
-    c.surface.circle(px + 6.5, py + pillH * 0.5, 2.5, info.color);
-
-    c.fit(z, px + 12.0, py + 1.0, pillW - 28, pillH - 2.0, {
-      maxSize: 8.6,
-      minSize: 7.4,
-      maxLines: 1,
-      color: PALETTE.ink,
-      weight: 1.35,
-      vCenter: true,
-    });
-    c.checked(String(count), px + pillW - 5, py + (pillH - 9.0) * 0.5, 16, {
-      size: 9.0,
-      color: info.color,
-      weight: 1.75,
-      align: 'right',
-    });
-  }
-}
-
-// 5L-C (y=703..812): DATE CHECK with 5 Named Pre-27 Nov Exclusions + 5-Tier Key
-function paintDateCheckSection(c: SheetComposer): void {
-  const colX = SHEET_GRID.x0;
-  const colW = SHEET_GRID.band5.leftW;
-  const boxY = 703;
-  const boxH = 109;
-  const rightEdge = colX + colW;
-
-  c.surface.rect(colX, boxY, colW, boxH, PALETTE.dateTint);
-  c.surface.frame(colX, boxY, colW, boxH, 1, PALETTE.ruleDark);
-  c.surface.rect(colX, boxY, 4, boxH, PALETTE.navy);
-
-  const innerX = colX + 9;
-  const innerW = rightEdge - innerX - 6;
-
-  c.checked('DATE CHECK • FRI 27 NOV 2026 ONLY', innerX, boxY + 4.2, innerW, {
-    size: 9.8,
-    color: PALETTE.navy,
-    weight: 1.7,
-    tracking: 0.03,
+  // Bottom map legend
+  c.fit('1-3 = Hero leads • 4-13 = Illustrated scenes • Color = region', mapCardX + 4, 887, mapCardW - 8, 16, {
+    maxSize: 7.6,
+    minSize: 6.8,
+    maxLines: 1,
+    color: PALETTE.inkMuted,
+    weight: 1.1,
+    align: 'center',
+    vCenter: true,
   });
-  c.surface.line(innerX, boxY + 16.4, rightEdge - 6, boxY + 16.4, 0.8, PALETTE.ruleDark, 0.55);
+}
+
+// ----------------------------------------------------------------------------
+// Section 5 (y=912..970): Full-Width Crimson DATE CHECK Box (5 Named Exclusions)
+// ----------------------------------------------------------------------------
+function composeDateCheckSection(c: SheetComposer): void {
+  const s = c.surface;
+  const { x0, w } = REV4_LAYOUT;
+  const { y, h } = REV4_LAYOUT.dateCheck;
+
+  s.rect(x0, y, w, h, PALETTE.dateBg);
+  s.frame(x0, y, w, h, 2, PALETTE.crimson);
+  s.rect(x0, y, 5, h, PALETTE.crimson);
+
+  // Row 1 (y=916..934): Crimson DATE CHECK badge + guarantee statement
+  s.roundRect(24, y + 5, 92, 16, 3, PALETTE.crimson);
+  c.checked('DATE CHECK', 24 + 46, y + 5 + (16 - 8.8) * 0.5, 86, {
+    size: 8.8,
+    color: PALETTE.white,
+    weight: 1.9,
+    tracking: 0.04,
+    align: 'center',
+  });
 
   c.fit(
-    `All ${c.audit.storyCount} stories occurred/first reported Fri 27 Nov; estimates [EST].`,
-    innerX,
-    boxY + 18.0,
-    innerW,
-    11.0,
+    'Every story on this page happened or was first reported on Friday 27 November 2026.',
+    124,
+    y + 5.5,
+    600,
+    15,
     {
-      maxSize: 9.0,
-      minSize: 7.8,
+      maxSize: 9.4,
+      minSize: 8.4,
       maxLines: 1,
       color: PALETTE.ink,
-      weight: 1.2,
+      weight: 1.75,
+      vCenter: true,
+    },
+  );
+  c.checked('SINGLE-DAY SCOPE • ZERO PRE-27 NOV STORIES', x0 + w - 12, y + 9.0, 270, {
+    size: 8.0,
+    color: PALETTE.crimson,
+    weight: 1.7,
+    tracking: 0.03,
+    align: 'right',
+  });
+
+  // Subtle horizontal divider between Row 1 and exclusions
+  s.line(24, y + 23.5, x0 + w - 12, y + 23.5, 0.7, PALETTE.crimson, 0.25);
+
+  // Row 2 (y=937..951): "Left out (happened earlier):" + first 3 named exclusions
+  const prefix = 'Left out (happened earlier): ';
+  const prefixStyle: TextStyle = {
+    size: 8.8,
+    color: PALETTE.crimson,
+    weight: 1.85,
+    tracking: 0.02,
+  };
+  const prefixW = c.checked(prefix, 24, y + 27.3, 225, prefixStyle);
+  const row2Text = PRE_FRIDAY_EXCLUSIONS.slice(0, 3).join(' • ');
+  c.fit(row2Text, 24 + prefixW + 2, y + 25.5, w - 36 - prefixW, 14, {
+    maxSize: 8.9,
+    minSize: 7.8,
+    maxLines: 1,
+    color: PALETTE.ink,
+    weight: 1.22,
+    vCenter: true,
+  });
+
+  // Row 3 (y=953..967): remaining 2 named exclusions
+  const row3Text = PRE_FRIDAY_EXCLUSIONS.slice(3).join(' • ');
+  c.fit(row3Text, 24 + prefixW + 2, y + 41.2, w - 36 - prefixW, 14, {
+    maxSize: 8.9,
+    minSize: 7.8,
+    maxLines: 1,
+    color: PALETTE.ink,
+    weight: 1.22,
+    vCenter: true,
+  });
+}
+
+// ----------------------------------------------------------------------------
+// Section 6 (y=975..1019): Editorial Footer (Legend, Sources, Programmatic Totals)
+// ----------------------------------------------------------------------------
+function composeFooterSection(c: SheetComposer): void {
+  const s = c.surface;
+  const { x0, w } = REV4_LAYOUT;
+  const { y } = REV4_LAYOUT.footer;
+  const a = c.audit;
+
+  s.rect(x0, y, w, 1.5, PALETTE.navy);
+
+  c.fit(
+    'HOW SURE: OFFICIAL = confirmed by the source • CONFIRMED = multi-wire • REPORTED = as reported • FORECAST = projection • CLAIM = disputed • [EST] = estimate',
+    x0,
+    y + 4,
+    w,
+    12,
+    {
+      maxSize: 8.4,
+      minSize: 7.4,
+      maxLines: 1,
+      color: PALETTE.inkMid,
+      weight: 1.25,
+      align: 'center',
       vCenter: true,
     },
   );
 
-  c.checked('EXCLUDED BY NAME (PRE-27 NOV):', innerX, boxY + 31.4, innerW, {
-    size: 8.5,
-    color: PALETTE.crimson,
-    weight: 1.65,
-  });
-
-  for (let i = 0; i < PRE_FRIDAY_EXCLUSIONS.length; i++) {
-    c.fit(`• ${PRE_FRIDAY_EXCLUSIONS[i]}`, innerX + 2, boxY + 41.6 + i * 10.0, innerW - 4, 9.8, {
-      maxSize: 8.4,
+  c.fit(
+    'Sources: AP, Reuters, BBC, Electoral Commission, PowerOutage.us, NYSE, UN FAO/WFP, NRF, Adobe, Bloomberg, Formula 1. Pictures are drawn illustrations, not photographs.',
+    x0,
+    y + 17,
+    w,
+    12,
+    {
+      maxSize: 8.1,
       minSize: 7.2,
       maxLines: 1,
-      color: PALETTE.ink,
+      color: PALETTE.inkMuted,
       weight: 1.05,
-      vCenter: true,
-    });
-  }
-
-  let cursorX = innerX;
-  const keyY = boxY + 95.2;
-  for (const tier of TIER_SEQUENCE) {
-    cursorX += c.pillLeft(tier, cursorX, keyY, 7.5, 10.4) + 4.2;
-  }
-  c.fit('[EST]=est./fcst', cursorX + 1.5, keyY + 1.0, Math.max(30, rightEdge - 6 - cursorX - 1.5), 8.6, {
-    maxSize: 7.6,
-    minSize: 6.6,
-    maxLines: 1,
-    color: PALETTE.ink,
-    weight: 1.1,
-    vCenter: true,
-  });
-}
-
-// 5L-D (y=816..941): Three Stacked Friday Data Cards (3 x 39px, gap 4px)
-function paintDeskDataCardsSection(c: SheetComposer): void {
-  const colX = SHEET_GRID.x0;
-  const colW = SHEET_GRID.band5.leftW;
-  const startY = 816;
-  const cardH = 39;
-  const gapY = 4;
-
-  for (let i = 0; i < DESK_DATA_CARDS.length; i++) {
-    const card = DESK_DATA_CARDS[i];
-    const cy = startY + i * (cardH + gapY);
-
-    c.cardBox(colX, cy, colW, cardH, PALETTE.navy, 2);
-
-    c.checked(card.heading, colX + 7, cy + 4.0, colW - 14, {
-      size: 9.0,
-      color: PALETTE.navy,
-      weight: 1.7,
-      tracking: 0.03,
-    });
-
-    c.fit(card.rowA, colX + 7, cy + 14.6, colW - 14, 10.8, {
-      maxSize: 9.2,
-      minSize: 8.6,
-      maxLines: 1,
-      color: PALETTE.ink,
-      weight: 1.2,
-      vCenter: true,
-    });
-
-    c.fit(card.rowB, colX + 7, cy + 26.2, colW - 14, 10.8, {
-      maxSize: 9.2,
-      minSize: 8.6,
-      maxLines: 1,
-      color: PALETTE.ink,
-      weight: 1.2,
-      vCenter: true,
-    });
-  }
-}
-
-// 5R-A/B (y=515..763): Eyebrow + 12 Featured Wire Brief Cards (6x2, 302x37px)
-function paintWireBriefsSection(c: SheetComposer): void {
-  const x0 = SHEET_GRID.band5.rightX;
-  const colW = SHEET_GRID.band5.rightW;
-  const secY = SHEET_GRID.band5.y;
-
-  c.checked(
-    `GLOBAL WIRE BRIEFS — ${DESK_BRIEFS.length} STORIES • ALL ${c.audit.activeZones} REGIONS`,
-    x0,
-    secY + 0.4,
-    colW,
-    { size: 9.2, color: PALETTE.navy, weight: 1.65, tracking: 0.03 },
-  );
-
-  const gridY = secY + 11; // 526..763
-  const cols = 2;
-  const cellW = 302;
-  const cellH = 37;
-  const gx = 4;
-  const gy = 3;
-
-  for (let i = 0; i < DESK_BRIEFS.length; i++) {
-    const brief = DESK_BRIEFS[i];
-    const cx = x0 + (i % cols) * (cellW + gx);
-    const cy = gridY + Math.floor(i / cols) * (cellH + gy);
-    const zone = ZONE_REGISTRY[brief.zone];
-    const beat = BEAT_REGISTRY[brief.beat];
-
-    c.cardBox(cx, cy, cellW, cellH, zone.color, 1.8);
-
-    drawBeatIcon(c.surface, brief.beat, cx + 9.5, cy + 7.8, zone.color);
-    const pillW = c.pillRight(brief.tier, cx + cellW - 4.5, cy + 2.8, 7.2, 10.0);
-    const meta = `${brief.zone} • ${beat.label.toUpperCase()}`;
-    c.checked(meta, cx + 17, cy + 3.8, cellW - pillW - 26, {
-      size: 8.3,
-      color: zone.color,
-      weight: 1.55,
-      tracking: 0.02,
-    });
-
-    c.fit(brief.headline, cx + 6, cy + 14.8, cellW - 12, 11.6, {
-      maxSize: 10.4,
-      minSize: 8.6,
-      maxLines: 1,
-      color: PALETTE.ink,
-      weight: 1.65,
-      vCenter: true,
-    });
-
-    c.fit(brief.summary, cx + 6, cy + 26.8, cellW - 12, 9.6, {
-      maxSize: 8.5,
-      minSize: 7.4,
-      maxLines: 1,
-      color: PALETTE.inkMid,
-      weight: 1.0,
-      vCenter: true,
-    });
-  }
-}
-
-// 5R-C (y=768..912): Framed "ALSO ON FRIDAY 27 NOVEMBER" Compact 11-Story Panel
-function paintAlsoOnSection(c: SheetComposer): void {
-  const x0 = SHEET_GRID.band5.rightX;
-  const colW = SHEET_GRID.band5.rightW;
-  const boxY = 768;
-  const boxH = 144;
-  const hdrH = 15.5;
-
-  c.surface.rect(x0, boxY, colW, boxH, PALETTE.card);
-  c.surface.rect(x0 + 1, boxY + 2, colW - 2, hdrH, HEADER_TINT);
-  c.surface.line(x0 + 1, boxY + 2 + hdrH, x0 + colW - 1, boxY + 2 + hdrH, 0.7, PALETTE.ruleDark, 0.65);
-
-  c.checked(
-    `ALSO ON FRIDAY 27 NOVEMBER — ${DIGEST_LINES.length} MORE STORIES`,
-    x0 + 7,
-    boxY + 5.0,
-    colW - 14,
-    { size: 9.2, color: PALETTE.navy, weight: 1.7, tracking: 0.03 },
-  );
-
-  const listTop = boxY + 18.2; // 786.2
-  const rowH = 11.3; // 11 * 11.3 = 124.3 -> 910.5 inside 912
-
-  for (let i = 0; i < DIGEST_LINES.length; i++) {
-    const item = DIGEST_LINES[i];
-    const rowY = listTop + i * rowH;
-    const zone = ZONE_REGISTRY[item.zone];
-
-    if (i % 2 === 1) {
-      c.surface.rect(x0 + 1, rowY, colW - 2, rowH, PALETTE.paperAlt);
-    }
-
-    c.checked(item.zone, x0 + 6, rowY + 1.6, 50, {
-      size: 8.2,
-      color: zone.color,
-      weight: 1.65,
-      tracking: 0.01,
-    });
-
-    const pillW = c.pillRight(item.tier, x0 + colW - 5, rowY + 0.7, 7.0, 9.8);
-    const textX = x0 + 58;
-    const textW = colW - 58 - pillW - 11; // >=480px so every row renders crisp at scaleX=1.0
-    c.fit(item.line, textX, rowY, textW, rowH, {
-      maxSize: 9.0,
-      minSize: 8.0,
-      maxLines: 1,
-      color: PALETTE.ink,
-      weight: 1.05,
-      vCenter: true,
-    });
-  }
-
-  c.surface.frame(x0, boxY, colW, boxH, 1, PALETTE.ruleDark);
-  c.surface.rect(x0, boxY, colW, 2, PALETTE.navy);
-}
-
-// 5R-D (y=916..941): Two-Line Epistemic Status Audit Bar (>= 8.0px crisp type)
-function paintEpistemicAuditSection(c: SheetComposer): void {
-  const x0 = SHEET_GRID.band5.rightX;
-  const colW = SHEET_GRID.band5.rightW;
-  const barY = 916;
-  const barH = 25;
-
-  c.cardBox(x0, barY, colW, barH, PALETTE.navy, 2, PALETTE.paperAlt, PALETTE.ruleDark);
-
-  c.checked(
-    `EPISTEMIC STATUS AUDIT (${c.audit.storyCount} STORIES • ESTIMATES LABELLED [EST]):`,
-    x0 + 7,
-    barY + 3.1,
-    colW - 14,
-    { size: 8.0, color: PALETTE.navy, weight: 1.65, tracking: 0.02 },
-  );
-
-  const segments: readonly { readonly tier: EpistemicTier; readonly text: string }[] = [
-    { tier: 'OFFICIAL', text: `${c.audit.tierTally.OFFICIAL} OFFICIAL` },
-    { tier: 'CONFIRMED', text: `${c.audit.tierTally.CONFIRMED} CONFIRMED` },
-    { tier: 'REPORTED', text: `${c.audit.tierTally.REPORTED} REPORTED` },
-    { tier: 'FORECAST', text: `${c.audit.tierTally.FORECAST} FORECAST [EST]` },
-    { tier: 'CLAIM', text: `${c.audit.tierTally.CLAIM} CLAIM` },
-  ];
-
-  const rowY = barY + 14.2;
-  let curX = x0 + 9;
-  for (let i = 0; i < segments.length; i++) {
-    const seg = segments[i];
-    c.surface.circle(curX + 2.2, rowY + 3.9, 2.2, TIER_COLORS[seg.tier]);
-    const w = c.checked(seg.text, curX + 7.2, rowY, 140, {
-      size: 8.2,
-      color: PALETTE.ink,
-      weight: 1.5,
-      tracking: 0.02,
-    });
-    curX += 7.2 + w + 26;
-  }
-}
-
-// ----------------------------------------------------------------------------
-// Band 6 (y=945..987): UTC Chronological Timeline (6 Nodes, 996x42px)
-// ----------------------------------------------------------------------------
-function composeUtcTimelineBand(c: SheetComposer): void {
-  const { x0, w, band6 } = SHEET_GRID;
-  const tlY = band6.y;
-  const tlH = band6.h;
-
-  c.surface.rect(x0, tlY, w, tlH, PALETTE.paperAlt);
-  c.surface.frame(x0, tlY, w, tlH, 1, PALETTE.rule);
-
-  // Tinted top header bar cleanly separating title from UTC timestamps
-  c.surface.rect(x0 + 4, tlY + 1, w - 5, 9.6, HEADER_TINT);
-  c.surface.line(x0 + 4, tlY + 10.6, x0 + w - 1, tlY + 10.6, 0.7, PALETTE.rule);
-  c.surface.rect(x0, tlY, 4, tlH, PALETTE.navy);
-
-  c.checked('FRIDAY 27 NOV 2026 — THE DAY IN UTC', x0 + 10, tlY + 1.8, 420, {
-    size: 8.2,
-    color: PALETTE.navy,
-    weight: 1.7,
-    tracking: 0.03,
-  });
-  c.checked('Times approximate where marked *', x0 + w - 8, tlY + 2.0, 260, {
-    size: 7.9,
-    color: PALETTE.inkMuted,
-    weight: 1.05,
-    align: 'right',
-  });
-
-  const axisX0 = 90;
-  const axisX1 = 934;
-  const axisY = tlY + 25.8;
-  c.surface.line(axisX0, axisY, axisX1, axisY, 1.3, PALETTE.ruleDark);
-
-  const count = UTC_CHRONOLOGY.length;
-  const stepX = count > 1 ? (axisX1 - axisX0) / (count - 1) : 0;
-
-  for (let i = 0; i < count; i++) {
-    const stop = UTC_CHRONOLOGY[i];
-    const nx = axisX0 + i * stepX;
-    const col = ZONE_REGISTRY[stop.zone].color;
-
-    c.checked(stop.utc, nx, tlY + 12.1, 120, {
-      size: 8.2,
-      color: PALETTE.ink,
-      weight: 1.7,
-      align: 'center',
-    });
-
-    c.surface.circle(nx, axisY, 3.2, col);
-    c.surface.circle(nx, axisY, 1.35, PALETTE.white);
-
-    c.fit(stop.caption, nx - 74, tlY + 30.8, 148, 9.6, {
-      maxSize: 8.4,
-      minSize: 7.8,
-      maxLines: 1,
-      color: PALETTE.inkMid,
-      weight: 1.2,
       align: 'center',
       vCenter: true,
-    });
-  }
-}
+    },
+  );
 
-// ----------------------------------------------------------------------------
-// Band 7 (y=991..1020): Editorial Footer (Tier-1 Credits & Programmatic Totals)
-// ----------------------------------------------------------------------------
-function composeFooterBand(c: SheetComposer): void {
-  const { x0, w, band7 } = SHEET_GRID;
-  const y0 = band7.y;
-
-  c.surface.rect(x0, y0, w, 1.5, PALETTE.ink);
-
-  const credits =
-    'Sources: AP, Reuters, BBC, NPR, Bloomberg, Meduza, Kyiv Post, Guardian, NRF, Adobe, UN FAO/WFP, BoM, Microsoft (Fri 27 Nov 2026). [EST] = forecast/estimate; [CLAIM] = disputed/attributed.';
-  c.fit(credits, x0, y0 + 3.8, w, 11.4, {
-    maxSize: 9.4,
-    minSize: 8.0,
-    maxLines: 1,
-    color: PALETTE.ink,
-    weight: 1.15,
-    vCenter: true,
-  });
-
-  const totals =
-    `FRIDAY, 27 NOVEMBER 2026 • ${c.audit.storyCount} STORIES • ${c.audit.activeZones} REGIONS • ` +
-    `${c.audit.sceneCount} SCENES (${LEAD_TRIPTYCH.length} BIG + ${SCENE_REPORTS.length} SMALL) • ` +
-    `${c.audit.activeBeats} BEATS • ${c.audit.tierTally.FORECAST} FORECAST • ${c.audit.tierTally.CLAIM} CLAIM • ` +
-    `ESTIMATES LABELLED [EST]`;
-  c.fit(totals, x0, y0 + 16.4, w, 11.2, {
-    maxSize: 9.0,
-    minSize: 8.0,
+  const summary =
+    `FRIDAY, 27 NOVEMBER 2026 • ${a.storyCount} STORIES • ${a.activeRegions} REGIONS • ` +
+    `${a.sceneCount} SCENES • ${a.alsoOnCount} ALSO ON • OFFICIAL ${a.tierTally.OFFICIAL} • ` +
+    `CONFIRMED ${a.tierTally.CONFIRMED} • REPORTED ${a.tierTally.REPORTED} • ` +
+    `FORECAST ${a.tierTally.FORECAST} • CLAIM ${a.tierTally.CLAIM}`;
+  c.fit(summary, x0, y + 30.5, w, 12, {
+    maxSize: 8.1,
+    minSize: 7.2,
     maxLines: 1,
     color: PALETTE.inkMuted,
     weight: 1.15,
@@ -3233,13 +3890,12 @@ function buildFrontPage(): { surface: RasterSurface; audit: EditionAudit; clippe
   const surface = new RasterSurface(CANVAS_W, CANVAS_H, PALETTE.paper);
   const composer = new SheetComposer(surface, audit);
 
-  composeMastheadBand(composer);
-  composeKeyNumbersBand(composer);
-  composeHeroTriptychBand(composer);
-  composeIllustratedGridBand(composer);
-  composeWorldDeskBand(composer);
-  composeUtcTimelineBand(composer);
-  composeFooterBand(composer);
+  composeHeaderSection(composer);
+  composeHeroAndNumbersSection(composer);
+  composeSmallScenesSection(composer);
+  composeLowerAlsoOnAndMapSection(composer);
+  composeDateCheckSection(composer);
+  composeFooterSection(composer);
 
   return { surface, audit, clipped: composer.clipCount };
 }
@@ -3253,19 +3909,20 @@ function runCli(): void {
   const pngBytes = encodePng24(surface.width, surface.height, surface.buffer);
   fs.writeFileSync(outPath, pngBytes);
 
-  const zoneLine = ZONE_SEQUENCE.map((z) => `${z}=${audit.zoneTally[z]}`).join(', ');
+  const regionLine = REGION_SEQUENCE.map((r) => `${r}=${audit.regionTally[r]}`).join(', ');
   const beatLine = BEAT_SEQUENCE.map((b) => `${b}=${audit.beatTally[b]}`).join(', ');
   const auditLine =
-    `bands=7, stories=${audit.storyCount}, regions=${audit.activeZones}, scenes=${audit.sceneCount}, ` +
-    `beats=${audit.activeBeats}, briefs=${audit.briefCount}, also_on=${audit.digestCount}, ` +
-    `official=${audit.tierTally.OFFICIAL}, confirmed=${audit.tierTally.CONFIRMED}, ` +
-    `reported=${audit.tierTally.REPORTED}, forecast=${audit.tierTally.FORECAST}, ` +
-    `claim=${audit.tierTally.CLAIM}, estimates_labelled=${audit.labelledEstimates}, clipped=${clipped}`;
+    `sections=6, stories=${audit.storyCount}, regions=${audit.activeRegions}, ` +
+    `subzones=${audit.activeZones}, scenes=${audit.sceneCount}, beats=${audit.activeBeats}, ` +
+    `also_on=${audit.alsoOnCount}, official=${audit.tierTally.OFFICIAL}, ` +
+    `confirmed=${audit.tierTally.CONFIRMED}, reported=${audit.tierTally.REPORTED}, ` +
+    `forecast=${audit.tierTally.FORECAST}, claim=${audit.tierTally.CLAIM}, ` +
+    `estimates_labelled=${audit.labelledEstimates}, clipped=${clipped}`;
 
   process.stdout.write(
     `Rendered ${outPath}: ${surface.width}x${surface.height} PNG, ${pngBytes.length} bytes\n` +
       `${auditLine}\n` +
-      `Regions: ${zoneLine}\n` +
+      `Regions: ${regionLine}\n` +
       `Beats: ${beatLine}\n`,
   );
 }
