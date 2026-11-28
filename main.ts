@@ -1,5 +1,5 @@
 /**
- * WORLD NEWS IN ONE DAY — Friday, 27 November 2026 (Revision 10 — Pure C5 Craft Overhaul)
+ * WORLD NEWS IN ONE DAY — Friday, 27 November 2026 (Revision 11 — Targeted Duel Polish)
  * Clean-room deterministic Node 22+ TypeScript broadsheet renderer (stdlib only).
  * Anchor: makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068
  *
@@ -1758,6 +1758,7 @@ interface SceneStoryRecord extends CanonicalStoryBase {
 
 interface AlsoStoryRecord extends CanonicalStoryBase {
   readonly kind: 'also';
+  readonly leadPlace: string;
   readonly oneLiner: string;
 }
 
@@ -1823,6 +1824,7 @@ interface DerivedAlsoRow {
   readonly beat: BeatKey;
   readonly tier: EpistemicTier;
   readonly label: EpistemicTag;
+  readonly leadPlace: string;
   readonly line: string;
   readonly credit: string;
 }
@@ -1957,10 +1959,10 @@ const STORIES: readonly CanonicalStory[] = [
     location: 'NEW YORK',
     pin: [-74, 41],
     callout: { text: 'S&P +1.60%', colorHex: '#15803D', corner: 'tr' },
-    headline: 'Wall St rally caps best week in 19 months',
+    headline: 'Wall St caps best weekly gain in 19 months',
     standfirst:
       'S&P 500 rises +1.60% to 7,297.49 and Nasdaq jumps +2.31% in shortened Friday trading.',
-    whyItMatters: 'Tech rebound caps 19-month weekly high.',
+    whyItMatters: 'Tech rebound drives best weekly % gain in 19 months.',
     credit: 'NYSE close • CNBC • Morningstar',
     metric: {
       order: 2,
@@ -2088,7 +2090,7 @@ const STORIES: readonly CanonicalStory[] = [
     location: 'NEW DELHI',
     pin: [77.2, 28.6],
     callout: { text: '+50% SEATS', colorHex: '#0F2040', corner: 'tr' },
-    headline: 'Cabinet backs 50% bigger house',
+    headline: 'India cabinet backs 50% bigger house',
     standfirst: "Draft bill would add 50% Lok Sabha seats & 33% women quota; states' shares would stay frozen to 2051.",
     credit: 'India Cabinet • The Hindu',
   },
@@ -2181,7 +2183,7 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'ISU • NHK Trophy • Japan Times',
   },
 
-  // ---- 24 ALSO ON Single-Line Reports (#14-#37: verbatim preserved from Rev-9) ----
+  // ---- 24 ALSO ON Single-Line Reports (#14-#37: facts/tiers 100% preserved, bold place lead-ins added) ----
   {
     id: 'A14',
     order: 14,
@@ -2192,6 +2194,7 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[REPORTED]',
     headline: 'Amazon Black Friday strikes hit 20+ nations, Germany',
     standfirst: 'ver.di walkouts across 11 German hubs join global rallies over collective pay pact.',
+    leadPlace: 'GLOBAL',
     oneLiner: 'Amazon Black Friday strikes hit 20+ nations',
     credit: 'UNI Global • ver.di',
   },
@@ -2205,7 +2208,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'INSEE revises France Q3 GDP down to -0.2%',
     standfirst: 'INSEE detailed Q3 release at 08:45 CET revises GDP contraction from -0.1% flash.',
-    oneLiner: 'INSEE revises France Q3 GDP down to -0.2%',
+    leadPlace: 'FRANCE',
+    oneLiner: 'INSEE revises Q3 GDP down to -0.2%',
     credit: 'INSEE',
     utcAnchor: { order: 3, utc: '07:45', caption: 'France Q3 GDP' },
   },
@@ -2219,7 +2223,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'UK DWP cyber incident takes online welfare portals offline',
     standfirst: 'Department for Work and Pensions shuts digital portals Fri after unusual activity.',
-    oneLiner: 'UK DWP cyber incident shuts welfare sites',
+    leadPlace: 'UK',
+    oneLiner: 'DWP cyber incident shuts welfare sites',
     credit: 'UK DWP • Guardian',
   },
   {
@@ -2232,7 +2237,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[REPORTED]',
     headline: 'Spain campaign rallies end Fri ahead of Sun vote',
     standfirst: 'Final rallies close Friday midnight CET before Sunday 29 Nov general election.',
-    oneLiner: 'Spain rallies end Fri ahead of Sunday vote',
+    leadPlace: 'SPAIN',
+    oneLiner: 'Rallies end Fri ahead of Sunday vote',
     credit: 'Reuters • Guardian',
     utcAnchor: { order: 6, utc: '23:00', caption: 'Spain rallies end' },
   },
@@ -2246,7 +2252,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'Spanish Maritime Rescue: at least 8 die off El Hierro',
     standfirst: 'Spanish Maritime Rescue reports at least 8 dead and ~90 saved off Canary Island Fri.',
-    oneLiner: 'Spanish Maritime Rescue: at least 8 die off El Hierro',
+    leadPlace: 'EL HIERRO',
+    oneLiner: 'Spanish Maritime Rescue: at least 8 die',
     credit: 'Spanish Maritime Rescue • AFP',
   },
   {
@@ -2259,6 +2266,7 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'Putin commissions Zircon nuclear submarine Perm',
     standfirst: 'Submarine Perm joins Russian Navy at Severodvinsk fitted standard with Zircon missiles.',
+    leadPlace: 'RUSSIA',
     oneLiner: 'Putin commissions Zircon nuclear sub Perm',
     credit: 'Kremlin • Al Jazeera',
   },
@@ -2272,7 +2280,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[REPORTED]',
     headline: 'Leningrad gov says 45 Ukrainian drones downed near St Petersburg',
     standfirst: 'Leningrad Gov. Drozdenko reports Fri interceptions; Pulkovo Airport briefly halted.',
-    oneLiner: 'Leningrad gov: 45 Ukraine drones downed, St Petersburg',
+    leadPlace: 'ST PETERSBURG',
+    oneLiner: 'Leningrad gov: 45 Ukraine drones downed',
     credit: 'Leningrad Gov. • Meduza',
   },
   {
@@ -2285,7 +2294,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[REPORTED]',
     headline: 'Belgrade students pick chemist Saicic for vote',
     standfirst: 'Student movement nominates Radomir Saicic for December election.',
-    oneLiner: 'Belgrade students pick chemist Saicic for vote',
+    leadPlace: 'BELGRADE',
+    oneLiner: 'Students pick chemist Saicic for vote',
     credit: 'PBS • Anadolu',
   },
   {
@@ -2298,7 +2308,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[CLAIM]',
     headline: 'Iran Navy says tanker hit Hormuz mine; unverified',
     standfirst: 'IRGC claims unauthorised ship north of Ghavam Island burned; no independent proof.',
-    oneLiner: 'Iran Navy says tanker hit Hormuz mine',
+    leadPlace: 'HORMUZ',
+    oneLiner: 'Iran Navy says tanker hit mine',
     credit: 'IRGC • AP',
   },
   {
@@ -2311,7 +2322,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[CLAIM]',
     headline: 'Yemen Al-Turba strike kills 11, Houthis blame Saudi',
     standfirst: 'Houthi health ministry blames Saudi coalition; toll unverified, coalition silent, Taiz officials deny.',
-    oneLiner: 'Yemen Al-Turba strike kills 11, Houthis blame Saudi',
+    leadPlace: 'YEMEN',
+    oneLiner: 'Al-Turba strike kills 11, Houthis blame Saudi',
     credit: 'AP • New Arab',
   },
   {
@@ -2324,7 +2336,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[REPORTED]',
     headline: 'Lebanon PM cites UN plan to extend peacekeepers',
     standfirst: 'PM Nawaf Salam tells AP Friday of French-backed proposal to keep UN force in south.',
-    oneLiner: 'Lebanon PM cites plan to keep UN peacekeepers',
+    leadPlace: 'LEBANON',
+    oneLiner: 'PM cites plan to keep UN peacekeepers',
     credit: 'AP Exclusive • WashPost',
   },
   {
@@ -2337,7 +2350,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'Coca-Cola HBC seals $2.6B Africa bottler deal',
     standfirst: 'Completes acquisition of 75% stake in Coca-Cola Beverages Africa.',
-    oneLiner: 'Coca-Cola HBC seals $2.6B Africa bottler deal',
+    leadPlace: 'AFRICA',
+    oneLiner: 'Coca-Cola HBC seals $2.6B bottler deal',
     credit: 'BusinessWire • Reuters',
   },
   {
@@ -2350,7 +2364,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[CLAIM]',
     headline: 'Pakistan probes unverified Libya boat capsizing',
     standfirst: 'Foreign Office checks unverified reports of migrant boat disaster.',
-    oneLiner: 'Pakistan probes unverified Libya boat sinking',
+    leadPlace: 'LIBYA',
+    oneLiner: 'Pakistan probes unverified boat sinking',
     credit: 'Tribune • Arab News',
   },
   {
@@ -2363,7 +2378,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[REPORTED]',
     headline: 'Science Adv.: 20 African coastal cities sinking',
     standfirst: 'Virginia Tech/ESA radar study Fri flags Lagos and Alexandria subsidence.',
-    oneLiner: 'Study: 20 African coastal cities sinking fast',
+    leadPlace: 'AFRICA',
+    oneLiner: 'Study: 20 coastal cities sinking fast',
     credit: 'Science Advances',
   },
   {
@@ -2376,7 +2392,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'Tokyo core CPI hits 2.9%; Nikkei rises +2.11%',
     standfirst: 'Nov core inflation speeds up from 2.6% in Oct, fastest in 16 mos; Nikkei closes 58,711.',
-    oneLiner: 'Tokyo core CPI hits 2.9%; Nikkei +2.11%',
+    leadPlace: 'TOKYO',
+    oneLiner: 'Core CPI hits 2.9%; Nikkei +2.11%',
     credit: 'Japan MIC • Reuters',
     utcAnchor: { order: 2, utc: '06:30', caption: 'Nikkei +2.11%' },
   },
@@ -2390,7 +2407,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[REPORTED]',
     headline: 'Bloomberg finds banned Nvidia AI racks in Shanghai',
     standfirst: 'Loan filings show export-restricted Blackwell servers pledged in Shanghai data center.',
-    oneLiner: 'Bloomberg finds banned Nvidia racks in Shanghai',
+    leadPlace: 'SHANGHAI',
+    oneLiner: 'Bloomberg finds banned Nvidia racks',
     credit: 'Bloomberg',
   },
   {
@@ -2403,7 +2421,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'ASEAN, CPTPP & EU wrap Hanoi trade talks',
     standfirst: '11th CPTPP Commission concludes regional trade & supply-chain dialogues in Hanoi.',
-    oneLiner: 'ASEAN, CPTPP & EU wrap Hanoi trade talks',
+    leadPlace: 'HANOI',
+    oneLiner: 'ASEAN, CPTPP & EU wrap trade talks',
     credit: 'VietnamPlus • AsiaOne',
   },
   {
@@ -2416,7 +2435,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'Thailand will give Myanmar river-arsenic proof by Jan',
     standfirst: 'Deputy PM Yodchanan Wongsawat tells Reuters Fri Bangkok will send Myanmar conclusive mine-arsenic proof by Jan.',
-    oneLiner: 'Thailand will give Myanmar river-arsenic proof by Jan',
+    leadPlace: 'THAILAND',
+    oneLiner: 'Will give Myanmar river-arsenic proof by Jan',
     credit: 'Thai Govt • Reuters',
   },
   {
@@ -2429,7 +2449,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'Islamabad hosts Makkah defence-pact talks',
     standfirst: 'Pakistan, Saudi Arabia and Turkey hold alliance committee session.',
-    oneLiner: 'Islamabad hosts Makkah defence-pact talks',
+    leadPlace: 'ISLAMABAD',
+    oneLiner: 'Hosts Makkah defence-pact talks',
     credit: 'MFA Turkey • The Hindu',
   },
   {
@@ -2442,7 +2463,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[REPORTED]',
     headline: 'US Air Force cloud breach reported (Reuters)',
     standfirst: "Reuters Fri exclusive cites control-plane flaw disrupting military 'Cloud One' ops.",
-    oneLiner: 'US Air Force cloud breach reported (Reuters)',
+    leadPlace: 'US',
+    oneLiner: 'Air Force cloud breach reported (Reuters)',
     credit: 'Reuters Exclusive • Guardian',
   },
   {
@@ -2455,6 +2477,7 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'OpenAI countersues Apple on AI hardware secrets',
     standfirst: 'California federal filing Fri accuses Apple of coercing shared supply-chain firms.',
+    leadPlace: 'CALIFORNIA',
     oneLiner: 'OpenAI countersues Apple over hardware secrets',
     credit: 'US Federal Court • CNN',
   },
@@ -2468,7 +2491,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'Brazil top court keeps Brasilia bank ex-chief jailed',
     standfirst: 'Supreme Court chief Fachin upholds preventive detention of former Banco de Brasilia head.',
-    oneLiner: 'Brazil top court keeps Brasilia bank ex-head jailed',
+    leadPlace: 'BRAZIL',
+    oneLiner: 'Top court keeps Brasilia bank ex-head jailed',
     credit: 'STF Brazil • Globo • EBC',
   },
   {
@@ -2481,7 +2505,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'England rout Australia for 108 in Brisbane T20; Overton 5-12',
     standfirst: 'Jamie Overton takes 5 for 12 as Australia fall to lowest home T20I total; England win by 7 wkts.',
-    oneLiner: 'Brisbane T20: Overton 5-12 routs Australia for 108',
+    leadPlace: 'BRISBANE',
+    oneLiner: 'T20: Overton 5-12 routs Australia for 108',
     credit: 'Al Jazeera • Sky Sports',
   },
   {
@@ -2494,7 +2519,8 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     headline: 'Australia sanctions two over Iran-linked arson',
     standfirst: 'FM Penny Wong imposes counter-terror financing sanctions over 2024 synagogue/deli fires.',
-    oneLiner: 'Australia sanctions two over Iran-linked arson',
+    leadPlace: 'AUSTRALIA',
+    oneLiner: 'Sanctions two over Iran-linked arson',
     credit: 'Australia DFAT • Iran Intl',
   },
 ];
@@ -2587,6 +2613,7 @@ function deriveAlsoOnStories(stories: readonly CanonicalStory[]): DerivedAlsoRow
       beat: st.beat,
       tier: st.tier,
       label: st.label,
+      leadPlace: st.leadPlace,
       line: st.oneLiner,
       credit: st.credit,
     });
@@ -2640,7 +2667,7 @@ function derivePreFridayExclusions(
     .map((s) => {
       const extra =
         s.kind === 'also'
-          ? s.oneLiner
+          ? `${s.leadPlace} ${s.oneLiner}`
           : s.kind === 'hero'
             ? `${s.location} ${s.callout.text} ${s.whyItMatters}`
             : `${s.location} ${s.callout.text}`;
@@ -3713,7 +3740,7 @@ function tallyEdition(
       estimateCorpus.push(`${st.headline} ${st.standfirst} ${st.credit}`);
     } else {
       alsoOnCount += 1;
-      estimateCorpus.push(`${st.oneLiner} ${st.credit}`);
+      estimateCorpus.push(`${st.leadPlace} ${st.oneLiner} ${st.credit}`);
     }
   }
 
@@ -3870,21 +3897,41 @@ class SheetComposer {
 
   alsoTierBadge(tier: EpistemicTier, rightX: number, rowY: number, rowH: number): number {
     const label = tier === 'CLAIM' ? '[CLAIM]' : tier === 'FORECAST' ? '[EST]' : tier;
-    const pillH = 10.4;
-    const fontSize = 6.0;
+    const pillH = 9.4;
+    const fontSize = 5.8;
+    const isSolid = tier === 'CLAIM';
+    const fillCol =
+      tier === 'OFFICIAL'
+        ? parseHex('#F0FDF4')
+        : tier === 'REPORTED'
+          ? parseHex('#EFF6FF')
+          : tier === 'FORECAST'
+            ? parseHex('#FFFBEB')
+            : TIER_COLORS.CLAIM;
+    const textCol =
+      tier === 'OFFICIAL'
+        ? parseHex('#166534')
+        : tier === 'REPORTED'
+          ? parseHex('#1D4ED8')
+          : tier === 'FORECAST'
+            ? parseHex('#B45309')
+            : PALETTE.white;
     const style: TextStyle = {
       size: fontSize,
-      color: PALETTE.white,
-      weight: 1.92,
-      tracking: 0.035,
+      color: textCol,
+      weight: isSolid ? 1.80 : 1.56,
+      tracking: 0.030,
       scaleX: 0.94,
       align: 'center',
     };
     const textW = measureString(label, style);
-    const pillW = Math.ceil(textW + 7.2);
+    const pillW = Math.max(41, Math.ceil(textW + 7.2));
     const leftX = rightX - pillW;
     const topY = rowY + (rowH - pillH) * 0.5;
-    this.surface.roundRect(leftX, topY, pillW, pillH, 2.0, TIER_COLORS[tier]);
+    this.surface.roundRect(leftX, topY, pillW, pillH, 2.0, fillCol);
+    if (!isSolid) {
+      this.surface.roundFrame(leftX, topY, pillW, pillH, 2.0, 0.85, TIER_COLORS[tier], 0.78);
+    }
     this.checked(label, leftX + pillW * 0.5, topY + (pillH - fontSize) * 0.5, pillW - 1.5, style);
     return pillW;
   }
@@ -3938,7 +3985,7 @@ function composeHeaderSection(c: SheetComposer): void {
 
   // 1C. Crimson Bold Strapline (y=87.2..100.2 — guaranteed clean white clearance below "Friday"!)
   c.fit(
-    'NZ coalition loses its majority • Wall St caps best week in 19 mos • US says strike disabled a blockade runner',
+    'NZ coalition loses its majority • Wall St caps best weekly gain in 19 mos • US says strike disabled a blockade runner',
     x0,
     87.2,
     w,
@@ -4111,20 +4158,21 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
     const whyY = y + 214.5;
     const whyLabel = 'WHY IT MATTERS';
     const whyLabelStyle: TextStyle = {
-      size: 7.4,
+      size: 6.8,
       color: PALETTE.crimson,
       weight: 2.0,
-      tracking: 0.03,
+      tracking: 0.018,
+      scaleX: 0.90,
     };
     const whyLabelW = measureString(whyLabel, whyLabelStyle);
-    c.checked(whyLabel, tx, whyY + 1.2, whyLabelW + 2, whyLabelStyle);
-    c.fit(hero.whyItMatters, tx + whyLabelW + 5.0, whyY + 0.5, tw - whyLabelW - 5.0, 12.0, {
-      maxSize: 8.2,
-      minSize: 7.0,
+    c.checked(whyLabel, tx, whyY + 1.6, whyLabelW + 2, whyLabelStyle);
+    c.fit(hero.whyItMatters, tx + whyLabelW + 4.0, whyY + 0.5, tw - whyLabelW - 4.0, 12.0, {
+      maxSize: 8.1,
+      minSize: 6.8,
       maxLines: 1,
       color: PALETTE.ink,
-      weight: 1.52,
-      tracking: 0.02,
+      weight: 1.48,
+      tracking: 0.018,
       vCenter: true,
       scaleXCandidates: [1.0, 0.96, 0.92, 0.88],
     });
@@ -4143,42 +4191,43 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
   // Right Dark Navy "THE DAY IN NUMBERS" Sidebar (x=812..1010, w=198, y=148..392)
   const numX = 812;
   const numW = 198;
+  const numPadX = 12;
   s.roundRect(numX, y, numW, h, 4, PALETTE.navy);
   s.rect(numX, y, numW, 3.0, PALETTE.gold);
 
-  c.checked('THE DAY IN NUMBERS', numX + 10, y + 7.5, numW - 20, {
-    size: 10.0,
+  c.checked('THE DAY IN NUMBERS', numX + numPadX, y + 6.8, numW - numPadX * 2, {
+    size: 9.4,
     color: PALETTE.goldBright,
     weight: 1.92,
-    tracking: 0.05,
+    tracking: 0.048,
   });
-  s.rect(numX + 10, y + 21.5, numW - 20, 1, PALETTE.gold, 0.65);
+  s.rect(numX + numPadX, y + 19.2, numW - numPadX * 2, 1.0, PALETTE.gold, 0.65);
 
-  const sepCol = parseHex('#1E3A5F');
+  const sepCol = parseHex('#254672');
   const capCol = parseHex('#F1F5F9');
   const metrics = c.edition.metrics;
   for (let i = 0; i < metrics.length; i++) {
     const metric = metrics[i];
-    const rowY = y + 25.0 + i * 36.0;
-    c.fit(metric.numeral, numX + 10, rowY + 0.5, numW - 20, 19.0, {
-      maxSize: 18.2,
-      minSize: 15.6,
+    const rowY = y + 23.2 + i * 36.4;
+    c.fit(metric.numeral, numX + numPadX, rowY + 1.8, numW - numPadX * 2, 17.0, {
+      maxSize: 15.6,
+      minSize: 14.0,
       maxLines: 1,
       color: metric.accent,
-      weight: 1.95,
+      weight: 1.88,
       tracking: 0.032,
       scaleXCandidates: [1.0, 0.96, 0.92],
     });
-    c.fit(metric.caption, numX + 10, rowY + 21.2, numW - 20, 11.2, {
-      maxSize: 8.3,
-      minSize: 7.0,
+    c.fit(metric.caption, numX + numPadX, rowY + 21.8, numW - numPadX * 2, 10.0, {
+      maxSize: 7.8,
+      minSize: 6.8,
       maxLines: 1,
       color: capCol,
-      weight: 1.22,
+      weight: 1.18,
       vCenter: true,
     });
     if (i < metrics.length - 1) {
-      s.rect(numX + 10, rowY + 34.0, numW - 20, 1, sepCol);
+      s.rect(numX + numPadX, rowY + 34.4, numW - numPadX * 2, 0.85, sepCol, 0.85);
     }
   }
 
@@ -4310,10 +4359,11 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
   const rowStartY = y + 18;
   const rowsPerCol = Math.ceil(alsoOn.length / 2); // 12 rows/col
   const rowH = 13.3; // 12 * 13.3 = 159.6 px -> bottom = y + 177.6 (exact inside 178px!)
-  const colW = 334;
+  const colW = 333;
+  const colGap = 18; // 333 + 18 + 333 = 684 px exact! Airy gutter between col 1 badges & col 2 chips
   const leftColX = leftX;
-  const rightColX = leftX + colW + 16;
-  s.rect(leftX + colW + 8, rowStartY, 0.8, rowH * rowsPerCol, PALETTE.ruleSoft);
+  const rightColX = leftX + colW + colGap;
+  s.rect(leftX + colW + colGap * 0.5, rowStartY, 0.8, rowH * rowsPerCol, PALETTE.ruleSoft);
 
   for (let i = 0; i < alsoOn.length; i++) {
     const item = alsoOn[i];
@@ -4328,33 +4378,61 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
 
     const regDesc = REGION_REGISTRY[item.region];
 
-    // Compact colored region-numbered square chip (14..37) — clean editorial look without double-badge clutter
-    const numW = 16.5;
-    const numH = 10.4;
+    // Compact colored region-numbered square chip (14..37) matching sleek badge height for vertical air
+    const numW = 16.0;
+    const numH = 9.2;
     const numY = ry + (rowH - numH) * 0.5;
     s.roundRect(colX, numY, numW, numH, 2.0, regDesc.color);
-    c.checked(String(item.storyNumber), colX + numW * 0.5, numY + (numH - 6.8) * 0.5, numW - 1, {
-      size: 6.8,
+    c.checked(String(item.storyNumber), colX + numW * 0.5, numY + (numH - 6.4) * 0.5, numW - 1, {
+      size: 6.4,
       color: PALETTE.white,
-      weight: 1.95,
+      weight: 1.92,
       scaleX: 0.92,
       align: 'center',
     });
 
-    // Solid high-contrast countable tier badge right-aligned on EVERY row (OFFICIAL / REPORTED / [CLAIM])
-    const badgeW = c.alsoTierBadge(item.tier, colX + colW, ry, rowH);
+    // Calm high-contrast countable tier badge right-aligned with generous breathing gutter from text & col edge
+    const badgeInsetR = 2.5;
+    const badgeGap = 8.5;
+    const badgeW = c.alsoTierBadge(item.tier, colX + colW - badgeInsetR, ry, rowH);
     const textX = colX + numW + 5.5;
-    const textW = colW - numW - 5.5 - badgeW - 5.0;
+    const textW = colW - badgeInsetR - numW - 5.5 - badgeW - badgeGap;
 
-    // Crisp single-line one-liner with comfortable horizontal air
-    c.fit(item.line, textX, ry + 0.3, textW, rowH - 0.6, {
-      maxSize: 8.4,
-      minSize: 7.0,
-      maxLines: 1,
-      color: PALETTE.ink,
-      weight: 1.26,
-      vCenter: true,
-      scaleXCandidates: [1.0, 0.96, 0.92, 0.88],
+    // Bold city/place lead-in ("PLACE — ") + regular factual brief fitted jointly on 1 crisp line
+    const leadText = item.leadPlace;
+    const sepText = ' — ';
+    const bodyText = item.line;
+    const sxList = [1.0, 0.96, 0.92, 0.88];
+    let chosenSize = 6.6;
+    let chosenSx = 0.88;
+    let fitted = false;
+    for (let sz = 8.2; sz >= 6.59; sz -= 0.2) {
+      const sSz = Math.max(6.6, Number(sz.toFixed(2)));
+      for (const sx of sxList) {
+        const leadSt: TextStyle = { size: sSz, color: PALETTE.navy, weight: 2.02, tracking: 0.030, scaleX: sx };
+        const sepSt: TextStyle = { size: sSz, color: PALETTE.inkMuted, weight: 1.30, tracking: 0.015, scaleX: sx };
+        const bodySt: TextStyle = { size: sSz, color: PALETTE.ink, weight: 1.12, tracking: 0.022, scaleX: sx };
+        const totalW =
+          measureString(leadText, leadSt) + measureString(sepText, sepSt) + measureString(bodyText, bodySt);
+        if (totalW <= textW + 0.5) {
+          chosenSize = sSz;
+          chosenSx = sx;
+          fitted = true;
+          break;
+        }
+      }
+      if (fitted) break;
+    }
+    c.noteClip({ clipped: !fitted });
+
+    const textY = ry + Math.max(0, (rowH - chosenSize) * 0.5);
+    const leadStyle: TextStyle = { size: chosenSize, color: PALETTE.navy, weight: 2.02, tracking: 0.030, scaleX: chosenSx };
+    const sepStyle: TextStyle = { size: chosenSize, color: PALETTE.inkMuted, weight: 1.30, tracking: 0.015, scaleX: chosenSx };
+    const bodyStyle: TextStyle = { size: chosenSize, color: PALETTE.ink, weight: 1.12, tracking: 0.022, scaleX: chosenSx };
+    s.clipRegion(textX - 1, ry - 1, textW + 2, rowH + 2, () => {
+      const wLead = renderText(s, leadText, textX, textY, leadStyle);
+      const wSep = renderText(s, sepText, textX + wLead, textY, sepStyle);
+      renderText(s, bodyText, textX + wLead + wSep, textY, bodyStyle);
     });
   }
 

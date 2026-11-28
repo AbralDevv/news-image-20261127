@@ -927,3 +927,57 @@ Commit `6020f63` passed 14/16 kit checks and failed 2 authorship/revision checks
 - **Audit Peta Pin-by-Pin (`world_map_z3.png` + `nz_corner_z8.png` + `map_300px_z3.png`):** 13 pin akurat, 0 overlap (`min_dist = 16.53 px` antara `#4` & `#5`), kedua pulau NZ terbuka penuh & jelas bahkan di 300px.
 - **Audit 300px Sekunder (`scenes_300px_per_card_z3.png` + `card_04..13_300px_z3.png`):** **10/10** headline sekunder terbaca + 10/10 ilustrasi terbaca sebagai gambar bercerita tanpa teks.
 - **README.md & `.makefun/`:** Tidak diubah. Tidak commit/push/bundle/check/duel/submit (urusan koordinator).
+
+
+---
+
+## 21. REVISION 11 — 4 Perbaikan Tertarget dari Hasil Duel Rev-10 (Hero #2 Consistent Weekly-Gain Wording, Scene #8 India Headline, Bold City Lead-Ins `#14–#37`, Numbers Sidebar & ALSO ON Badge Spacing Polish) (29 Nov 2026)
+
+> **Builder:** Antigravity Gemini 4 Neon (XHigh) — Mode SUPERAGENT  
+> **Session ID:** `35fe48e7-e188-4635-8109-032526137f81`  
+> **Base Commit:** `2ebd046612eac25c624c082657315bdf34c7ca8d` (Rev-10)  
+> **Kit Anchor:** `makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068` (cited prior to first write)  
+> **Scope:** Strictly 4 targeted duel fixes from Rev-10 vs `#1 @avicenna` (mean 0.65 < 0.70) — zero redesign, zero stories added/removed, zero facts/numbers/tiers/map-pins/art-heights altered.
+
+### 21.1 Empat Perbaikan Tertarget (`main.ts` — 2 Edit Passes)
+
+1. **Hero #2 Wording Konsisten (Kritik Kedua Arah Duel):**
+   - Menyelaraskan frasa kunci *best weekly gain / percentage gain in 19 months* di seluruh tempat tanpa mengubah angka dasar (`S&P 500 +1.60%` ke `7,297.49`, `Nasdaq +2.31%`, Jumat 27 Nov):
+     - Masthead strapline: `'NZ coalition loses its majority • Wall St caps best weekly gain in 19 mos • US says strike disabled a blockade runner'`
+     - Hero `#2` headline (`main.ts`): `'Wall St caps best weekly gain in 19 months'` (sebelumnya `'Wall St rally caps best week in 19 months'`)
+     - Hero `#2` `WHY IT MATTERS`: `'Tech rebound drives best weekly % gain in 19 months.'` (menghapus inkonsistensi `'19-month weekly high.'` yang membingungkan weekly % gain vs price high).
+2. **Scene `#8` Headline Menyebut India (Kritik Dir-1):**
+   - Headline (`main.ts`): `'Cabinet backs 50% bigger house'` → **`'India cabinet backs 50% bigger house'`** — berdiri sendiri tanpa bergantung pada eyebrow `NEW DELHI • POLITICS`.
+   - Body kondisional (`"Draft bill would add 50% Lok Sabha seats & 33% women quota; states' shares would stay frozen to 2051."`), tier `REPORTED`, callout `+50% SEATS`, dan art 67px dipertahankan utuh.
+3. **Bold City/Place Lead-Ins pada 24 Brief `ALSO ON` (`#14–#37`, Kritik Dir-2):**
+   - Menambahkan field `leadPlace` (hanya kota/tempat yang SUDAH ADA di masing-masing brief, 0 tempat baru yang di-invent) dan merender `PLACE` dalam **BOLD ALL-CAPS** (`weight: 2.02`, `#0F2040`) diikuti ` — ` dan teks brief regular (`weight: 1.12`) yang di-fit bersama pada 1 baris (`clipped=0`, tetap 24 baris × 2 kolom):
+     - Kolom 1 (`#14–#25`): `GLOBAL`, `FRANCE`, `UK`, `SPAIN`, `EL HIERRO`, `RUSSIA`, `ST PETERSBURG`, `BELGRADE`, `HORMUZ`, `YEMEN`, `LEBANON`, `AFRICA`.
+     - Kolom 2 (`#26–#37`): `LIBYA`, `AFRICA`, `TOKYO`, `SHANGHAI`, `HANOI`, `THAILAND`, `ISLAMABAD`, `US`, `CALIFORNIA`, `BRAZIL`, `BRISBANE`, `AUSTRALIA`.
+   - Seluruh fakta, angka, atribusi, dan tier badge 100% dipertahankan.
+4. **C5 Polish Murah — Spacing Sidebar Numbers & Kolom Badge `ALSO ON` (Kritik Dir-2):**
+   - **(a) Numbers Sidebar (Section 2, tetap `x=812..1010, y=148..392, h=244 px`):** melonggarkan leading vertikal antar 6 item (`pitch 36.4 px`, numeral `maxSize 15.6` dari `18.2`, caption `maxSize 7.8`, inner padding horizontal `10 → 12 px`, divider hairline halus) sehingga seluruh 6 angka & caption bernapas lega tanpa menggeser geometri total kanvas `1024 px`.
+   - **(b) Kolom Badge `ALSO ON` (Section 4):** merapikan tinggi badge `10.4 → 9.4 px` (+34% ruang vertikal antar-baris), menyamakan lebar kolom badge menjadi rata-lurus `41 px`, menambah gutter teks-ke-badge `5.0 → 8.5 px` + gutter tengah antar-kolom `16 → 18 px`, dan mengganti dinding blok gelap 21 pil dengan gaya tinted-outline tenang berkontras tinggi (`OFFICIAL` `#166534` di `#F0FDF4`, `REPORTED` `#1D4ED8` di `#EFF6FF`) sementara 3 `[CLAIM]` (`#22`, `#23`, `#26`) tetap solid merah `#B91C1C` untuk hierarki epistemik instan. Art sekunder tetap `67 px`, hero tetap `116 px`, peta & 13 pin tidak digeser.
+
+### 21.2 Verifikasi Mekanis & Audit Visual Dari Render Final
+
+- **Render 2× Deterministik (`run1/entry.png` vs `run2/entry.png`):** **`BYTE_IDENTICAL=PASS`** (`cmp` exit `0`)
+- **PNG 1024px (`rev11-entry.png`):** `1024 × 1024` RGB8, **`436,433` bytes** (`426.2 KiB`, jauh di bawah batas `1 MiB`), PIL `verify()` PASS
+- **SHA-256 1024px:** `16988530824de6cf6544151f5e039f61f2fa1c34636248b3421b244acfd54e69`
+- **PNG 300px (`rev11-entry-300px.png`, PIL `Image.Resampling.LANCZOS`):** `300 × 300` RGB, **`143,982` bytes**
+- **SHA-256 300px:** `8f6b0015b77b60246e27f1ac6abe34a6c8ac293a40c20c51c14f510d1d2379f0`
+- **Exact Stdout Audit:**
+  ```text
+  sections=6, stories=37, regions=11, subzones=12, scenes=13, beats=13, also_on=24, official=22, reported=12, forecast=0, claim=3, estimates_labelled=0, clipped=0
+  Regions: W. EUROPE=5, E. EUROPE=4, M. EAST=5, AFRICA=4, E. ASIA=4, SE ASIA=2, S. ASIA=2, N. AMERICA=4, LATAM=2, OCEANIA=3, WORLD=2
+  Beats: Politics=5, Economy=5, Tech=4, Diplomacy=4, Conflict=6, Defence=1, Trade=3, Climate=1, Health=1, Disaster=2, Justice=2, Science=1, Sports=2
+  ```
+- **Audit Badge 37/37 DARI PIKSEL RENDER (`rev11-entry.png`, `hero2_sidebar_z2.png`, `scenes_row1_2_z2.png`, `alsoon_badges_z2.png`, `datecheck_footer_z2.png`):**
+  - Hero `#1–#3`: OFFICIAL 2 (`#1`, `#2`), REPORTED 1 (`#3`), CLAIM 0
+  - Sekunder `#4–#13`: OFFICIAL 7 (`#5`, `#6`, `#9`, `#10`, `#11`, `#12`, `#13`), REPORTED 3 (`#4`, `#7`, `#8`), CLAIM 0
+  - ALSO ON `#14–#37`: OFFICIAL 13 (`#15`, `#16`, `#18`, `#19`, `#25`, `#28`, `#30`, `#31`, `#32`, `#34`, `#35`, `#36`, `#37`), REPORTED 8 (`#14`, `#17`, `#20`, `#21`, `#24`, `#27`, `#29`, `#33`), `[CLAIM]` 3 (`#22`, `#23`, `#26`)
+  - **Total dari piksel render:** `OFFICIAL 22 / REPORTED 12 / CLAIM 3` = **SAMA PERSIS** dengan footer & stdout audit ✓
+- **Audit Hero `#2` & Scene `#8`:** Hero `#2` headline + WHY IT MATTERS konsisten (`best weekly gain / % gain in 19 months`, angka `+1.60%`, `7,297.49`, `+2.31%` utuh); Scene `#8` headline memuat `"India"` (`India cabinet backs 50% bigger house`), conditional + `REPORTED` utuh ✓
+- **Audit Bold Lead-Ins `#14–#37`:** 24/24 baris menampilkan bold lead-in kota/tempat yang sudah ada di brief, 2 kolom, `clipped=0`, kolom badge lurus dan bernapas lega ✓
+- **Audit Peta Pin-by-Pin (`map_z3.png`, `nz_z8.png`):** 13 pin akurat, 0 overlap, NZ pin `#1` di laut utara + leader line ke Wellington dengan kedua pulau NZ tampak jelas ✓
+- **Audit 300px (`rev11-entry-300px.png`, `scenes_300px_z3.png`):** **10/10** headline sekunder (`#4–#13`) terbaca jelas + semua 3 hero & 6 angka sidebar terbaca jelas ✓
+- **README.md & `.makefun/`:** Tidak diubah. Tidak duel, tidak submit, tidak bundle (urusan koordinator).
