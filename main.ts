@@ -1,5 +1,5 @@
 /**
- * WORLD NEWS IN ONE DAY — Friday, 27 November 2026 (Revision 4.1 — single-source STORIES catalog, 6-section broadsheet, 33 stories)
+ * WORLD NEWS IN ONE DAY — Friday, 27 November 2026 (Revision 6 — 37 verified Friday stories, 11 regions, 12 beats, pixel-polished & lossless-tuned)
  * Clean-room deterministic Node 22+ TypeScript broadsheet renderer (stdlib only).
  * Anchor: makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068
  *
@@ -122,9 +122,61 @@ function paeth(left: number, up: number, upLeft: number): number {
   return upLeft;
 }
 
-function encodePng24(width: number, height: number, rgb: Uint8Array): Uint8Array {
+function deflatePartialSplits(
+  raw: Uint8Array,
+  rowBytes: number,
+  height: number,
+  splitRows: readonly number[],
+  memLevel: number,
+): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    const stream = zlib.createDeflate({ level: 9, memLevel });
+    const chunks: Buffer[] = [];
+    stream.on('data', (chunk: Buffer) => chunks.push(chunk));
+    stream.on('end', () => resolve(new Uint8Array(Buffer.concat(chunks))));
+    stream.on('error', reject);
+
+    const boundaries: number[] = [];
+    for (const r of splitRows) {
+      if (r > 0 && r < height) boundaries.push(r);
+    }
+    boundaries.push(height);
+
+    let prev = 0;
+    let idx = 0;
+    const pushNext = (): void => {
+      if (idx >= boundaries.length) {
+        stream.end();
+        return;
+      }
+      const endRow = boundaries[idx++];
+      stream.write(raw.subarray(prev * rowBytes, endRow * rowBytes));
+      prev = endRow;
+      if (idx < boundaries.length) {
+        stream.flush(zlib.constants.Z_PARTIAL_FLUSH, pushNext);
+      } else {
+        stream.end();
+      }
+    };
+    pushNext();
+  });
+}
+
+async function encodePng24(width: number, height: number, rgb: Uint8Array): Promise<Uint8Array> {
   const stride = width * 3;
-  const raw = new Uint8Array(height * (stride + 1));
+  const rowBytes = stride + 1;
+
+  // Candidate A: Unfiltered scanlines (filter 0 = None) — preserves exact literal RGB runs across flat broadsheet surfaces
+  const rawNone = new Uint8Array(height * rowBytes);
+  for (let y = 0; y < height; y++) {
+    const dstPos = y * rowBytes;
+    rawNone[dstPos] = 0;
+    rawNone.set(rgb.subarray(y * stride, (y + 1) * stride), dstPos + 1);
+  }
+
+  // Candidate B: Per-row Shannon-entropy adaptive filter (modes 0..4) + Candidate C: Fixed Paeth (mode 4)
+  const rawEntropy = new Uint8Array(height * rowBytes);
+  const rawPaeth = new Uint8Array(height * rowBytes);
   const scratch: Uint8Array[] = [
     new Uint8Array(stride),
     new Uint8Array(stride),
@@ -132,16 +184,17 @@ function encodePng24(width: number, height: number, rgb: Uint8Array): Uint8Array
     new Uint8Array(stride),
     new Uint8Array(stride),
   ];
+  const hist = new Int32Array(256);
 
   for (let y = 0; y < height; y++) {
     const rowBase = y * stride;
     const prevBase = (y - 1) * stride;
     let chosenFilter = 0;
-    let lowestCost = 0x7fffffff;
+    let lowestEntropy = Number.POSITIVE_INFINITY;
 
     for (let mode = 0; mode < 5; mode++) {
       const lineBuf = scratch[mode];
-      let cost = 0;
+      hist.fill(0);
       for (let x = 0; x < stride; x++) {
         const cur = rgb[rowBase + x];
         const a = x >= 3 ? rgb[rowBase + x - 3] : 0;
@@ -153,26 +206,24 @@ function encodePng24(width: number, height: number, rgb: Uint8Array): Uint8Array
         else if (mode === 3) residual = (cur - ((a + b) >>> 1)) & 0xff;
         else if (mode === 4) residual = (cur - paeth(a, b, c)) & 0xff;
         lineBuf[x] = residual;
-        cost += residual < 128 ? residual : 256 - residual;
+        hist[residual] += 1;
       }
-      if (cost < lowestCost) {
-        lowestCost = cost;
+      let bits = 0;
+      for (let v = 0; v < 256; v++) {
+        const n = hist[v];
+        if (n > 0) bits -= n * Math.log2(n / stride);
+      }
+      if (bits < lowestEntropy) {
+        lowestEntropy = bits;
         chosenFilter = mode;
       }
     }
 
-    const dstPos = y * (stride + 1);
-    raw[dstPos] = chosenFilter;
-    raw.set(scratch[chosenFilter], dstPos + 1);
-  }
-
-  // Build unfiltered scanlines (filter 0 = None) and compare lossless deflate-9
-  // size against the adaptive filtered buffer; pick the smaller RGB8 stream.
-  const rawNone = new Uint8Array(height * (stride + 1));
-  for (let y = 0; y < height; y++) {
-    const dstPos = y * (stride + 1);
-    rawNone[dstPos] = 0;
-    rawNone.set(rgb.subarray(y * stride, (y + 1) * stride), dstPos + 1);
+    const dstPos = y * rowBytes;
+    rawEntropy[dstPos] = chosenFilter;
+    rawEntropy.set(scratch[chosenFilter], dstPos + 1);
+    rawPaeth[dstPos] = 4;
+    rawPaeth.set(scratch[4], dstPos + 1);
   }
 
   const ihdr = new Uint8Array(13);
@@ -184,9 +235,30 @@ function encodePng24(width: number, height: number, rgb: Uint8Array): Uint8Array
   ihdr[11] = 0; // adaptive filter
   ihdr[12] = 0; // no interlace
 
-  const compAdaptive = zlib.deflateSync(raw, { level: 9 });
-  const compNone = zlib.deflateSync(rawNone, { level: 9 });
-  const compressed = compNone.length < compAdaptive.length ? compNone : compAdaptive;
+  // Losslessly benchmark zlib memLevel, strategy, and deterministic block splits; pick strictly smallest IDAT
+  const visualBandSplits = [22, 108, 130, 154, 182, 330, 451, 506, 581, 636, 710, 912, 975];
+  const every32Splits: number[] = [];
+  for (let r = 32; r < height; r += 32) every32Splits.push(r);
+
+  const streams: Uint8Array[] = [
+    new Uint8Array(zlib.deflateSync(rawNone, { level: 9, memLevel: 8 })),
+    new Uint8Array(zlib.deflateSync(rawNone, { level: 9, memLevel: 7 })),
+    new Uint8Array(zlib.deflateSync(rawNone, { level: 9, memLevel: 6 })),
+    new Uint8Array(zlib.deflateSync(rawNone, { level: 9, memLevel: 7, strategy: zlib.constants.Z_FILTERED })),
+    await deflatePartialSplits(rawNone, rowBytes, height, visualBandSplits, 7),
+    await deflatePartialSplits(rawNone, rowBytes, height, every32Splits, 8),
+    new Uint8Array(zlib.deflateSync(rawEntropy, { level: 9, memLevel: 7 })),
+    new Uint8Array(zlib.deflateSync(rawEntropy, { level: 9, memLevel: 7, strategy: zlib.constants.Z_FILTERED })),
+    new Uint8Array(zlib.deflateSync(rawPaeth, { level: 9, memLevel: 7 })),
+  ];
+
+  let compressed = streams[0];
+  for (let i = 1; i < streams.length; i++) {
+    if (streams[i].length < compressed.length) {
+      compressed = streams[i];
+    }
+  }
+
   const header = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
   const cIhdr = buildChunk('IHDR', ihdr);
   const cIdat = buildChunk('IDAT', compressed);
@@ -1095,11 +1167,15 @@ type GeographicZone =
   | 'GLOBAL';
 
 type RegionPillKey =
-  | 'EUROPE'
-  | 'MIDDLE EAST'
+  | 'W. EUROPE'
+  | 'E. EUROPE'
+  | 'M. EAST'
   | 'AFRICA'
-  | 'ASIA'
-  | 'AMERICAS'
+  | 'E. ASIA'
+  | 'SE ASIA'
+  | 'S. ASIA'
+  | 'N. AMERICA'
+  | 'LATAM'
   | 'OCEANIA'
   | 'WORLD';
 
@@ -1113,7 +1189,9 @@ type BeatKey =
   | 'Climate'
   | 'Health'
   | 'Culture'
-  | 'Disaster';
+  | 'Disaster'
+  | 'Justice'
+  | 'Science';
 
 type EpistemicTier = 'OFFICIAL' | 'REPORTED' | 'FORECAST' | 'CLAIM';
 type EpistemicTag = '[OFFICIAL]' | '[REPORTED]' | '[CLAIM]' | '[EST]';
@@ -1273,21 +1351,29 @@ const ZONE_SEQUENCE: readonly GeographicZone[] = [
 ];
 
 const REGION_SEQUENCE: readonly RegionPillKey[] = [
-  'EUROPE',
-  'MIDDLE EAST',
+  'W. EUROPE',
+  'E. EUROPE',
+  'M. EAST',
   'AFRICA',
-  'ASIA',
-  'AMERICAS',
+  'E. ASIA',
+  'SE ASIA',
+  'S. ASIA',
+  'N. AMERICA',
+  'LATAM',
   'OCEANIA',
   'WORLD',
 ];
 
 const REGION_REGISTRY: Record<RegionPillKey, RegionDescriptor> = {
-  EUROPE: { key: 'EUROPE', chip: 'EUR', color: parseHex('#1E3A8A'), zones: ['W. EUR', 'E. EUR'] },
-  'MIDDLE EAST': { key: 'MIDDLE EAST', chip: 'M.E', color: parseHex('#B91C1C'), zones: ['M. EAST'] },
+  'W. EUROPE': { key: 'W. EUROPE', chip: 'W.EU', color: parseHex('#1E3A8A'), zones: ['W. EUR'] },
+  'E. EUROPE': { key: 'E. EUROPE', chip: 'E.EU', color: parseHex('#1D4ED8'), zones: ['E. EUR'] },
+  'M. EAST': { key: 'M. EAST', chip: 'M.E', color: parseHex('#B91C1C'), zones: ['M. EAST'] },
   AFRICA: { key: 'AFRICA', chip: 'AFR', color: parseHex('#15803D'), zones: ['S.S. AFR', 'N. AFR'] },
-  ASIA: { key: 'ASIA', chip: 'ASIA', color: parseHex('#C2410C'), zones: ['E. ASIA', 'SE ASIA', 'S. ASIA'] },
-  AMERICAS: { key: 'AMERICAS', chip: 'AMER', color: parseHex('#6D28D9'), zones: ['N. AMER', 'LATAM'] },
+  'E. ASIA': { key: 'E. ASIA', chip: 'E.AS', color: parseHex('#C2410C'), zones: ['E. ASIA'] },
+  'SE ASIA': { key: 'SE ASIA', chip: 'SE.A', color: parseHex('#B45309'), zones: ['SE ASIA'] },
+  'S. ASIA': { key: 'S. ASIA', chip: 'S.AS', color: parseHex('#9A3412'), zones: ['S. ASIA'] },
+  'N. AMERICA': { key: 'N. AMERICA', chip: 'N.AM', color: parseHex('#6D28D9'), zones: ['N. AMER'] },
+  LATAM: { key: 'LATAM', chip: 'LAT', color: parseHex('#A21CAF'), zones: ['LATAM'] },
   OCEANIA: { key: 'OCEANIA', chip: 'OCE', color: parseHex('#0F766E'), zones: ['OCEANIA'] },
   WORLD: { key: 'WORLD', chip: 'WLD', color: parseHex('#374151'), zones: ['GLOBAL'] },
 };
@@ -1315,9 +1401,11 @@ const BEAT_SEQUENCE: readonly BeatKey[] = [
   'Health',
   'Culture',
   'Disaster',
+  'Justice',
+  'Science',
 ];
 
-// Canonical 33-story Friday-only source table for Friday 27 November 2026 (live-verified).
+// Canonical 37-story Friday-only source table for Friday 27 November 2026 (live-verified).
 const STORIES: readonly CanonicalStory[] = [
   // ---- 3 Hard-News Heroes (#1-#3) ----
   {
@@ -1334,7 +1422,7 @@ const STORIES: readonly CanonicalStory[] = [
     callout: { text: '66 NEEDED', colorHex: '#B91C1C' },
     headline: 'NZ coalition falls one seat short in final count',
     standfirst:
-      "Special votes leave National, ACT and NZ First at 65 of 130 seats; Opportunity Party's 7 MPs hold balance.",
+      'Special votes leave National, ACT and NZ First at 65 of 130 seats; Opportunity Party (TOP, 7 MPs) hold balance.',
     credit: 'Electoral Commission • ABC • Reuters',
     metric: {
       order: 1,
@@ -1380,7 +1468,7 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[CLAIM]',
     artwork: 'hero_hormuz',
     location: 'STRAIT OF HORMUZ',
-    pin: [60, 26],
+    pin: [64.5, 27.5],
     callout: { text: 'UNVERIFIED CLAIM', colorHex: '#B45309' },
     headline: 'Iran claims tanker hit mine in Hormuz',
     standfirst:
@@ -1507,7 +1595,7 @@ const STORIES: readonly CanonicalStory[] = [
       numeral: '14',
       heading: 'RSF RAIDS TOLL',
       caption: 'RSF raids toll (rights group Fri)',
-      accentHex: '#FB7185',
+      accentHex: '#FCA5A5',
     },
   },
   {
@@ -1515,7 +1603,7 @@ const STORIES: readonly CanonicalStory[] = [
     order: 10,
     kind: 'scene',
     zone: 'S.S. AFR',
-    beat: 'Politics',
+    beat: 'Justice',
     tier: 'OFFICIAL',
     label: '[OFFICIAL]',
     artwork: 'scene_kenya_verdict',
@@ -1535,7 +1623,7 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     artwork: 'scene_f1_qatar',
     location: 'LUSAIL, QATAR',
-    pin: [48, 13],
+    pin: [48.5, 24],
     headline: 'F1 Qatar GP: Antonelli fastest in FP1',
     standfirst: 'Mercedes champ clocks 1:23.217 on Mediums, 0.5s clear of Russell at Lusail.',
     credit: 'Formula 1 • Sky Sports',
@@ -1571,7 +1659,7 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'Reuters Exclusive • Guardian',
   },
 
-  // ---- 20 ALSO ON Single-Line Reports (#14-#33) ----
+  // ---- 24 ALSO ON Single-Line Reports (#14-#37, ordered by REGION_SEQUENCE) ----
   {
     id: 'A14',
     order: 14,
@@ -1668,6 +1756,19 @@ const STORIES: readonly CanonicalStory[] = [
     id: 'A21',
     order: 21,
     kind: 'also',
+    zone: 'M. EAST',
+    beat: 'Diplomacy',
+    tier: 'REPORTED',
+    label: '[REPORTED]',
+    headline: 'Lebanon PM cites UN plan to extend UNIFIL role',
+    standfirst: 'PM Nawaf Salam tells AP Friday of French-backed UNSC drawdown proposal.',
+    oneLiner: 'Lebanon PM cites UN plan to extend UNIFIL role',
+    credit: 'AP Exclusive, WashPost',
+  },
+  {
+    id: 'A22',
+    order: 22,
+    kind: 'also',
     zone: 'S.S. AFR',
     beat: 'Trade',
     tier: 'OFFICIAL',
@@ -1678,8 +1779,8 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'BusinessWire, Reuters',
   },
   {
-    id: 'A22',
-    order: 22,
+    id: 'A23',
+    order: 23,
     kind: 'also',
     zone: 'N. AFR',
     beat: 'Disaster',
@@ -1691,8 +1792,21 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'Tribune, Arab News',
   },
   {
-    id: 'A23',
-    order: 23,
+    id: 'A24',
+    order: 24,
+    kind: 'also',
+    zone: 'S.S. AFR',
+    beat: 'Science',
+    tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
+    headline: 'Science Adv.: 20 African coastal cities sinking fast',
+    standfirst: 'Virginia Tech/ESA radar study Fri flags Lagos and Alexandria subsidence.',
+    oneLiner: 'Science Adv.: 20 African coastal cities sinking fast',
+    credit: 'Science Advances, Carbon Brief',
+  },
+  {
+    id: 'A25',
+    order: 25,
     kind: 'also',
     zone: 'E. ASIA',
     beat: 'Diplomacy',
@@ -1704,8 +1818,8 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'Yonhap, Japan Times',
   },
   {
-    id: 'A24',
-    order: 24,
+    id: 'A26',
+    order: 26,
     kind: 'also',
     zone: 'E. ASIA',
     beat: 'Tech',
@@ -1717,8 +1831,8 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'Bloomberg',
   },
   {
-    id: 'A25',
-    order: 25,
+    id: 'A27',
+    order: 27,
     kind: 'also',
     zone: 'SE ASIA',
     beat: 'Trade',
@@ -1730,8 +1844,8 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'VietnamPlus, AsiaOne',
   },
   {
-    id: 'A26',
-    order: 26,
+    id: 'A28',
+    order: 28,
     kind: 'also',
     zone: 'SE ASIA',
     beat: 'Climate',
@@ -1743,8 +1857,8 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'Reuters, Mining.com',
   },
   {
-    id: 'A27',
-    order: 27,
+    id: 'A29',
+    order: 29,
     kind: 'also',
     zone: 'S. ASIA',
     beat: 'Politics',
@@ -1756,8 +1870,8 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'The Hindu, India Today',
   },
   {
-    id: 'A28',
-    order: 28,
+    id: 'A30',
+    order: 30,
     kind: 'also',
     zone: 'S. ASIA',
     beat: 'Diplomacy',
@@ -1769,8 +1883,21 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'MFA Turkey, The Hindu',
   },
   {
-    id: 'A29',
-    order: 29,
+    id: 'A31',
+    order: 31,
+    kind: 'also',
+    zone: 'N. AMER',
+    beat: 'Justice',
+    tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
+    headline: 'Canada top court upholds Quebec religious-symbol ban',
+    standfirst: 'Supreme Court rules Friday Bill 21 stands under notwithstanding clause.',
+    oneLiner: 'Canada top court upholds Quebec religious-symbol ban',
+    credit: 'Supreme Court of Canada, AP',
+  },
+  {
+    id: 'A32',
+    order: 32,
     kind: 'also',
     zone: 'N. AMER',
     beat: 'Economy',
@@ -1783,8 +1910,8 @@ const STORIES: readonly CanonicalStory[] = [
     estimateTokens: ['126M', '$12.9B'],
   },
   {
-    id: 'A30',
-    order: 30,
+    id: 'A33',
+    order: 33,
     kind: 'also',
     zone: 'LATAM',
     beat: 'Diplomacy',
@@ -1796,8 +1923,8 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'Reuters Exclusive',
   },
   {
-    id: 'A31',
-    order: 31,
+    id: 'A34',
+    order: 34,
     kind: 'also',
     zone: 'LATAM',
     beat: 'Politics',
@@ -1809,8 +1936,21 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'Poder360, Band',
   },
   {
-    id: 'A32',
-    order: 32,
+    id: 'A35',
+    order: 35,
+    kind: 'also',
+    zone: 'LATAM',
+    beat: 'Politics',
+    tier: 'REPORTED',
+    label: '[REPORTED]',
+    headline: 'Mexico Zapatistas meet kin of missing in Chiapas',
+    standfirst: '1,500+ EZLN members meet relatives Fri ahead of Tour for Life caravan.',
+    oneLiner: 'Mexico Zapatistas meet kin of missing in Chiapas',
+    credit: 'AP, The Hill',
+  },
+  {
+    id: 'A36',
+    order: 36,
     kind: 'also',
     zone: 'OCEANIA',
     beat: 'Culture',
@@ -1822,8 +1962,8 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'Sky Sports',
   },
   {
-    id: 'A33',
-    order: 33,
+    id: 'A37',
+    order: 37,
     kind: 'also',
     zone: 'GLOBAL',
     beat: 'Health',
@@ -2626,9 +2766,9 @@ function drawHeroHormuz(
     surf.circle(mx - 2.6, my - 2.6, 2.5, parseHex('#CBD5E1'), 0.92);
     surf.circle(mx + 2.8, my + 2.2, 1.1, parseHex('#64748B'));
 
-    // 9. Strait of Hormuz Mini-Map Inset (x+164..x+245, y+25..y+64, 81x39px, below UNVERIFIED CLAIM)
+    // 9. Strait of Hormuz Mini-Map Inset (x+164..x+245, y+28..y+67, 81x39px, cleanly below UNVERIFIED CLAIM)
     const ix = x + 164;
-    const iy = y + 25;
+    const iy = y + 28;
     const iw = 81;
     const ih = 39;
     surf.rect(ix + 1.8, iy + 1.8, iw, ih, parseHex('#0F172A'), 0.45);
@@ -2662,7 +2802,7 @@ function drawHeroHormuz(
         parseHex('#C2B280'),
       );
       chk(
-        assertTextFits(surf, 'IRAN', ix + 24, iy + 2.2, 34, {
+        assertTextFits(surf, 'IRAN', ix + 24, iy + 4.8, 34, {
           size: 5.8,
           color: PALETTE.ink,
           weight: 1.8,
@@ -3866,22 +4006,23 @@ function composeHeaderSection(c: SheetComposer): void {
     },
   );
 
-  // 1D. 7 Bold Colored Region Pills (y=130..154)
+  // 1D. 11 Bold Colored Region Pills in One Single Centered Row (y=130..154)
   const pillStyle: TextStyle = {
-    size: 9.4,
+    size: 9.0,
     color: PALETTE.white,
-    weight: 1.75,
-    tracking: 0.04,
+    weight: 1.78,
+    tracking: 0.035,
+    scaleX: 0.98,
     align: 'center',
   };
-  const pillGap = 7;
+  const pillGap = 5.5;
   const pillMeta: { key: RegionPillKey; text: string; width: number; color: RgbColor }[] = [];
   let rowW = 0;
   for (let i = 0; i < REGION_SEQUENCE.length; i++) {
     const rKey = REGION_SEQUENCE[i];
     const desc = REGION_REGISTRY[rKey];
     const label = `${desc.key} ${c.audit.regionTally[rKey]}`;
-    const pw = Math.ceil(measureString(label, pillStyle) + 18);
+    const pw = Math.ceil(measureString(label, pillStyle) + 13);
     pillMeta.push({ key: rKey, text: label, width: pw, color: desc.color });
     rowW += pw + (i > 0 ? pillGap : 0);
   }
@@ -3890,11 +4031,11 @@ function composeHeaderSection(c: SheetComposer): void {
   const pillH = 19;
   for (const pm of pillMeta) {
     s.roundRect(curX, pillY, pm.width, pillH, 4, pm.color);
-    c.checked(pm.text, curX + pm.width * 0.5, pillY + (pillH - 9.4) * 0.5, pm.width - 4, pillStyle);
+    c.checked(pm.text, curX + pm.width * 0.5, pillY + (pillH - 9.0) * 0.5, pm.width - 3, pillStyle);
     curX += pm.width + pillGap;
   }
 
-  // 1E. Navy UTC Timeline Strip (y=154..176)
+  // 1E. Navy UTC Timeline Strip with Explicit *approx. Legend (y=154..176)
   const utcY = 155;
   const utcH = 20;
   s.roundRect(x0, utcY, w, utcH, 3, PALETTE.navy);
@@ -3908,8 +4049,9 @@ function composeHeaderSection(c: SheetComposer): void {
   });
 
   const stripStartX = x0 + 44;
+  const approxReserveW = 50;
   const utcStops = c.edition.utcStops;
-  const slotW = (w - 48) / utcStops.length; // ~158px per stop
+  const slotW = (w - 46 - approxReserveW) / utcStops.length; // ~150px per stop
   const timeStyle: TextStyle = {
     size: 8.8,
     color: PALETTE.goldBright,
@@ -3940,6 +4082,14 @@ function composeHeaderSection(c: SheetComposer): void {
     c.checked(stop.utc, startX, utcY + (utcH - 8.8) * 0.5, timeW + 2, timeStyle);
     c.checked(stop.caption, startX + timeW + 4.5, utcY + (utcH - 8.6) * 0.5, slotW - timeW - 8, evStyle);
   }
+  s.line(x0 + w - approxReserveW + 2, utcY + 4, x0 + w - approxReserveW + 2, utcY + utcH - 4, 0.8, PALETTE.gold, 0.45);
+  c.checked('*approx.', x0 + w - 5, utcY + (utcH - 7.5) * 0.5, approxReserveW - 6, {
+    size: 7.5,
+    color: PALETTE.goldBright,
+    weight: 1.45,
+    tracking: 0.02,
+    align: 'right',
+  });
 }
 
 // ----------------------------------------------------------------------------
@@ -4179,7 +4329,7 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
     tracking: 0.03,
   });
   c.checked(
-    'ITEMS 14-33 BY REGION • [EST]=FORECAST • [CLAIM]=DISPUTED',
+    `ITEMS 14-${c.audit.storyCount} BY REGION • [EST]=FORECAST • [CLAIM]=DISPUTED`,
     leftX + leftW - 6,
     y + 7.2,
     310,
@@ -4191,18 +4341,19 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
     },
   );
 
-  // Two columns x 10 rows
+  // Two balanced columns (12 rows/col for 24 stories, >= 8.5px crisp typography)
   const rowStartY = y + 22;
-  const rowH = 17.2;
+  const rowsPerCol = Math.ceil(alsoOn.length / 2);
+  const rowH = Math.floor((172 / rowsPerCol) * 10) / 10;
   const colW = 333;
   const leftColX = leftX + 6; // 20
   const rightColX = 363;
-  s.rect(357.5, rowStartY, 1, rowH * 10, PALETTE.rule);
+  s.rect(357.5, rowStartY, 1, rowH * rowsPerCol, PALETTE.rule);
 
   for (let i = 0; i < alsoOn.length; i++) {
     const item = alsoOn[i];
-    const colIdx = i < 10 ? 0 : 1;
-    const rowIdx = i % 10;
+    const colIdx = i < rowsPerCol ? 0 : 1;
+    const rowIdx = i % rowsPerCol;
     const colX = colIdx === 0 ? leftColX : rightColX;
     const ry = rowStartY + rowIdx * rowH;
 
@@ -4212,29 +4363,30 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
 
     const regDesc = REGION_REGISTRY[item.region];
 
-    // Story number 14..33
-    c.checked(String(item.storyNumber), colX, ry + (rowH - 8.6) * 0.5, 18, {
-      size: 8.6,
+    // Story number 14..37
+    c.checked(String(item.storyNumber), colX, ry + (rowH - 8.2) * 0.5, 18, {
+      size: 8.2,
       color: regDesc.color,
       weight: 1.85,
     });
 
-    // Mini colored region chip (w=29, h=11, r=2)
+    // Mini colored region chip (w=29, h=10.4, r=2)
     const chipX = colX + 19;
-    const chipY = ry + (rowH - 11) * 0.5;
-    s.roundRect(chipX, chipY, 29, 11, 2, regDesc.color);
-    c.checked(regDesc.chip, chipX + 14.5, chipY + (11 - 6.6) * 0.5, 27, {
-      size: 6.6,
+    const chipH = 10.4;
+    const chipY = ry + (rowH - chipH) * 0.5;
+    s.roundRect(chipX, chipY, 29, chipH, 2, regDesc.color);
+    c.checked(regDesc.chip, chipX + 14.5, chipY + (chipH - 6.4) * 0.5, 27, {
+      size: 6.4,
       color: PALETTE.white,
       weight: 1.75,
-      scaleX: 0.92,
+      scaleX: 0.9,
       align: 'center',
     });
 
-    // Single-line headline
-    c.fit(item.line, colX + 51, ry + 0.5, 280, rowH - 1, {
-      maxSize: 8.9,
-      minSize: 7.4,
+    // Single-line headline (>= 8.5px target, 0 clipping)
+    c.fit(item.line, colX + 51, ry + 0.3, 280, rowH - 0.6, {
+      maxSize: 8.6,
+      minSize: 7.8,
       maxLines: 1,
       color: PALETTE.ink,
       weight: 1.15,
@@ -4431,7 +4583,7 @@ function composeFooterSection(c: SheetComposer): void {
   s.rect(x0, y, w, 1.5, PALETTE.navy);
 
   c.fit(
-    'HOW SURE: OFFICIAL = official release/close • REPORTED = wire-reported • CLAIM = unverified/disputed • [EST] = projection',
+    'HOW SURE: OFFICIAL = official release/close • REPORTED = wire-reported • CLAIM = unverified/disputed • [EST] = projection • * = approx. UTC',
     x0,
     y + 4,
     w,
@@ -4448,7 +4600,7 @@ function composeFooterSection(c: SheetComposer): void {
   );
 
   c.fit(
-    'Sources: AP, Reuters, BBC, Bloomberg, Electoral Commission, NYSE, Japan MIC, AFL, KRX, UN FAO/WFP, Anadolu, Formula 1. Drawn illustrations, not photos.',
+    'Sources: AP, Reuters, BBC, Bloomberg, Electoral Commission, NYSE, Japan MIC, AFL, KRX, Science Advances, UN FAO/WFP, Formula 1. Drawn illustrations, not photos.',
     x0,
     y + 17,
     w,
@@ -4498,13 +4650,13 @@ function buildFrontPage(): { surface: RasterSurface; audit: EditionAudit; clippe
   return { surface, audit: edition.audit, clipped: composer.clipCount };
 }
 
-function runCli(): void {
+async function runCli(): Promise<void> {
   const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, 'entry.png');
 
   const { surface, audit, clipped } = buildFrontPage();
-  const pngBytes = encodePng24(surface.width, surface.height, surface.buffer);
+  const pngBytes = await encodePng24(surface.width, surface.height, surface.buffer);
   fs.writeFileSync(outPath, pngBytes);
 
   const regionLine = REGION_SEQUENCE.map((r) => `${r}=${audit.regionTally[r]}`).join(', ');
@@ -4524,4 +4676,4 @@ function runCli(): void {
   );
 }
 
-runCli();
+void runCli();

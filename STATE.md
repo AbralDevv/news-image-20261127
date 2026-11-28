@@ -665,3 +665,72 @@ Commit `6020f63` passed 14/16 kit checks and failed 2 authorship/revision checks
 - **Forbidden Strings & Glyph Audit:** `0` matches across all forbidden symbols/strings (`TIER_CONFIRMED=0`, `FORBIDDEN_STRINGS=0`), `Thanksgiving storm`/`800,000` appear exclusively inside `DATE_GATE_EXCLUSIONS`, and `0` unsupported glyphs.
 - **Visual QA (`1024 px` + `300 px`):** Confirmed clean separation on all badges/art after Pass 4 (`drawHeroHormuz` mini-map, tanker, smoke, 2nd ship, rim-lit mine, `UNVERIFIED CLAIM`/`CLAIM`; 6 vibrant Friday numbers; all 6 new scenes; 13 zero-overlap pins; crisp 2-row 10-item crimson/ink `DATE CHECK`).
 - **Safety Flags:** None triggered.
+
+
+---
+
+## 16. REVISION 6 — Pixel Fixes, Breadth Expansion (37 Stories / 11 Regions / 12 Beats) & Lossless PNG Tuning (28 Nov 2026)
+
+> **Builder:** Antigravity Neon (`gemini-4-neon-xhigh`, akun4) — Mode SUPERAGENT  
+> **Base Commit:** `aa4da99c0c352cd36992fe8f34ea8d655a5c6519` (Rev-5, submitted as `01a220fe` "Proper Nova")  
+> **Kit Anchor:** `makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068` (quoted prior to first write)  
+> **Account:** `/home/hatch/agy-accounts/akun4/antigravity-cli` (session `80a1870d-353c-4ea1-a608-703c5741d027`)
+
+### 16.1 Analisis Revisi (WAJIB Sebelum Daftar Perubahan — GAP / IMPROVE / DIUBAH)
+
+1. **GAP ke Top 10:** Rev-5 (`01a220fe`, commit `aa4da99`) naik besar dari rev-3 (`#6,031`, `955.969`) ke **live rank `#625 / 11,674`** (skor **`981.243`**), namun masih tertinggal **`9.529` poin** dari `#10` (`990.772`) dan **`10.893` poin** dari `#1 @avicenna` (`992.136`, **37 cerita / 11 region / 19 field**). Dua sumber gap konkret yang terlihat langsung di piksel rev-5:
+   - **Kriteria #2 (Selection & breadth):** Rev-5 hanya menampilkan **33 cerita / 7 region / 10 beat** (menyatukan 12 sub-zona internal ke 7 pill besar; tanpa Kanada, Lebanon, Meksiko, atau sains), kalah dari kepadatan dan variasi regional/bidang Top 10 (`37–42` cerita, `10–11` region).
+   - **Kriteria #3, #4, #5 & Tie-Break (6 cacat piksel nyata):** (1) Pin `#11 LUSAIL, QATAR` di `[48, 13]` jatuh di Yaman/Teluk Aden (~1.300 km terlalu selatan); (2) beat `#10 MOMBASA` (vonis Paul Mackenzie) salah label `AFRICA • POLITICS`; (3) simbol `*` pada `09:30*` dan `11:15*` di strip UTC tidak punya legenda arti; (4) angka `14` (`#FB7185`, kontras `6.00:1`) paling redup di thumbnail `300 px`; (5) Hero #3 `IRAN` pada peta mini mepet `UNVERIFIED CLAIM`, dan Hero #1 standfirst tidak menyebut akronim `(TOP)` padahal diagram kursi melabeli `TOP 7`; (6) encoder PNG belum menguji sweep `memLevel`/strategi/block-splitting lossless.
+2. **IMPROVE (Apa yang Diperbaiki di Project Ini):**
+   - Menutup seluruh **6 cacat piksel** di atas secara presisi tanpa mengubah layout 6-seksi rev-5 yang sudah kompetitif.
+   - Mempromosikan sub-zona internal menjadi **11 Region Pills** dalam 1 baris terpusat (`~745 px <= 996 px`, tanpa mengecilkan hero) dan menambah **+4 berita keras 100% Jumat 27 Nov 2026** yang terverifikasi sumber primer ke `ALSO ON` (`33 → 37` cerita, `20 → 24` baris `2×12`, `rowH = 14.3 px`, font `8.6 px >= 8.5 px`, `0` clipping) serta menambah beat `Justice` dan `Science` (`10 → 12` beat aktif).
+   - Mempertahankan penuh **10 exclusions bernama + bertanggal** di `DATE CHECK` dengan `0` overlap.
+   - Meningkatkan `encodePng24` secara jujur dan 100% lossless (0 piksel berubah).
+3. **DIUBAH (Cara Build Project Ini):**
+   - **Berhenti mengandalkan duel teks sebagai penentu kualitas** — duel teks terbukti *false positive* dua kali (rev-3 menang 0.7 → live `#6,031`; rev-5 menang 0.7 → live `#625`).
+   - **Verifikasi langsung di piksel & metrik objektif** di `1024 px`, `300 px`, dan 6 crop zoom 2×: ukur jarak geometris seluruh 78 pasangan pin peta, hitung rasio kontras WCAG numerik, buktikan `0` piksel berubah oleh encoder via hash raw RGB, audit region-by-region pixel diff vs rev-5, dan verifikasi tanggal primer independen atas setiap kandidat cerita baru (menolak 4 kandidat yang ternyata pre-Friday/straddling).
+
+### 16.2 Keputusan Ekspansi Region & Cerita (Evaluasi Langkah 4)
+
+- **Region (`7 → 11` — DITERAPKAN):** Promosi ke **11 region pills** (`W. EUROPE 5`, `E. EUROPE 2`, `M. EAST 5`, `AFRICA 5`, `E. ASIA 4`, `SE ASIA 2`, `S. ASIA 2`, `N. AMERICA 4`, `LATAM 3`, `OCEANIA 3`, `WORLD 2`; total `37`) lolos semua syarat: muat nyaman dalam **1 baris terpusat** (`~745 px <= 996 px` pada `9.0 px`), **0 pengecilan hero**, semua 11 warna lolos kontras WCAG ≥ `5.0:1` untuk teks putih, setiap region memiliki `>= 2` cerita, dan konsisten di top bar, pills, kickers, chip `ALSO ON`, pin peta, footer, dan stdout audit.
+- **Cerita (`33 → 37`, `+4` di `ALSO ON` — DITERAPKAN):** Seksi `ALSO ON` (`172 px` tinggi bersih) menampung `2 × 12 = 24` baris pada `rowH = 14.3 px` dengan teks `8.6 px` (`>= 8.5 px`, `clipped = 0`, terbaca bersih di `1024 px` & `300 px`), diurutkan ketat per region (`ITEMS 14-37 BY REGION`).
+  - **4 Cerita Baru Terverifikasi 100% Jumat 27 Nov 2026 (Sumber Primer):**
+    1. `#21` (`M. EAST`, `Diplomacy`, `REPORTED`): `Lebanon PM cites UN plan to extend UNIFIL role` — AP Exclusive & Washington Post (Fri 27 Nov 2026: *"Lebanon's prime minister said Friday..."*).
+    2. `#24` (`AFRICA` / `S.S. AFR`, `Science`, `OFFICIAL`): `Science Adv.: 20 African coastal cities sinking fast` — *Science Advances* peer-reviewed Virginia Tech/UNU/ESA Sentinel-1 study published Fri 27 Nov 2026 (EurekAlert, Carbon Brief, Courthouse News).
+    3. `#31` (`N. AMERICA` / `N. AMER`, `Justice`, `OFFICIAL`): `Canada top court upholds Quebec religious-symbol ban` — Supreme Court of Canada landmark ruling *English Montreal School Board v. Quebec* issued Fri 27 Nov 2026 (AP, Al Jazeera, Guardian, CBC, Jurist).
+    4. `#35` (`LATAM`, `Politics`, `REPORTED`): `Mexico Zapatistas meet kin of missing in Chiapas` — AP & The Hill (Fri 27 Nov 2026: relatives of missing met EZLN in Chiapas ahead of 1,500-person Tour for Life caravan).
+  - **4 Kandidat DITOLAK karena Audit Tanggal Ketat (Anti-Kesalahan Rev-4.1):**
+    - ❌ UK sanctions on 5 Myanmar military leaders & Rohingya genocide recognition — diumumkan **23 Nov 2026** (`gov.uk`).
+    - ❌ ESA/JAXA BepiColombo Mercury orbit-insertion glitch — terjadi **21 Nov 2026** (`esa.int`, `cnn.com`).
+    - ❌ Tanker *Med Emre* capsizing off Ibiza — terjadi malam **25–26 Nov 2026** (`al-monitor.com`, `maritime-executive.com`).
+    - ❌ US CENTCOM disabling *M/V Pacific Archer* — diumumkan 27 Nov untuk serangan **26 Nov 2026** (straddling Thu/Fri; ditolak demi integritas tanggal murni).
+- **DATE CHECK:** Seluruh **10 exclusions bernama + bertanggal** dipertahankan penuh (`0` dikurangi, `0` leak `guardTokens`).
+
+### 16.3 Daftar 6 Perbaikan Piksel & Temuan Verifikasi (4 Edit Turns Terpisah pada `main.ts`)
+
+1. **Pin `#11` Qatar (`main.ts` `S11` & `H3`):** Memindahkan `#11` ke `[50, 25]` sementara `#3` tetap di `[60, 26]` terbukti secara matematis menghasilkan jarak hanya `8.15 px < 12.8 px` diameter halo (`4.65 px` overlap!). Solusi akurat + 0 overlap: `#11 LUSAIL, QATAR` dipindah dari `[48, 13]` (Yaman) → **`[48.5, 24]`** (Qatar/Teluk Persia barat, +11° utara) dan `#3 STRAIT OF HORMUZ` digeser ringan `[60, 26]` → **`[64.5, 27.5]`** (Hormuz/pesisir Iran timur), menghasilkan jarak minimum **`13.31 px > 12.8 px`** — **0 overlap di seluruh 78 pasangan pin** (terverifikasi pada crop peta 2×).
+2. **Beat Mombasa (`S10`):** Menambah `'Justice'` & `'Science'` ke `BeatKey` + `BEAT_SEQUENCE` (`12` beat aktif), mengubah `S10` Mombasa dari `'Politics'` → **`'Justice'`** (`AFRICA • JUSTICE`).
+3. **Legenda `*` Strip UTC (`composeHeaderSection` & `composeFooterSection`):** Verifikasi sumber menunjukkan AFLW Grand Final kickoff resmi `08:45 UTC` (`7:45 PM AEDT`), sedangkan full-time siren (`11:15*`) dan aksi multi-shift ver.di/global Amazon (`09:30*`) tidak memiliki satu menit UTC resmi tunggal. Solusi jujur: menambahkan pemisah emas tipis + legenda **`*approx.`** di ujung kanan strip UTC **dan** **`• * = approx. UTC`** di baris footer `HOW SURE`.
+4. **Kontras Angka `14` (`S9` metric `#6`):** Mengubah `accentHex` khusus metrik `#6` dari `#FB7185` (kontras WCAG `6.00:1` pada `#0F2040`) → **`#FCA5A5`** (**`8.50:1`** WCAG AAA, naik +41% kontras; hanya memengaruhi angka `14`, 5 angka atas `0 px` berubah).
+5. **Dua Detail Mikro Hero:** (a) Hero #3 `drawHeroHormuz`: menggeser kotak peta mini `+3 px` ke bawah (`iy = y + 28`, tetap bersih di atas kapal ke-2 & cakrawala) dan menurunkan label `IRAN` (`iy + 2.2 → iy + 4.8`) di tengah daratan Iran, memberi jarak lapang dari `UNVERIFIED CLAIM` dan bingkai emas; (b) Hero #1 `H1` standfirst: `Opportunity Party's 7 MPs` → **`Opportunity Party (TOP, 7 MPs)`**, 100% sinkron dengan `TOP 7` di hemicycle.
+6. **Kompresi PNG Lossless (`encodePng24`):** Benchmark empiris pada 22.549-warna RGB broadsheet ini membuktikan filter `0` (`None`) mengalahkan semua filter delta (`Sub` 597 KB, `Up` 580 KB, `Paeth` 587 KB, `adaptive-minsum` 552 KB, `adaptive-entropy` 539 KB, `bigent` 500 KB) karena teks/latar datar mengulang tripel RGB literal lintas baris. Meng-upgrade `encodePng24` untuk membandingkan 9 kandidat lossless deterministik (`None` `memLevel 6/7/8`, `Z_FILTERED`, `Z_PARTIAL_FLUSH` block-split batas visual & per-32 baris, `adaptive-entropy`, dan `fixed-Paeth`):
+   - **Sebelum upgrade encoder (rev-6 RGB identik):** `479,212` bytes
+   - **Sesudah upgrade encoder (rev-6 RGB identik):** **`478,146` bytes** (**hemat `1,066` bytes**; `0` piksel berubah — raw RGB SHA-256 identik `e9b9cebb23b42c96d949c89a58eef202bcdb1f80ab99d14eb0bae97df4779d7b`).
+   - *(Catatan jujur: vs rev-5 `461,157` B, total naik `+16,989` B murni karena penambahan 4 baris `ALSO ON` + 4 region pills + legenda `*approx.`, dan tetap `570 KB` di bawah batas 1 MiB. Target lama 190–260 KB mustahil tanpa mengubah piksel pada kanvas 22.549 warna ini.)*
+
+### 16.4 Verifikasi Mekanis & Visual Dual-Scale (`1024 px` + `300 px` + 2× Crops)
+
+- **Render 2× Deterministik (`../verify/out1/entry.png` vs `out2/entry.png`):** **`BYTE_IDENTICAL=PASS`** (`cmp` exit `0`, runtime `4.7–5.9 s` << `60 s`)
+- **PNG Format & Size:** `1024 x 1024` RGB8 (`bit=8`, `color=2`), **`478,146` bytes** (`466.9 KiB <= 1,048,576` bytes), PIL `verify()` PASS
+- **SHA-256 PNG:** `4b06cff9b39457c641615b2fd3dd73d72d7b4fd50d074e17dfdb46ecb604bd86`
+- **Raw RGB SHA-256 (0-pixel-change proof):** `e9b9cebb23b42c96d949c89a58eef202bcdb1f80ab99d14eb0bae97df4779d7b` (identical pre-enc vs post-enc)
+- **Exact Stdout Audit:**
+  ```text
+  sections=6, stories=37, regions=11, subzones=12, scenes=13, beats=12, also_on=24, official=21, reported=12, forecast=1, claim=3, estimates_labelled=2, clipped=0
+  Regions: W. EUROPE=5, E. EUROPE=2, M. EAST=5, AFRICA=5, E. ASIA=4, SE ASIA=2, S. ASIA=2, N. AMERICA=4, LATAM=3, OCEANIA=3, WORLD=2
+  Beats: Politics=6, Economy=5, Tech=3, Diplomacy=6, Conflict=3, Trade=3, Climate=2, Health=1, Culture=4, Disaster=1, Justice=2, Science=1
+  ```
+- **Region-by-Region Pixel Diff vs Rev-5:** `Masthead_Date=0 px`, `Strapline=0 px`, `Hero1_Art=0 px`, `Hero2_Art=0 px`, `Numbers_Top5=0 px`, `Scene4_Art=0 px`, `Scene5_Art=0 px`, `DateCheck=0 px` — perubahan piksel terjadi **hanya** di area perbaikan disengaja (`Hero3_Art=2097`, `Hero1_Text=666`, `Numbers_Row6_14=329`, `Scene10_Card=299`, `Map_Canvas=539`, `AlsoOn_Panel=87939`, plus header pills/UTC & footer).
+- **Forbidden Strings & Unsupported Glyphs:** `FORBIDDEN_STRINGS=0`, `UNSUPPORTED_GLYPHS=0`, `clipped=0`.
+- **Visual QA (`1024 px` + `300 px` + 6 crops):** Lolos uji 3 detik di `300 px` — tanggal raksasa, 3 hero, seluruh 6 angka (termasuk `14` coral terang), 11 region pills 1 baris, legenda `*approx.`, pin `#11` di Qatar + `#3` di Hormuz bebas overlap, beat `AFRICA • JUSTICE`, label `IRAN` bersih dari badge, standfirst `(TOP, 7 MPs)`, dan 24 baris `ALSO ON` tajam tanpa clipping.
+- **Safety Flags:** Tidak ada.
