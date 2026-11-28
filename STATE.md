@@ -792,3 +792,47 @@ Commit `6020f63` passed 14/16 kit checks and failed 2 authorship/revision checks
 - **Inspeksi Visual (`1024 px`, `300 px`, crops):** Hero #3 bulk carrier *Pacific Archer* bersih, semua 10 scene baru/dipertahankan bebas tabrakan badge, semua 10 headline kartu kecil terbaca di `300 px`, 24 baris `ALSO ON` menampilkan badge tier per baris (`[CLAIM]` merah mencolok di `#22`/`#23`/`#26`, `[EST]` amber di `#35`), `DATE CHECK` lengkap 10 masa lalu + 3 pemilu masa depan, footer kontras tinggi tajam di `300 px`.
 - **README.md:** Tidak diubah (sesuai larangan eksplisit). `.makefun/freshness.json` & `.makefun/owner.json` utuh.
 - **Safety Flags:** Tidak ada.
+
+
+---
+
+## 18. REVISION 8 — Global Breadth Promotion (UN Hunger, China Stimulus, Verified Sports), Zero-Contradiction & Badge-Symmetry Audit, 1024px Open Leading & 300px Per-Card Craft Overhaul (28 Nov 2026)
+
+> **Builder:** Antigravity Neon (`gemini-4-neon-xhigh`, akun5) — Mode SUPERAGENT  
+> **Base Commit:** `d40eda5e1652caec07781823aca89a8dc5fff286` (Rev-7)  
+> **Kit Anchor:** `makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068` (quoted prior to first write)  
+> **Account:** `/home/hatch/agy-accounts/akun5/antigravity-cli` (session `ce52bc08-d28d-43d1-9683-ce5cb84bdb0f`)
+
+### 18.1 Analisis Revisi (GAP / IMPROVE / DIUBAH)
+
+1. **GAP ke `#1 @avicenna` (hasil duel rev-7 vs #1: C1 4.0 vs 3.5 MENANG | C2 3.5 vs 4.5 KALAH | C3 3.5 vs 4.0 | C4 3.5 vs 4.0 | C5 3.0 vs 3.5):**
+   - **C2 (selisih -1.0, penentu):** UN hunger (16 hotspot) dan stimulus China (State Council pledge, CSI 300 +4.2%) terdegradasi ke list (`#14`, `#28`); top 13 condong AS (Wall St + CENTCOM + USAF Cloud One + Mexico-DEA); NOL cerita olahraga/budaya; ada filler forecast `[EST]` (`#35` Black Friday).
+   - **C3:** Kontradiksi langsung `#4` (headline *"155 Russian drones hit rail & power"* bertentangan dengan body *"Air Force downs 110"* & panel angka *"155 fired; 110 downed"*, serta hilang 4 korban tewas / 3 di Nizhyn); ambiguitas `#8` (*"frozen to 2051"*); kehilangan konteks penyebab di `#28` (State Council pledge), 5 negara terburuk di `#14` (UN hunger), dan atribusi di `#20` (45 drone Ukraina).
+   - **C4:** Asimetri badge klaim militer (`#4` Ukraina & `#20` Rusia diberi `OFFICIAL` hijau, lawan `[CLAIM]` merah) + 4 overstatement (`"Germany passes"`, `"India backs"` + `OFFICIAL`, `"Hackers breach"` + stempel `BREACHED` dari single-outlet Reuters exclusive, `"recession confirmed"` pada Q3 GDP Prancis).
+   - **C5:** Kartu kecil `#4–#13` sulit dibaca di `300 px` dan `lineHeight: 1.20` (lebih kecil dari `desc = 1.24` metrik font) menyebabkan ascender/descender hampir bertabrakan di `1024 px`.
+
+2. **IMPROVE (Seluruh Perbaikan Rev-8):**
+   - **C2 (Selection & Breadth):** Promosikan **UN Hunger Hotspots (`#11`, `scene_un_hunger`)** ke top 13 bergambar dengan menyebut ke-5 negara terburuk (*Sudan, S. Sudan, Somalia, N. Nigeria & Yemen*) dan visual peta 5 hotspot + bar `13→16`; promosikan **Stimulus China (`#6`, `scene_china_stimulus`)** ke top 13 dengan penyebab eksplisit (*State Council vows state-fund support; CSI 300 +4.2%, Seoul Kospi +4.3%*); tambahkan **beat baru `Sports`** (13 beat total) dengan 2 cerita Jumat terverifikasi primer — **Ilia Malinin world record `114.81` di NHK Trophy Tokyo (`#13`, `scene_malinin_skating`)** sebagai scene bergambar + **Brisbane T20 cricket (Overton 5-12 bowls Australia out for 108, `#36`)** di `ALSO ON`; buang total filler forecast `#35` (`FORECAST = 0`); demosi USAF Cloud One (`#33`), Putin *Perm* sub (`#19`), dan Tokyo CPI (`#28`, tetap membawa anchor `06:30 UTC`) ke `ALSO ON` sehingga top 13 hanya memuat ≤2 cerita AS (Hero `#2` Wall St + Hero `#3` Gulf of Oman/CENTCOM) dan mencakup **10 dari 11 region** (termasuk `S. ASIA` `#8` dan `LATAM` `#12`).
+   - **C3 (Zero Contradiction & Clarity):** Sinkronisasi 100% `#4` (pill `155 FIRED`, headline `"155 drones fired; 110 downed"`, body `"Ukraine Air Force: 110 of 155 Russian drones downed; 9 regions hit; 4 killed, 3 in Nizhyn."`, metric `155` / `"Russian drones fired; 110 downed"`); `#8` bebas ambiguitas (`"Draft bill adds 50% Lok Sabha seats & 33% women quota; states' shares stay frozen to 2051."`); penyebab State Council jelas di `#6` + panel `+4.2%`; 5 negara hotspot eksplisit di `#11`; atribusi eksplisit di `#20` (`"Leningrad gov: 45 Ukraine drones downed, St Petersburg"`).
+   - **C4 (Faithful & Badge Symmetry):** Kendalikan seluruh overstatement (`"Bundestag backs €556bn budget"`, `"Cabinet backs 50% bigger house"` + `REPORTED` + pill `+50% BILL`, `"Air Force cloud breach reported (Reuters)"` + `REPORTED` tanpa stempel `BREACHED`, `"France Q3 output revised down to -0.2%"`); pertahankan Hero `#3` Pacific Archer (`OFFICIAL`, `"US says..."` + `"CENTCOM reports Fri: ..."`); samakan tier klaim militer terkoroborasi kedua pihak (`#4` Ukraine Air Force = `REPORTED`, `#20` Leningrad Gov. = `REPORTED`, `#7` Gaza MSF/IDF = `REPORTED`) sementara klaim sepihak tak terkoroborasi tetap `[CLAIM]` merah (`#22` Hormuz mine, `#23` Yemen Houthis, `#26` Libya boat).
+   - **C5 (Craft 1024px & 300px):** Rebudget vertikal presisi `172 + 4 + 256 + 4 + 268 + 4 + 194 + 4 + 70 + 4 + 42 + 2 = 1024 px` memberi kartu kecil `#4–#13` tinggi `131 px` (`+8 px`/kartu); naikkan headline kartu kecil ke `maxSize: 12.6, minSize: 11.0, weight: 1.72, lineHeight: 1.34` (semua 10 kartu seragam 2 baris tebal & tajam di 300px); longgarkan body kartu kecil `lineHeight: 1.20 → 1.44` (dan hero deck `1.24 → 1.38`) sehingga **0 tabrakan ascender/descender** di 1024px; pertahankan badge di bawah artwork dan footer kontras tinggi (`15.34:1`).
+
+3. **DIUBAH (Cara Build):**
+   - Menambahkan audit silang otomatis & manual untuk seluruh 37 cerita (headline vs body vs panel angka vs footer totals — 0 kontradiksi), audit simetri badge/atribusi militer pada seluruh 37 item, dan verifikasi visual 300px **per-kartu** lewat 10 crop terpisah (`verify/crops/card_04_300px_z3.png`..`card_13_300px_z3.png`) selain tinjauan penuh.
+
+### 18.2 Verifikasi Mekanis & Visual (Pass 1–3)
+
+- **Render 2× Deterministik (`out1` vs `out2`):** **`BYTE_IDENTICAL=PASS`** (`cmp` exit `0`)
+- **PNG Format & Ukuran:** `1024 × 1024` RGB8, **`450,950` bytes** (`-1,724 B` lebih kecil dari rev-7 `452,674 B`), PIL `verify()` PASS
+- **SHA-256 PNG:** `f421e1f3637e57b99d7dd80be769a574878e6b318899cf3eae7afbf29e114636`
+- **300px Preview:** `300 × 300` PNG (`152,631` bytes) + 10 crop 300px zoomed-3× per kartu (`verify/crops/card_04_300px_z3.png`..`card_13_300px_z3.png`)
+- **Exact Stdout Audit:**
+  ```text
+  sections=6, stories=37, regions=11, subzones=12, scenes=13, beats=13, also_on=24, official=24, reported=10, forecast=0, claim=3, estimates_labelled=0, clipped=0
+  Regions: W. EUROPE=5, E. EUROPE=4, M. EAST=5, AFRICA=4, E. ASIA=4, SE ASIA=2, S. ASIA=2, N. AMERICA=4, LATAM=2, OCEANIA=3, WORLD=2
+  Beats: Politics=5, Economy=5, Tech=4, Diplomacy=4, Conflict=6, Defence=1, Trade=3, Climate=1, Health=1, Disaster=2, Justice=2, Science=1, Sports=2
+  ```
+- **Pin Peta:** `13` pin, `78` pasangan, **`0` overlap (`< 12.8 px`)**, jarak minimum **`13.43 px`** (`#2 NEW YORK` ↔ `#9 CANADA`).
+- **Kontras WCAG (`THE DAY IN NUMBERS` vs `#0F2040`):** `8.95:1` – `13.09:1` (semua AAA); footer navy vs paper = **`15.34:1`**.
+- **Forbidden Strings / Unsupported Glyphs / Clipped:** `0 / 0 / 0`.
+- **README.md & `.makefun/`:** Tidak diubah.

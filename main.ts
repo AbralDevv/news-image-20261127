@@ -1643,7 +1643,8 @@ type BeatKey =
   | 'Health'
   | 'Disaster'
   | 'Justice'
-  | 'Science';
+  | 'Science'
+  | 'Sports';
 
 type EpistemicTier = 'OFFICIAL' | 'REPORTED' | 'FORECAST' | 'CLAIM';
 type EpistemicTag = '[OFFICIAL]' | '[REPORTED]' | '[CLAIM]' | '[EST]';
@@ -1855,9 +1856,10 @@ const BEAT_SEQUENCE: readonly BeatKey[] = [
   'Disaster',
   'Justice',
   'Science',
+  'Sports',
 ];
 
-// Canonical 37-story Friday-only source table for Friday 27 November 2026 (independently verified).
+// Canonical 37-story Friday-only source table for Friday 27 November 2026 (Rev-8 independently verified).
 const STORIES: readonly CanonicalStory[] = [
   // ---- 3 Official Hard-News Heroes (#1-#3) ----
   {
@@ -1928,20 +1930,20 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'US Central Command • PBS • Kyiv Post',
   },
 
-  // ---- 10 Illustrated Panoramic Scenes (#4-#13) ----
+  // ---- 10 Illustrated Panoramic Scenes (#4-#13: global breadth, 10 regions, 0 US small scenes) ----
   {
     id: 'S4',
     order: 4,
     kind: 'scene',
     zone: 'E. EUR',
     beat: 'Conflict',
-    tier: 'OFFICIAL',
-    label: '[OFFICIAL]',
+    tier: 'REPORTED',
+    label: '[REPORTED]',
     artwork: 'scene_ukraine_drones',
     location: 'UKRAINE',
     pin: [31.5, 50.5],
-    headline: '155 Russian drones hit rail & power',
-    standfirst: 'Air Force downs 110 across 9 regions; rail hubs, power grids and Nizhyn struck.',
+    headline: '155 drones fired; 110 downed',
+    standfirst: 'Ukraine Air Force: 110 of 155 Russian drones downed; 9 regions hit; 4 killed, 3 in Nizhyn.',
     credit: 'Ukraine Air Force • Ukrinform',
     metric: {
       order: 4,
@@ -1962,8 +1964,8 @@ const STORIES: readonly CanonicalStory[] = [
     artwork: 'scene_germany_budget',
     location: 'BERLIN',
     pin: [13.4, 52.5],
-    headline: 'Germany passes €556bn 2027 budget',
-    standfirst: 'Bundestag backs bill 317-260; €210bn+ new debt funds defence and €12bn Ukraine aid.',
+    headline: 'Bundestag backs €556bn budget',
+    standfirst: 'Lower house votes 317-260 on 2027 plan; €210bn+ debt funds defence & €12bn Ukraine aid.',
     credit: 'Bundestag • DW • Reuters',
     metric: {
       order: 5,
@@ -1977,16 +1979,23 @@ const STORIES: readonly CanonicalStory[] = [
     id: 'S6',
     order: 6,
     kind: 'scene',
-    zone: 'E. EUR',
-    beat: 'Defence',
+    zone: 'E. ASIA',
+    beat: 'Economy',
     tier: 'OFFICIAL',
     label: '[OFFICIAL]',
-    artwork: 'scene_perm_sub',
-    location: 'SEVERODVINSK',
-    pin: [39.8, 64.6],
-    headline: 'Putin commissions Zircon nuclear sub',
-    standfirst: 'Submarine Perm joins Russian Navy as first boat fitted standard with Zircon missiles.',
-    credit: 'Kremlin • Al Jazeera',
+    artwork: 'scene_china_stimulus',
+    location: 'BEIJING',
+    pin: [116.4, 39.9],
+    headline: 'China pledge lifts CSI +4.2%',
+    standfirst: 'State Council vows state-fund support; CSI 300 jumps +4.2%, Seoul Kospi +4.3%.',
+    credit: 'State Council • CSI • KRX • Reuters',
+    metric: {
+      order: 3,
+      numeral: '+4.2%',
+      heading: 'CHINA CSI 300',
+      caption: 'CSI 300 on China pledge; Kospi +4.3%',
+      accentHex: '#FDE047',
+    },
   },
   {
     id: 'S7',
@@ -1999,7 +2008,7 @@ const STORIES: readonly CanonicalStory[] = [
     artwork: 'scene_gaza_msf',
     location: 'GAZA CITY',
     pin: [34.5, 31.5],
-    headline: 'Strike hits Gaza MSF clinic; 2 killed',
+    headline: 'Gaza MSF clinic struck; 2 killed',
     standfirst: 'MSF calls it a direct hit on staff; Israel says the two guards were Hamas fighters.',
     credit: 'MSF • Israeli military • CNN',
   },
@@ -2009,13 +2018,13 @@ const STORIES: readonly CanonicalStory[] = [
     kind: 'scene',
     zone: 'S. ASIA',
     beat: 'Politics',
-    tier: 'OFFICIAL',
-    label: '[OFFICIAL]',
+    tier: 'REPORTED',
+    label: '[REPORTED]',
     artwork: 'scene_india_parliament',
     location: 'NEW DELHI',
     pin: [77.2, 28.6],
-    headline: 'India backs 50% bigger parliament',
-    standfirst: 'Cabinet clears bill raising Lok Sabha 50% with 33% women quota; frozen to 2051.',
+    headline: 'Cabinet backs 50% bigger house',
+    standfirst: "Draft bill adds 50% Lok Sabha seats & 33% women quota; states' shares stay frozen to 2051.",
     credit: 'India Cabinet • The Hindu',
   },
   {
@@ -2028,9 +2037,9 @@ const STORIES: readonly CanonicalStory[] = [
     label: '[OFFICIAL]',
     artwork: 'scene_canada_court',
     location: 'CANADA',
-    pin: [-76, 56.5],
-    headline: 'Canada top court backs Quebec Bill 21',
-    standfirst: '6-1 ruling shields public-sector religious-symbol ban under Charter override.',
+    pin: [-76, 57.0],
+    headline: 'Canada court backs Quebec Bill 21',
+    standfirst: 'Supreme Court 6-1 ruling shields public-sector religious-symbol ban under Charter.',
     credit: 'Supreme Court of Canada • AP',
     utcAnchor: { order: 4, utc: '14:45', caption: 'Canada Bill 21' },
   },
@@ -2045,25 +2054,31 @@ const STORIES: readonly CanonicalStory[] = [
     artwork: 'scene_kenya_verdict',
     location: 'MOMBASA',
     pin: [39.7, -4.0],
-    headline: 'Kenya cult pastor guilty in 123 deaths',
-    standfirst: 'Mombasa court convicts Paul Mackenzie of manslaughter Fri over Shakahola starvations.',
+    headline: 'Kenya pastor guilty in 123 deaths',
+    standfirst: 'Mombasa court convicts cult leader Paul Mackenzie Fri over Shakahola starvations.',
     credit: 'Kenya Courts • Al Jazeera',
   },
   {
     id: 'S11',
     order: 11,
     kind: 'scene',
-    zone: 'E. ASIA',
-    beat: 'Economy',
+    zone: 'GLOBAL',
+    beat: 'Health',
     tier: 'OFFICIAL',
     label: '[OFFICIAL]',
-    artwork: 'scene_tokyo_cpi',
-    location: 'TOKYO',
-    pin: [140, 36],
-    headline: 'Tokyo CPI hits 2.9%; Nikkei +2.11%',
-    standfirst: 'Nov core inflation speeds up from 2.6% in Oct, fastest in 16 mos; Nikkei closes 58,711.',
-    credit: 'Japan MIC • Reuters',
-    utcAnchor: { order: 2, utc: '06:30', caption: 'Nikkei +2.11%' },
+    artwork: 'scene_un_hunger',
+    location: 'UN HOTSPOTS',
+    pin: [26.5, 14.5],
+    headline: 'UN warns: 16 hunger hotspots',
+    standfirst: 'FAO/WFP: up from 13; worst hit are Sudan, S. Sudan, Somalia, N. Nigeria & Yemen.',
+    credit: 'UN FAO • WFP • Reuters',
+    metric: {
+      order: 6,
+      numeral: '16',
+      heading: 'UN HUNGER HOTSPOTS',
+      caption: 'UN hunger hotspots, up from 13',
+      accentHex: '#FDBA74',
+    },
   },
   {
     id: 'S12',
@@ -2077,49 +2092,29 @@ const STORIES: readonly CanonicalStory[] = [
     location: 'MEXICO CITY',
     pin: [-99.1, 19.4],
     headline: 'Mexico protests US cartel tip line',
-    standfirst: 'Sheinbaum files formal complaint over DEA hotline: coordination, not subordination.',
+    standfirst: 'Sheinbaum files formal note over DEA hotline: coordination, not subordination.',
     credit: 'Mexican Presidency • AP • PBS',
   },
   {
     id: 'S13',
     order: 13,
     kind: 'scene',
-    zone: 'N. AMER',
-    beat: 'Tech',
-    tier: 'REPORTED',
-    label: '[REPORTED]',
-    artwork: 'scene_usaf_cloud',
-    location: 'US AIR FORCE',
-    pin: [-104, 39],
-    headline: 'Hackers breach US Air Force cloud',
-    standfirst: "Reuters Fri exclusive: control-plane flaw disrupts military 'Cloud One' ops.",
-    credit: 'Reuters Exclusive • Guardian',
+    zone: 'E. ASIA',
+    beat: 'Sports',
+    tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
+    artwork: 'scene_malinin_skating',
+    location: 'TOKYO',
+    pin: [140, 36],
+    headline: 'Malinin sets 114.81 world record',
+    standfirst: "Figure skating, Tokyo: tops Nathan Chen's 113.97 NHK Trophy short-program mark.",
+    credit: 'ISU • NHK Trophy • Japan Times',
   },
 
-  // ---- 24 ALSO ON Single-Line Reports (#14-#37: UN hunger lead #14 + regional order) ----
+  // ---- 24 ALSO ON Single-Line Reports (#14-#37: regional order, 0 forecast filler) ----
   {
     id: 'A14',
     order: 14,
-    kind: 'also',
-    zone: 'GLOBAL',
-    beat: 'Health',
-    tier: 'OFFICIAL',
-    label: '[OFFICIAL]',
-    headline: 'UN warns hunger deepens in 16 hotspots, up from 13',
-    standfirst: 'FAO/WFP Fri report flags Sudan, South Sudan, Somalia, N. Nigeria and Yemen worst hit.',
-    oneLiner: 'UN: hunger deepens in 16 hotspots (up from 13)',
-    credit: 'UN FAO/WFP • Reuters',
-    metric: {
-      order: 6,
-      numeral: '16',
-      heading: 'UN HUNGER HOTSPOTS',
-      caption: 'Hunger hotspots, up from 13',
-      accentHex: '#FDBA74',
-    },
-  },
-  {
-    id: 'A15',
-    order: 15,
     kind: 'also',
     zone: 'GLOBAL',
     beat: 'Trade',
@@ -2131,35 +2126,35 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'UNI Global • ver.di',
   },
   {
-    id: 'A16',
-    order: 16,
+    id: 'A15',
+    order: 15,
     kind: 'also',
     zone: 'W. EUR',
     beat: 'Economy',
     tier: 'OFFICIAL',
     label: '[OFFICIAL]',
-    headline: 'France Q3 GDP cut to -0.2%; recession confirmed',
-    standfirst: 'INSEE detailed Q3 revision released at 08:45 CET confirms contraction.',
-    oneLiner: 'France Q3 GDP cut to -0.2%; recession confirmed',
+    headline: 'France Q3 output revised down to -0.2%',
+    standfirst: 'INSEE detailed Q3 release at 08:45 CET revises GDP contraction from -0.1% flash.',
+    oneLiner: 'France Q3 output revised down to -0.2%',
     credit: 'INSEE',
     utcAnchor: { order: 3, utc: '07:45', caption: 'France Q3 GDP' },
   },
   {
-    id: 'A17',
-    order: 17,
+    id: 'A16',
+    order: 16,
     kind: 'also',
     zone: 'W. EUR',
     beat: 'Tech',
     tier: 'OFFICIAL',
     label: '[OFFICIAL]',
-    headline: 'UK cyber incident takes online welfare portals offline',
+    headline: 'UK DWP cyber incident takes online welfare portals offline',
     standfirst: 'Department for Work and Pensions shuts digital portals Fri after unusual activity.',
-    oneLiner: 'UK cyber incident shuts online welfare sites',
+    oneLiner: 'UK DWP cyber incident shuts welfare sites',
     credit: 'UK DWP • Guardian',
   },
   {
-    id: 'A18',
-    order: 18,
+    id: 'A17',
+    order: 17,
     kind: 'also',
     zone: 'W. EUR',
     beat: 'Politics',
@@ -2172,8 +2167,8 @@ const STORIES: readonly CanonicalStory[] = [
     utcAnchor: { order: 6, utc: '23:00', caption: 'Spain rallies end' },
   },
   {
-    id: 'A19',
-    order: 19,
+    id: 'A18',
+    order: 18,
     kind: 'also',
     zone: 'W. EUR',
     beat: 'Disaster',
@@ -2185,16 +2180,29 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'Spain Maritime Rescue • AFP',
   },
   {
+    id: 'A19',
+    order: 19,
+    kind: 'also',
+    zone: 'E. EUR',
+    beat: 'Defence',
+    tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
+    headline: 'Putin commissions Zircon nuclear submarine Perm',
+    standfirst: 'Submarine Perm joins Russian Navy at Severodvinsk fitted standard with Zircon missiles.',
+    oneLiner: 'Putin commissions Zircon nuclear sub Perm',
+    credit: 'Kremlin • Al Jazeera',
+  },
+  {
     id: 'A20',
     order: 20,
     kind: 'also',
     zone: 'E. EUR',
     beat: 'Conflict',
-    tier: 'OFFICIAL',
-    label: '[OFFICIAL]',
-    headline: '45 Ukrainian drones downed near St Petersburg',
+    tier: 'REPORTED',
+    label: '[REPORTED]',
+    headline: 'Leningrad gov says 45 Ukrainian drones downed near St Petersburg',
     standfirst: 'Leningrad Gov. Drozdenko reports Fri interceptions; Pulkovo Airport briefly halted.',
-    oneLiner: '45 Ukrainian drones downed near St Petersburg',
+    oneLiner: 'Leningrad gov: 45 Ukraine drones downed, St Petersburg',
     credit: 'Leningrad Gov. • Meduza',
   },
   {
@@ -2296,17 +2304,11 @@ const STORIES: readonly CanonicalStory[] = [
     beat: 'Economy',
     tier: 'OFFICIAL',
     label: '[OFFICIAL]',
-    headline: 'China CSI 300 surges +4.2%, Seoul Kospi +4.3%',
-    standfirst: 'Beijing cabinet pledge fuels best CSI 300 jump in 2 yrs; chips lift Seoul.',
-    oneLiner: 'China CSI 300 jumps +4.2%; Seoul Kospi +4.3%',
-    credit: 'CSI • KRX • Reuters',
-    metric: {
-      order: 3,
-      numeral: '+4.2%',
-      heading: 'CHINA CSI 300',
-      caption: 'China CSI 300; Kospi +4.3%',
-      accentHex: '#FDE047',
-    },
+    headline: 'Tokyo core CPI hits 2.9%; Nikkei rises +2.11%',
+    standfirst: 'Nov core inflation speeds up from 2.6% in Oct, fastest in 16 mos; Nikkei closes 58,711.',
+    oneLiner: 'Tokyo core CPI hits 2.9%; Nikkei +2.11%',
+    credit: 'Japan MIC • Reuters',
+    utcAnchor: { order: 2, utc: '06:30', caption: 'Nikkei +2.11%' },
   },
   {
     id: 'A29',
@@ -2325,19 +2327,6 @@ const STORIES: readonly CanonicalStory[] = [
     id: 'A30',
     order: 30,
     kind: 'also',
-    zone: 'E. ASIA',
-    beat: 'Diplomacy',
-    tier: 'OFFICIAL',
-    label: '[OFFICIAL]',
-    headline: 'Seoul returns six North Koreans found adrift',
-    standfirst: 'South Korea repatriates six fishermen across maritime border.',
-    oneLiner: 'Seoul returns six North Koreans found adrift',
-    credit: 'Yonhap • Japan Times',
-  },
-  {
-    id: 'A31',
-    order: 31,
-    kind: 'also',
     zone: 'SE ASIA',
     beat: 'Trade',
     tier: 'OFFICIAL',
@@ -2348,8 +2337,8 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'VietnamPlus • AsiaOne',
   },
   {
-    id: 'A32',
-    order: 32,
+    id: 'A31',
+    order: 31,
     kind: 'also',
     zone: 'SE ASIA',
     beat: 'Climate',
@@ -2361,8 +2350,8 @@ const STORIES: readonly CanonicalStory[] = [
     credit: 'Reuters • Mining.com',
   },
   {
-    id: 'A33',
-    order: 33,
+    id: 'A32',
+    order: 32,
     kind: 'also',
     zone: 'S. ASIA',
     beat: 'Diplomacy',
@@ -2372,6 +2361,19 @@ const STORIES: readonly CanonicalStory[] = [
     standfirst: 'Pakistan, Saudi Arabia and Turkey hold alliance committee session.',
     oneLiner: 'Islamabad hosts Makkah defence-pact talks',
     credit: 'MFA Turkey • The Hindu',
+  },
+  {
+    id: 'A33',
+    order: 33,
+    kind: 'also',
+    zone: 'N. AMER',
+    beat: 'Tech',
+    tier: 'REPORTED',
+    label: '[REPORTED]',
+    headline: 'US Air Force cloud breach reported by Reuters',
+    standfirst: "Reuters Fri exclusive cites control-plane flaw disrupting military 'Cloud One' ops.",
+    oneLiner: 'Air Force cloud breach reported (Reuters)',
+    credit: 'Reuters Exclusive • Guardian',
   },
   {
     id: 'A34',
@@ -2390,20 +2392,6 @@ const STORIES: readonly CanonicalStory[] = [
     id: 'A35',
     order: 35,
     kind: 'also',
-    zone: 'N. AMER',
-    beat: 'Economy',
-    tier: 'FORECAST',
-    label: '[EST]',
-    headline: 'Black Friday proj.: 126M shoppers, $12.9B online',
-    standfirst: 'NRF projects 126M Fri shoppers [EST]; Adobe forecasts $12.9B online spend [EST].',
-    oneLiner: 'Black Friday proj.: 126M shoppers, $12.9B online',
-    credit: 'NRF, Adobe [EST]',
-    estimateTokens: ['126M', '$12.9B'],
-  },
-  {
-    id: 'A36',
-    order: 36,
-    kind: 'also',
     zone: 'LATAM',
     beat: 'Politics',
     tier: 'OFFICIAL',
@@ -2412,6 +2400,19 @@ const STORIES: readonly CanonicalStory[] = [
     standfirst: 'Supreme Court chief Fachin upholds preventive detention of former Banco de Brasilia head.',
     oneLiner: 'Brazil top court keeps Brasilia bank ex-head jailed',
     credit: 'STF Brazil • Globo • EBC',
+  },
+  {
+    id: 'A36',
+    order: 36,
+    kind: 'also',
+    zone: 'OCEANIA',
+    beat: 'Sports',
+    tier: 'OFFICIAL',
+    label: '[OFFICIAL]',
+    headline: 'England rout Australia for 108 in Brisbane T20; Overton 5-12',
+    standfirst: 'Jamie Overton takes 5 for 12 as Australia fall to lowest home T20I total; England win by 7 wkts.',
+    oneLiner: 'Brisbane T20: Overton 5-12 routs Australia for 108',
+    credit: 'Al Jazeera • Sky Sports',
   },
   {
     id: 'A37',
@@ -2673,14 +2674,14 @@ const WORLD_LANDMASSES: readonly (readonly Vec2[])[] = [
 type SmallSceneKind =
   | 'scene_ukraine_drones'
   | 'scene_germany_budget'
-  | 'scene_perm_sub'
+  | 'scene_china_stimulus'
   | 'scene_gaza_msf'
   | 'scene_india_parliament'
   | 'scene_canada_court'
   | 'scene_kenya_verdict'
-  | 'scene_tokyo_cpi'
+  | 'scene_un_hunger'
   | 'scene_mexico_protest'
-  | 'scene_usaf_cloud';
+  | 'scene_malinin_skating';
 
 function drawHeroNzParliament(
   surf: RasterSurface,
@@ -3583,11 +3584,11 @@ function drawSmallScene(
           surf.circle(bx, by, br, parseHex('#F97316'), 0.55);
           surf.circle(bx, by, br * 0.55, parseHex('#FEF08A'), 0.95);
         }
-        // Upper-right crimson pill 155 DRONES
-        surf.roundRect(x + 122, y + 3.5, 62, 14.5, 2.5, PALETTE.crimson);
-        surf.roundFrame(x + 122, y + 3.5, 62, 14.5, 2.5, 0.9, PALETTE.white, 0.88);
+        // Upper-right crimson pill 155 FIRED
+        surf.roundRect(x + 126, y + 3.5, 58, 14.5, 2.5, PALETTE.crimson);
+        surf.roundFrame(x + 126, y + 3.5, 58, 14.5, 2.5, 0.9, PALETTE.white, 0.88);
         chk(
-          assertTextFits(surf, '155 DRONES', x + 153, y + 7.0, 58, {
+          assertTextFits(surf, '155 FIRED', x + 155, y + 7.0, 54, {
             size: 7.2,
             color: PALETTE.white,
             weight: 1.9,
@@ -3650,56 +3651,72 @@ function drawSmallScene(
         break;
       }
 
-      case 'scene_perm_sub': {
-        // Arctic White Sea pale dawn sky + Severodvinsk shipyard gantry cranes + nuclear sub Perm
-        surf.gradV(x, y, w, 28, parseHex('#1E293B'), parseHex('#64748B'));
-        surf.gradV(x, y + 28, w, h - 28, parseHex('#0F3D5E'), parseHex('#082032'));
-        surf.line(x, y + 28.5, x + w, y + 28.5, 0.8, parseHex('#CBD5E1'), 0.55);
-        // Distant Sevmash shipyard gantry cranes (left/right horizon)
-        surf.line(x + 24, y + 28, x + 28, y + 17, 1.2, parseHex('#334155'));
-        surf.line(x + 28, y + 17, x + 42, y + 19, 1.1, parseHex('#334155'));
-        surf.line(x + 154, y + 28, x + 158, y + 18, 1.2, parseHex('#334155'));
-        surf.line(x + 144, y + 20, x + 164, y + 18, 1.1, parseHex('#334155'));
-        // Surfaced Yasen-M nuclear submarine hull (bold sleek silhouette)
+      case 'scene_china_stimulus': {
+        // Beijing financial dusk + Great Hall colonnade + China Zun skyline + surging CSI 300 rally curve
+        surf.gradV(x, y, w, h, parseHex('#1A103C'), parseHex('#7F1D1D'));
+        // Subtle market grid lines right-center
+        for (const gy of [y + 22, y + 34]) {
+          surf.line(x + 76, gy, x + 180, gy, 0.6, PALETTE.white, 0.16);
+        }
+        // Left: Great Hall / Beijing institutional facade cleanly below BEIJING badge
+        surf.rect(x + 8, y + 27, 54, 17, parseHex('#CBD5E1'));
+        surf.rect(x + 6, y + 23.5, 58, 3.6, parseHex('#FDE047'));
+        surf.rect(x + 14, y + 29, 42, 13, parseHex('#1E293B'));
+        for (let k = 0; k < 6; k++) {
+          surf.rect(x + 16 + k * 6.8, y + 29, 3.2, 13, parseHex('#F8FAFC'));
+        }
+        // Red-gold roof crest emblem
+        surf.circle(x + 35, y + 25.3, 2.1, parseHex('#DC2626'));
+        surf.circle(x + 35, y + 25.3, 0.9, parseHex('#FDE047'));
+        // Sleek Beijing CBD tower silhouette behind right of Great Hall
         surf.polygon(
           [
-            [x + 26, y + 35],
-            [x + 36, y + 27],
-            [x + 148, y + 27],
-            [x + 162, y + 33],
-            [x + 154, y + 38],
-            [x + 28, y + 38],
+            [x + 67, y + 44],
+            [x + 69, y + 22],
+            [x + 77, y + 22],
+            [x + 79, y + 44],
           ],
-          parseHex('#0F172A'),
+          parseHex('#334155'),
         );
-        surf.line(x + 38, y + 28.2, x + 148, y + 28.2, 1.0, parseHex('#94A3B8'), 0.72);
-        // Conning tower (sail) + periscope masts + St Andrew's naval flag
+        for (let r = 0; r < 4; r++) {
+          surf.rect(x + 71, y + 25 + r * 4.2, 4.2, 1.8, parseHex('#FDE047'), 0.65);
+        }
+        // Ascending Asian market volume bars (Shanghai / CSI / Kospi rally, cleanly below CSI +4.2% pill)
+        const bars: readonly number[] = [7, 10, 13, 18, 22];
+        for (let i = 0; i < bars.length; i++) {
+          const bx = x + 90 + i * 15;
+          const col = i >= 3 ? parseHex('#F59E0B') : parseHex('#D97706');
+          surf.rect(bx, y + h - 3.2 - bars[i], 9.5, bars[i], col, i >= 3 ? 0.92 : 0.65);
+        }
+        // Bold emerald-gold CSI 300 midday breakout curve + arrowhead cleanly clear of top-right pill
+        const csiPts: Vec2[] = [
+          [x + 84, y + 40],
+          [x + 106, y + 37.5],
+          [x + 124, y + 35.5],
+          [x + 144, y + 27.5],
+          [x + 165, y + 23.0],
+        ];
+        surf.polyline(csiPts, 4.2, parseHex('#064E3B'), 0.55);
+        surf.polyline(csiPts, 2.4, parseHex('#4ADE80'));
         surf.polygon(
           [
-            [x + 86, y + 27],
-            [x + 92, y + 16],
-            [x + 114, y + 16],
-            [x + 118, y + 27],
+            [x + 170, y + 21.5],
+            [x + 160.5, y + 20.5],
+            [x + 164.5, y + 28.0],
           ],
-          parseHex('#1E293B'),
+          parseHex('#4ADE80'),
         );
-        surf.line(x + 98, y + 9, x + 98, y + 16, 1.2, parseHex('#CBD5E1'));
-        surf.line(x + 104, y + 11, x + 104, y + 16, 1.0, parseHex('#94A3B8'));
-        // Tiny Russian naval ensign (white with blue saltire)
-        surf.rect(x + 104, y + 10, 9, 5.5, PALETTE.white);
-        surf.line(x + 104, y + 10, x + 113, y + 15.5, 0.9, parseHex('#1D4ED8'));
-        surf.line(x + 104, y + 15.5, x + 113, y + 10, 0.9, parseHex('#1D4ED8'));
-        // White icy bow wake & waterline glints
-        surf.line(x + 18, y + 38.5, x + 166, y + 38.5, 1.6, parseHex('#BAE6FD'), 0.75);
-        surf.line(x + 42, y + 43, x + 84, y + 43, 1.0, parseHex('#7DD3FC'), 0.45);
-        surf.line(x + 112, y + 44, x + 146, y + 44, 1.0, parseHex('#7DD3FC'), 0.42);
-        // Upper-right steel-cyan pill PERM
-        surf.roundRect(x + 138, y + 3.5, 46, 14.5, 2.5, PALETTE.navy, 0.95);
-        surf.roundFrame(x + 138, y + 3.5, 46, 14.5, 2.5, 0.95, parseHex('#38BDF8'));
+        surf.circle(x + 165, y + 23.0, 2.4, PALETTE.white);
+        // Bottom crimson-gold Chinese market ribbon
+        surf.rect(x, y + h - 3.2, w, 1.8, parseHex('#DC2626'));
+        surf.rect(x, y + h - 1.4, w, 1.4, parseHex('#FDE047'));
+        // Upper-right navy-gold pill CSI +4.2%
+        surf.roundRect(x + 124, y + 3.5, 60, 14.5, 2.5, PALETTE.navy, 0.96);
+        surf.roundFrame(x + 124, y + 3.5, 60, 14.5, 2.5, 0.95, parseHex('#FDE047'));
         chk(
-          assertTextFits(surf, 'PERM', x + 161, y + 6.9, 42, {
-            size: 7.6,
-            color: parseHex('#38BDF8'),
+          assertTextFits(surf, 'CSI +4.2%', x + 154, y + 6.9, 56, {
+            size: 7.4,
+            color: parseHex('#FDE047'),
             weight: 1.9,
             align: 'center',
           }),
@@ -3782,11 +3799,11 @@ function drawSmallScene(
         surf.rect(x, y + h - 3.6, w, 1.2, parseHex('#EA580C'));
         surf.rect(x, y + h - 2.4, w, 1.2, PALETTE.white);
         surf.rect(x, y + h - 1.2, w, 1.2, parseHex('#15803D'));
-        // Upper-right navy-gold pill +50% SEATS
-        surf.roundRect(x + 122, y + 3.5, 62, 14.5, 2.5, PALETTE.navy, 0.95);
-        surf.roundFrame(x + 122, y + 3.5, 62, 14.5, 2.5, 0.95, PALETTE.goldBright);
+        // Upper-right navy-gold pill +50% BILL
+        surf.roundRect(x + 124, y + 3.5, 60, 14.5, 2.5, PALETTE.navy, 0.95);
+        surf.roundFrame(x + 124, y + 3.5, 60, 14.5, 2.5, 0.95, PALETTE.goldBright);
         chk(
-          assertTextFits(surf, '+50% SEATS', x + 153, y + 7.0, 58, {
+          assertTextFits(surf, '+50% BILL', x + 154, y + 7.0, 56, {
             size: 7.2,
             color: PALETTE.goldBright,
             weight: 1.9,
@@ -3898,62 +3915,82 @@ function drawSmallScene(
         break;
       }
 
-      case 'scene_tokyo_cpi': {
-        // Financial dusk sky + Tokyo Tower & Marunouchi skyline + CPI bars + Nikkei line
-        surf.gradV(x, y, w, h, parseHex('#0F172A'), parseHex('#1E3A8A'));
-        surf.line(x + 68, y + 22, x + 148, y + 22, 0.6, PALETTE.white, 0.14);
-        surf.line(x + 68, y + 35, x + 148, y + 35, 0.6, PALETTE.white, 0.14);
-        surf.rect(x + 8, y + 28, 14, 20, parseHex('#1E293B'));
-        surf.rect(x + 48, y + 25, 16, 23, parseHex('#1E293B'));
-        for (let r = 0; r < 3; r++) {
-          surf.rect(x + 11, y + 31 + r * 5, 3, 2.5, parseHex('#F5D06B'), 0.72);
-          surf.rect(x + 16, y + 31 + r * 5, 3, 2.5, parseHex('#F5D06B'), 0.72);
-          surf.rect(x + 51, y + 28 + r * 5, 3.5, 2.5, parseHex('#93C5FD'), 0.72);
-          surf.rect(x + 57, y + 28 + r * 5, 3.5, 2.5, parseHex('#93C5FD'), 0.72);
-        }
-        // Iconic red-white Tokyo Tower cleanly clear below TOKYO badge
+      case 'scene_un_hunger': {
+        // Deep UN-navy humanitarian map backdrop + Sahel/Horn/Yemen landmass + 5 glowing crisis pulses + 13->16 bars
+        surf.gradV(x, y, w, h, parseHex('#0C2340'), parseHex('#1E3A5F'));
+        // Subtle graticule lines
+        surf.line(x + 6, y + 25, x + 114, y + 25, 0.55, parseHex('#7DD3FC'), 0.18);
+        surf.line(x + 6, y + 38, x + 114, y + 38, 0.55, parseHex('#7DD3FC'), 0.18);
+        surf.line(x + 48, y + 18, x + 48, y + h, 0.55, parseHex('#7DD3FC'), 0.18);
+        surf.line(x + 86, y + 18, x + 86, y + h, 0.55, parseHex('#7DD3FC'), 0.18);
+        // Stylized Africa (Sahel to Horn) landmass silhouette cleanly below UN HOTSPOTS pill
         surf.polygon(
           [
-            [x + 28, y + h],
-            [x + 36, y + 21],
-            [x + 38, y + 21],
-            [x + 46, y + h],
+            [x + 12, y + 26],
+            [x + 46, y + 22],
+            [x + 66, y + 24],
+            [x + 84, y + 32],
+            [x + 77, y + 42],
+            [x + 56, y + 45],
+            [x + 30, y + 44],
+            [x + 14, y + 37],
           ],
-          parseHex('#E11D48'),
+          parseHex('#C8B894'),
         );
-        surf.rect(x + 31, y + 35, 12, 2.8, PALETTE.white, 0.9);
-        surf.rect(x + 33.5, y + 28, 7, 2.2, PALETTE.white, 0.9);
-        surf.line(x + 37, y + 19.5, x + 37, y + 22, 1.3, parseHex('#E11D48'));
-        // Ascending amber-gold CPI bar chart
-        const cpiBars: readonly number[] = [10, 14, 18, 23, 29];
-        const cpiCols: readonly RgbColor[] = [
-          parseHex('#D97706'),
-          parseHex('#F59E0B'),
-          parseHex('#F59E0B'),
-          parseHex('#FBBF24'),
-          parseHex('#FACC15'),
+        // Stylized Arabian Peninsula (Yemen south tip, clear below top badges)
+        surf.polygon(
+          [
+            [x + 76, y + 21],
+            [x + 98, y + 22.5],
+            [x + 104, y + 31],
+            [x + 87, y + 33.5],
+            [x + 78, y + 28],
+          ],
+          parseHex('#D6C7A1'),
+        );
+        // 5 highest-concern hotspot pulses: N. Nigeria, Sudan, South Sudan, Somalia, Yemen
+        const pulses: readonly [number, number][] = [
+          [x + 28, y + 33], // N. Nigeria
+          [x + 54, y + 28], // Sudan
+          [x + 56, y + 37], // South Sudan
+          [x + 75, y + 38], // Somalia
+          [x + 89, y + 30], // Yemen
         ];
-        for (let i = 0; i < cpiBars.length; i++) {
-          const bx = x + 76 + i * 13;
-          surf.rect(bx, y + h - cpiBars[i], 9.2, cpiBars[i], cpiCols[i], 0.92);
+        for (const [px, py] of pulses) {
+          surf.circle(px, py, 5.4, parseHex('#EF4444'), 0.34);
+          surf.ring(px, py, 4.0, 0.9, parseHex('#FDE047'), 0.85);
+          surf.circle(px, py, 2.3, parseHex('#DC2626'));
+          surf.circle(px, py, 0.9, PALETTE.white);
         }
-        // Rising Nikkei emerald trend curve
-        const nkPts: Vec2[] = [
-          [x + 72, y + 41],
-          [x + 92, y + 34],
-          [x + 112, y + 29],
-          [x + 132, y + 23],
-          [x + 150, y + 17],
-        ];
-        surf.polyline(nkPts, 2.2, parseHex('#4ADE80'));
-        surf.circle(x + 150, y + 17, 2.4, parseHex('#BBF7D0'));
-        // Upper-right navy-gold pill CPI 2.9%
-        surf.roundRect(x + 128, y + 3.5, 56, 14.5, 2.5, PALETTE.navy, 0.95);
-        surf.roundFrame(x + 128, y + 3.5, 56, 14.5, 2.5, 0.95, PALETTE.goldBright);
+        // Right side: crisp 13 -> 16 escalation bar pair cleanly below 16 HOTSPOTS pill
+        surf.rect(x + 122, y + 29, 17, 15, parseHex('#64748B'));
+        surf.rect(x + 148, y + 22.5, 20, 21.5, parseHex('#EA580C'));
+        surf.rect(x + 148, y + 22.5, 20, 3.0, parseHex('#FDE047'));
+        // Upward step arrow between bars
+        surf.line(x + 139, y + 32, x + 146, y + 25.5, 1.4, parseHex('#FDE047'));
         chk(
-          assertTextFits(surf, 'CPI 2.9%', x + 156, y + 6.9, 52, {
-            size: 7.6,
-            color: PALETTE.goldBright,
+          assertTextFits(surf, '13', x + 130.5, y + 34.0, 16, {
+            size: 6.4,
+            color: PALETTE.white,
+            weight: 1.85,
+            align: 'center',
+          }),
+        );
+        chk(
+          assertTextFits(surf, '16', x + 158, y + 30.5, 18, {
+            size: 7.4,
+            color: PALETTE.white,
+            weight: 2.0,
+            align: 'center',
+          }),
+        );
+        // Upper-right crimson pill 16 HOTSPOTS
+        surf.roundRect(x + 116, y + 3.5, 68, 14.5, 2.5, PALETTE.crimson);
+        surf.roundFrame(x + 116, y + 3.5, 68, 14.5, 2.5, 0.9, PALETTE.white, 0.88);
+        chk(
+          assertTextFits(surf, '16 HOTSPOTS', x + 150, y + 7.0, 64, {
+            size: 7.0,
+            color: PALETTE.white,
             weight: 1.9,
             align: 'center',
           }),
@@ -4007,74 +4044,75 @@ function drawSmallScene(
         break;
       }
 
-      case 'scene_usaf_cloud': {
-        // Dark cyber-defense backdrop + radar grid + stealth jet + breached digital cloud + BREACHED
-        surf.gradV(x, y, w, h, parseHex('#09101E'), parseHex('#1E293B'));
-        for (let gx = x + 18; gx < x + w; gx += 22) {
-          surf.line(gx, y, gx, y + h, 0.6, parseHex('#38BDF8'), 0.14);
-        }
-        for (const gy of [y + 16, y + 31, y + 43]) {
-          surf.line(x, gy, x + w, gy, 0.6, parseHex('#38BDF8'), 0.14);
-        }
-        // Angled stealth fighter silhouette lower-left
+      case 'scene_malinin_skating': {
+        // Tokyo NHK Trophy ice arena spotlight sky + Japanese rink dasher board + golden arc + figure skater
+        surf.gradV(x, y, w, 31, parseHex('#0F172A'), parseHex('#1D4ED8'));
+        // Arena spotlight cones from ceiling
         surf.polygon(
           [
-            [x + 14, y + 38],
-            [x + 34, y + 33],
-            [x + 56, y + 25],
-            [x + 48, y + 35],
-            [x + 60, y + 40],
-            [x + 38, y + 39],
-            [x + 25, y + 43],
+            [x + 70, y],
+            [x + 44, y + 34],
+            [x + 126, y + 34],
+            [x + 104, y],
           ],
-          parseHex('#64748B'),
+          parseHex('#93C5FD'),
+          0.16,
         );
-        surf.line(x + 20, y + 36.5, x + 55, y + 25.5, 1.0, parseHex('#CBD5E1'), 0.78);
-        // Digital server cloud cluster center
-        surf.circle(x + 88, y + 31, 9.2, parseHex('#0284C7'));
-        surf.circle(x + 102, y + 27, 11.2, parseHex('#38BDF8'));
-        surf.circle(x + 115, y + 31, 8.6, parseHex('#0284C7'));
-        surf.rect(x + 87, y + 29, 29, 10.5, parseHex('#0284C7'));
-        // Sharp crimson breach crack splitting the cloud
+        // Rink dasher board with subtle Tokyo / Japan sun motif at left-mid
+        surf.rect(x, y + 27, w, 6.2, PALETTE.white);
+        surf.rect(x, y + 27, w, 1.3, parseHex('#1E3A8A'));
+        surf.circle(x + 30, y + 30.2, 2.1, parseHex('#DC2626'));
+        surf.rect(x + 136, y + 28.5, 26, 3.2, parseHex('#1D4ED8'), 0.85);
+        // Gleaming ice rink surface (y+33..y+h)
+        surf.gradV(x, y + 33, w, h - 33, parseHex('#E0F2FE'), parseHex('#93C5FD'));
+        // Sweeping golden-cyan skate-blade trajectory ribbon across ice
+        const iceArc = quadPoints([x + 18, y + 42], [x + 86, y + 31], [x + 168, y + 41], 18);
+        surf.polyline(iceArc, 2.6, parseHex('#F59E0B'), 0.85);
         surf.polyline(
-          [
-            [x + 105, y + 15],
-            [x + 98, y + 25],
-            [x + 105, y + 28],
-            [x + 96, y + 42],
-          ],
-          2.6,
-          parseHex('#EF4444'),
-        );
-        surf.polyline(
-          [
-            [x + 105, y + 15],
-            [x + 98, y + 25],
-            [x + 105, y + 28],
-            [x + 96, y + 42],
-          ],
-          1.0,
-          parseHex('#FEF08A'),
+          quadPoints([x + 22, y + 44], [x + 92, y + 35], [x + 162, y + 43], 16),
+          1.2,
+          PALETTE.white,
           0.9,
         );
-        // Alert triangle beside cloud
+        // Dynamic figure skater silhouette mid-leap/spin at center (cx = x+88)
+        const skX = x + 88;
+        const skY = y + 24;
+        // Soft ice shadow beneath skater + subtle light halo behind upper silhouette for 300px pop
+        surf.ellipse(skX + 2, y + 39.5, 11, 2.2, parseHex('#1E3A8A'), 0.25);
+        surf.circle(skX + 2, skY - 5.5, 9.5, parseHex('#E0F2FE'), 0.26);
+        // Head + sleek navy-gold costume torso with crisp white rim highlight
+        surf.circle(skX + 2, skY - 9.5, 3.3, PALETTE.white, 0.55);
+        surf.circle(skX + 2, skY - 9.5, 2.6, parseHex('#0F172A'));
         surf.polygon(
           [
-            [x + 138, y + 23],
-            [x + 131, y + 35],
-            [x + 145, y + 35],
+            [skX - 1.5, skY - 6.5],
+            [skX + 5.5, skY - 6.0],
+            [skX + 3.5, skY + 3.5],
+            [skX - 3.5, skY + 2.8],
           ],
-          parseHex('#FACC15'),
+          parseHex('#0F172A'),
         );
-        surf.line(x + 138, y + 27, x + 138, y + 31, 1.4, parseHex('#0F172A'));
-        surf.circle(x + 138, y + 33.2, 0.9, parseHex('#0F172A'));
-        // Upper-right crimson pill BREACHED
-        surf.roundRect(x + 124, y + 3.5, 60, 14.5, 2.5, PALETTE.crimson);
-        surf.roundFrame(x + 124, y + 3.5, 60, 14.5, 2.5, 0.9, PALETTE.white, 0.85);
+        // Gold diagonal sash on costume
+        surf.line(skX - 1.5, skY - 5.2, skX + 3.2, skY + 2.5, 1.5, parseHex('#FDE047'));
+        // Graceful outstretched arms (light outline halo + navy core)
+        surf.line(skX + 3.5, skY - 5.2, skX + 15.5, skY - 9.8, 3.0, PALETTE.white, 0.35);
+        surf.line(skX - 1.0, skY - 5.0, skX - 12.5, skY - 2.0, 3.0, PALETTE.white, 0.35);
+        surf.line(skX + 3.5, skY - 5.2, skX + 15.5, skY - 9.8, 1.9, parseHex('#0F172A'));
+        surf.line(skX - 1.0, skY - 5.0, skX - 12.5, skY - 2.0, 1.9, parseHex('#0F172A'));
+        // Landing leg + extended free leg + glinting steel skate blades
+        surf.line(skX - 1.5, skY + 2.8, skX - 4.0, skY + 13.0, 2.2, parseHex('#0F172A'));
+        surf.line(skX + 2.5, skY + 2.8, skX + 14.5, skY + 6.5, 2.0, parseHex('#0F172A'));
+        surf.line(skX - 7.5, skY + 13.6, skX + 0.5, skY + 13.6, 1.3, parseHex('#475569'));
+        surf.line(skX + 13.5, skY + 5.0, skX + 18.5, skY + 9.2, 1.2, parseHex('#475569'));
+        // Sparkle star beside record jump
+        surf.circle(skX + 17.5, skY - 10.5, 2.0, parseHex('#FDE047'));
+        // Upper-right navy-gold pill WR 114.81
+        surf.roundRect(x + 124, y + 3.5, 60, 14.5, 2.5, PALETTE.navy, 0.96);
+        surf.roundFrame(x + 124, y + 3.5, 60, 14.5, 2.5, 0.95, parseHex('#FDE047'));
         chk(
-          assertTextFits(surf, 'BREACHED', x + 154, y + 7.0, 56, {
+          assertTextFits(surf, 'WR 114.81', x + 154, y + 6.9, 56, {
             size: 7.4,
-            color: PALETTE.white,
+            color: parseHex('#FDE047'),
             weight: 1.9,
             align: 'center',
           }),
@@ -4097,21 +4135,21 @@ const TIER_COLORS: Record<EpistemicTier, RgbColor> = {
   CLAIM: parseHex('#B91C1C'),
 };
 
-// Exact vertical geometry: 174 + 5 + 262 + 5 + 252 + 5 + 196 + 5 + 70 + 5 + 42 + 3 = 1024px
+// Exact vertical geometry (Rev-8): 172 + 4 + 256 + 4 + 268 + 4 + 194 + 4 + 70 + 4 + 42 + 2 = 1024px
 const REV4_LAYOUT = {
   x0: MARGIN_X,
   w: CONTENT_W,
-  header: { y: 0, h: 174 },
+  header: { y: 0, h: 172 },
   topBar: { y: 0, h: 22 },
-  masthead: { y: 22, h: 84 },
-  strapline: { y: 106, h: 22 },
-  pills: { y: 128, h: 24 },
-  utc: { y: 152, h: 22 },
-  heroes: { y: 179, h: 262 },
-  scenes: { y: 446, h: 252 },
-  lower: { y: 703, h: 196 },
-  dateCheck: { y: 904, h: 70 },
-  footer: { y: 979, h: 42 },
+  masthead: { y: 22, h: 83 },
+  strapline: { y: 105, h: 21 },
+  pills: { y: 126, h: 23 },
+  utc: { y: 149, h: 23 },
+  heroes: { y: 176, h: 256 },
+  scenes: { y: 436, h: 268 },
+  lower: { y: 708, h: 194 },
+  dateCheck: { y: 906, h: 70 },
+  footer: { y: 980, h: 42 },
 } as const;
 
 interface EditionAudit {
@@ -4422,8 +4460,8 @@ function composeHeaderSection(c: SheetComposer): void {
     align: 'right',
   });
 
-  // 1B. Giant Serif Masthead Date (y=22..106)
-  c.checked('Friday 27 November 2026', x0 + w * 0.5, 28.5, w, {
+  // 1B. Giant Serif Masthead Date (y=22..105)
+  c.checked('Friday 27 November 2026', x0 + w * 0.5, 28.0, w, {
     size: 59,
     color: PALETTE.navy,
     weight: 1.66,
@@ -4433,11 +4471,11 @@ function composeHeaderSection(c: SheetComposer): void {
     align: 'center',
   });
 
-  // 1C. Crimson Bold Strapline (y=106..128) — mirrors the 3 verified official Hero leads
+  // 1C. Crimson Bold Strapline (y=105..126) — mirrors the 3 verified official Hero leads
   c.fit(
     'NZ coalition loses its majority • Wall St caps best week in 19 mos • US says strike disabled a blockade runner',
     x0,
-    108,
+    106.5,
     w,
     19,
     {
@@ -4452,7 +4490,7 @@ function composeHeaderSection(c: SheetComposer): void {
     },
   );
 
-  // 1D. 11 Bold Colored Region Pills in One Single Centered Row (y=128..152)
+  // 1D. 11 Bold Colored Region Pills in One Single Centered Row (y=126..149)
   const pillStyle: TextStyle = {
     size: 9.0,
     color: PALETTE.white,
@@ -4473,7 +4511,7 @@ function composeHeaderSection(c: SheetComposer): void {
     rowW += pw + (i > 0 ? pillGap : 0);
   }
   let curX = (CANVAS_W - rowW) * 0.5;
-  const pillY = 130.5;
+  const pillY = 128.5;
   const pillH = 19;
   for (const pm of pillMeta) {
     s.roundRect(curX, pillY, pm.width, pillH, 4, pm.color);
@@ -4481,8 +4519,8 @@ function composeHeaderSection(c: SheetComposer): void {
     curX += pm.width + pillGap;
   }
 
-  // 1E. Navy Exact-UTC Timeline Strip (y=152..174) — 6 officially verified UTC times, zero approx.
-  const utcY = 153;
+  // 1E. Navy Exact-UTC Timeline Strip (y=149..172) — 6 officially verified UTC times, zero approx.
+  const utcY = 151.0;
   const utcH = 20;
   s.roundRect(x0, utcY, w, utcH, 3, PALETTE.navy);
   s.roundRect(x0, utcY, 42, utcH, 3, PALETTE.crimson);
@@ -4547,11 +4585,11 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
 
     c.cardBox(cx, y, cardW, h, regCol, 3);
 
-    // Artwork panel (250 x 140) — unobstructed bottom (tier badge moved below art into metadata strip)
+    // Artwork panel (250 x 135) — unobstructed bottom (tier badge moved below art into metadata strip)
     const ax = cx + 3;
     const ay = y + 3;
     const aw = 250;
-    const ah = 140;
+    const ah = 135;
     if (hero.artwork === 'hero_nz_parliament') {
       drawHeroNzParliament(s, ax, ay, aw, ah, (r) => c.noteClip(r));
     } else if (hero.artwork === 'hero_wall_st') {
@@ -4583,9 +4621,9 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
     // Metadata strip below artwork: region • beat left + tier badge right
     const tx = cx + 8;
     const tw = cardW - 16;
-    const badgeW = c.metaTierBadge(hero.tier, cx + cardW - 8, y + 146.5, false);
+    const badgeW = c.metaTierBadge(hero.tier, cx + cardW - 8, y + 141.0, false);
     const kicker = `${regKey} • ${hero.beat.toUpperCase()}`;
-    c.fit(kicker, tx, y + 147.2, tw - badgeW - 6, 11.2, {
+    c.fit(kicker, tx, y + 141.7, tw - badgeW - 6, 11.2, {
       maxSize: 9.0,
       minSize: 8.0,
       maxLines: 1,
@@ -4595,28 +4633,28 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
       vCenter: true,
     });
 
-    c.fit(hero.headline, tx, y + 161.0, tw, 41.0, {
+    c.fit(hero.headline, tx, y + 155.0, tw, 42.0, {
       maxSize: 14.8,
       minSize: 12.6,
       maxLines: 2,
-      lineHeight: 1.25,
+      lineHeight: 1.32,
       color: PALETTE.ink,
       weight: 1.72,
       tracking: 0.036,
       scaleXCandidates: [1.02, 1.0, 0.96],
     });
 
-    c.fit(hero.deck, tx, y + 204.5, tw, 40.5, {
-      maxSize: 9.4,
-      minSize: 8.2,
+    c.fit(hero.deck, tx, y + 198.5, tw, 43.0, {
+      maxSize: 9.2,
+      minSize: 8.1,
       maxLines: 3,
-      lineHeight: 1.24,
+      lineHeight: 1.38,
       color: PALETTE.inkMid,
       weight: 1.1,
-      tracking: 0.025,
+      tracking: 0.024,
     });
 
-    c.fit(hero.credit, tx, y + 247.5, tw, 11.5, {
+    c.fit(hero.credit, tx, y + 243.0, tw, 11.2, {
       maxSize: 8.2,
       minSize: 7.0,
       maxLines: 1,
@@ -4626,27 +4664,27 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
     });
   }
 
-  // Right Dark Navy "THE DAY IN NUMBERS" Column (x=806..1010, w=204, y=179..441)
+  // Right Dark Navy "THE DAY IN NUMBERS" Column (x=806..1010, w=204, y=176..432)
   const numX = 806;
   const numW = 204;
   s.rect(numX, y, numW, h, PALETTE.navy);
   s.rect(numX, y, numW, 3, PALETTE.gold);
   s.frame(numX, y, numW, h, 1, parseHex('#1E3A5F'));
 
-  c.checked('THE DAY IN NUMBERS', numX + 10, y + 8, numW - 20, {
+  c.checked('THE DAY IN NUMBERS', numX + 10, y + 7.5, numW - 20, {
     size: 10.2,
     color: PALETTE.goldBright,
     weight: 1.9,
     tracking: 0.05,
   });
-  s.rect(numX + 10, y + 23.0, numW - 20, 1, PALETTE.gold, 0.65);
+  s.rect(numX + 10, y + 22.0, numW - 20, 1, PALETTE.gold, 0.65);
 
   const sepCol = parseHex('#1E3A5F');
   const capCol = parseHex('#F1F5F9');
   const metrics = c.edition.metrics;
   for (let i = 0; i < metrics.length; i++) {
     const metric = metrics[i];
-    const rowY = y + 27.5 + i * 38.8;
+    const rowY = y + 25.5 + i * 37.5;
     c.fit(metric.numeral, numX + 10, rowY + 0.5, numW - 20, 20.5, {
       maxSize: 18.8,
       minSize: 16.0,
@@ -4656,28 +4694,28 @@ function composeHeroAndNumbersSection(c: SheetComposer): void {
       tracking: 0.032,
       scaleXCandidates: [1.0, 0.96, 0.92],
     });
-    c.fit(metric.caption, numX + 10, rowY + 23.5, numW - 20, 11.5, {
-      maxSize: 8.7,
-      minSize: 7.6,
+    c.fit(metric.caption, numX + 10, rowY + 22.8, numW - 20, 11.5, {
+      maxSize: 8.6,
+      minSize: 7.2,
       maxLines: 1,
       color: capCol,
       weight: 1.2,
       vCenter: true,
     });
     if (i < metrics.length - 1) {
-      s.rect(numX + 10, rowY + 36.8, numW - 20, 1, sepCol);
+      s.rect(numX + 10, rowY + 35.6, numW - 20, 1, sepCol);
     }
   }
 }
 
 // ----------------------------------------------------------------------------
-// Section 3 (y=446..698): 2x5 Grid of 10 Panoramic Illustrated Scene Cards (300px Crisp Headlines)
+// Section 3 (y=436..704): 2x5 Grid of 10 Panoramic Scene Cards (Rev-8: Bigger 300px Headlines + Open Leading)
 // ----------------------------------------------------------------------------
 function composeSmallScenesSection(c: SheetComposer): void {
   const s = c.surface;
   const baseY = REV4_LAYOUT.scenes.y;
   const cardW = 192;
-  const cardH = 123;
+  const cardH = 131;
   const gapX = 9;
   const gapY = 6;
   const scenes = c.edition.scenes;
@@ -4693,11 +4731,11 @@ function composeSmallScenesSection(c: SheetComposer): void {
 
     c.cardBox(cx, cy, cardW, cardH, regCol, 2.5);
 
-    // Panoramic illustration panel (188 x 48) — zero tier badge blocking artwork
+    // Panoramic illustration panel (188 x 47) — zero tier badge blocking artwork
     const ax = cx + 2;
     const ay = cy + 2.5;
     const aw = 188;
-    const ah = 48;
+    const ah = 47;
     drawSmallScene(s, story.artwork, ax, ay, aw, ah, regCol, (r) => c.noteClip(r));
     s.frame(ax, ay, aw, ah, 0.8, PALETTE.ruleDark);
 
@@ -4708,9 +4746,9 @@ function composeSmallScenesSection(c: SheetComposer): void {
     const tw = cardW - 12;
 
     // Metadata strip below art: kicker left + crisp colored tier badge right
-    const badgeW = c.metaTierBadge(story.tier, cx + cardW - 6, cy + 52.0, true);
+    const badgeW = c.metaTierBadge(story.tier, cx + cardW - 6, cy + 51.2, true);
     const kicker = `${regKey} • ${story.beat.toUpperCase()}`;
-    c.fit(kicker, tx, cy + 52.6, tw - badgeW - 5, 9.4, {
+    c.fit(kicker, tx, cy + 51.8, tw - badgeW - 5, 9.4, {
       maxSize: 7.4,
       minSize: 6.4,
       maxLines: 1,
@@ -4720,29 +4758,30 @@ function composeSmallScenesSection(c: SheetComposer): void {
       vCenter: true,
     });
 
-    // Wide, open-counter headline tuned specifically for crisp 300px readability
-    c.fit(story.headline, tx, cy + 63.0, tw, 29.2, {
-      maxSize: 11.4,
-      minSize: 9.8,
+    // Bold, wider headline tuned for crisp 300px readability & generous 1.34 line-height
+    c.fit(story.headline, tx, cy + 62.6, tw, 34.0, {
+      maxSize: 12.6,
+      minSize: 11.0,
       maxLines: 2,
-      lineHeight: 1.24,
+      lineHeight: 1.34,
       color: PALETTE.ink,
-      weight: 1.54,
-      tracking: 0.048,
+      weight: 1.72,
+      tracking: 0.044,
       scaleXCandidates: [1.04, 1.0, 0.96],
     });
 
-    c.fit(story.summary, tx, cy + 93.4, tw, 18.4, {
+    // Relaxed 1.44 line-height body (zero ascender/descender collisions at 1024px)
+    c.fit(story.summary, tx, cy + 97.6, tw, 22.0, {
       maxSize: 7.7,
       minSize: 6.7,
       maxLines: 2,
-      lineHeight: 1.20,
+      lineHeight: 1.44,
       color: PALETTE.inkMid,
-      weight: 1.1,
-      tracking: 0.028,
+      weight: 1.12,
+      tracking: 0.024,
     });
 
-    c.fit(story.credit, tx, cy + 112.8, tw, 8.6, {
+    c.fit(story.credit, tx, cy + 120.8, tw, 8.6, {
       maxSize: 7.0,
       minSize: 6.2,
       maxLines: 1,
@@ -4774,23 +4813,21 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
     weight: 1.9,
     tracking: 0.03,
   });
-  c.checked(
-    `ITEMS 14-${c.audit.storyCount} • [CLAIM]=DISPUTED • [EST]=FORECAST`,
-    leftX + leftW - 6,
-    y + 7.2,
-    310,
-    {
-      size: 7.7,
-      color: PALETTE.inkMid,
-      weight: 1.35,
-      align: 'right',
-    },
-  );
+  const alsoSubheader =
+    c.audit.tierTally.FORECAST > 0
+      ? `ITEMS 14-${c.audit.storyCount} • [CLAIM]=DISPUTED • [EST]=FORECAST`
+      : `ITEMS 14-${c.audit.storyCount} • [CLAIM]=DISPUTED/UNVERIFIED`;
+  c.checked(alsoSubheader, leftX + leftW - 6, y + 7.2, 310, {
+    size: 7.7,
+    color: PALETTE.inkMid,
+    weight: 1.35,
+    align: 'right',
+  });
 
   // Two balanced columns (12 rows/col for 24 stories, each row showing its own colored tier badge)
   const rowStartY = y + 22;
   const rowsPerCol = Math.ceil(alsoOn.length / 2);
-  const rowH = Math.floor((172 / rowsPerCol) * 10) / 10;
+  const rowH = Math.floor(((h - 24) / rowsPerCol) * 10) / 10;
   const colW = 333;
   const leftColX = leftX + 6; // 20
   const rightColX = 363;
@@ -4865,11 +4902,11 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
     align: 'right',
   });
 
-  // Equirectangular map canvas (292 x 152)
+  // Equirectangular map canvas (292 x 150)
   const mx = 714;
   const my = y + 22;
   const mw = 292;
-  const mh = 152;
+  const mh = 150;
   s.rect(mx, my, mw, mh, PALETTE.mapSea);
   s.clipRegion(mx, my, mw, mh, () => {
     // Graticule hairlines
@@ -4917,7 +4954,7 @@ function composeLowerAlsoOnAndMapSection(c: SheetComposer): void {
   s.frame(mx, my, mw, mh, 0.9, PALETTE.ruleDark);
 
   // Bottom map legend
-  c.fit('1-3 = Hero leads • 4-13 = Illustrated scenes • Color = region', mapCardX + 4, y + 177, mapCardW - 8, 16, {
+  c.fit('1-3 = Hero leads • 4-13 = Illustrated scenes • Color = region', mapCardX + 4, y + 175, mapCardW - 8, 16, {
     maxSize: 7.7,
     minSize: 6.8,
     maxLines: 1,
@@ -5049,17 +5086,22 @@ function composeFooterSection(c: SheetComposer): void {
   s.rect(x0, y, w, 1.8, PALETTE.navy);
 
   // Row 1: Color-coded bold HOW SURE legend centered across full width (exact UTC only)
-  const segments: readonly { text: string; color: RgbColor; weight: number }[] = [
+  const segments: { text: string; color: RgbColor; weight: number }[] = [
     { text: 'HOW SURE:  ', color: PALETTE.navy, weight: 1.95 },
     { text: 'OFFICIAL', color: TIER_COLORS.OFFICIAL, weight: 1.95 },
     { text: ' = official release/close  •  ', color: PALETTE.ink, weight: 1.32 },
     { text: 'REPORTED', color: TIER_COLORS.REPORTED, weight: 1.95 },
     { text: ' = wire-reported  •  ', color: PALETTE.ink, weight: 1.32 },
     { text: '[CLAIM]', color: TIER_COLORS.CLAIM, weight: 1.95 },
-    { text: ' = disputed/unverified  •  ', color: PALETTE.ink, weight: 1.32 },
-    { text: '[EST]', color: TIER_COLORS.FORECAST, weight: 1.95 },
-    { text: ' = projection', color: PALETTE.ink, weight: 1.32 },
+    { text: ' = disputed/unverified', color: PALETTE.ink, weight: 1.32 },
   ];
+  if (a.tierTally.FORECAST > 0) {
+    segments.push(
+      { text: '  •  ', color: PALETTE.ink, weight: 1.32 },
+      { text: '[EST]', color: TIER_COLORS.FORECAST, weight: 1.95 },
+      { text: ' = projection', color: PALETTE.ink, weight: 1.32 },
+    );
+  }
   const legSize = 8.4;
   let totalLegW = 0;
   for (const seg of segments) {
@@ -5074,7 +5116,7 @@ function composeFooterSection(c: SheetComposer): void {
   }
 
   c.fit(
-    'Sources: AP, Reuters, CENTCOM, Electoral Commission, NYSE, Ukraine Air Force, Bundestag, Supreme Court of Canada, MSF, UN FAO/WFP, The Hindu, Bloomberg. Drawn art, not photos.',
+    'Sources: AP, Reuters, CENTCOM, Electoral Commission, NYSE, Ukraine Air Force, Bundestag, China State Council, UN FAO/WFP, MSF, Canada Supreme Court, ISU. Drawn art, not photos.',
     x0,
     y + 16.5,
     w,
@@ -5090,10 +5132,11 @@ function composeFooterSection(c: SheetComposer): void {
     },
   );
 
+  const forecastPart = a.tierTally.FORECAST > 0 ? ` • FORECAST ${a.tierTally.FORECAST}` : '';
   const summary =
     `FRIDAY, 27 NOVEMBER 2026 • ${a.storyCount} STORIES • ${a.activeRegions} REGIONS • ` +
     `${a.sceneCount} SCENES • ${a.alsoOnCount} ALSO ON • OFFICIAL ${a.tierTally.OFFICIAL} • ` +
-    `REPORTED ${a.tierTally.REPORTED} • FORECAST ${a.tierTally.FORECAST} • CLAIM ${a.tierTally.CLAIM}`;
+    `REPORTED ${a.tierTally.REPORTED}${forecastPart} • CLAIM ${a.tierTally.CLAIM}`;
   c.fit(summary, x0, y + 29.0, w, 12.0, {
     maxSize: 8.4,
     minSize: 7.4,
