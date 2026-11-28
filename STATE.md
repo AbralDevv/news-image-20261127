@@ -875,3 +875,55 @@ Commit `6020f63` passed 14/16 kit checks and failed 2 authorship/revision checks
 - **Audit fakta per-klaim:** Chen 113.97 Beijing 2022 ✓ (primer), Malinin 114.81 NHK Tokyo 27 Nov ✓ (Reuters/AP/NBC), Al-Turba/Houthis-blame-Saudi ✓ (AP), Thailand arsenic by Jan ✓ (Reuters, nuansa: jendela joint sampling Dec–Jan)
 - **Kekurangan jujur:** (1) NZ masih kecil — pin `#1` menutupi sebagian besar kedua pulau, hanya ujung daratan yang terlihat; (2) sesi builder terputus sebelum commit/push/bundle/laporan (diselesaikan koordinator, isi `main.ts` tidak berubah); (3) file 300px sesi dibuat dengan resampler yang tidak teridentifikasi (hash PIL tidak cocok) — legibilitas diverifikasi dari piksel yang sama, bukan dari hash.
 - **README.md & `.makefun/`:** Tidak diubah.
+
+
+---
+
+## 20. REVISION 10 — Pure C5 Craft Rewrite (Clean White Editorial Broadsheet, 67px Iconic Secondary Art, 116px Clean Heroes + WHY IT MATTERS, Descriptive Callout Badges, Enlarged Uncovered NZ Map) (29 Nov 2026)
+
+> **Builder:** Antigravity Gemini 4 Neon (XHigh) — Mode SUPERAGENT  
+> **Session ID:** `2cf568bb-e0d4-40bb-8bb0-e6966c5684e7`  
+> **Base Commit:** `6c31d6c57f4807c53ac680dc024a4e690aff787f` (Rev-9)  
+> **Kit Anchor:** `makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068` (cited prior to first write)  
+> **Scope:** Pure C5 craft rewrite — zero stories added/removed, zero facts changed, zero tier/date/UTC changes.
+
+### 20.1 Perubahan C5 Craft (Full Clean-Room Rewrite `main.ts` + 2 Visual Polish Passes)
+
+1. **Komposisi Editorial Putih Bersih & Whitespace:** Mengganti latar krem berbingkai kotak tebal (`#F7F3E8` + border ganda tiap kartu & art) menjadi kanvas editorial putih bersih `#FFFFFF` tanpa bingkai kotak berat di sekeliling kartu, pemisah hairline halus antar-band, dan gutter putih lega (`10 px` antar-hero, `11.5 px` horizontal & `10 px` vertikal antar-kartu sekunder). Geometri vertikal eksplisit di kode: `142 + 6 + 244 + 8 + 312 + 8 + 178 + 6 + 64 + 6 + 44 + 6 = 1024 px` (`clipped=0`).
+2. **Art Sekunder `#4–#13` Naik `45 px → 67 px` (+49%), Gaya Flat Bold Ikonik Tanpa Teks:**
+   - Nomor cerita dipadatkan jadi lingkaran kecil berwarna region di kiri-atas; lokasi pindah ke eyebrow (`LOCATION • BEAT`) tepat di bawah garis aksen kartu, membebaskan seluruh area ilustrasi 67px.
+   - Setiap 10 scene digambar ulang dengan SATU siluet ikonik besar kontras tinggi terbaca di 300px: `#4` 3 drone delta putih + 2 ledakan intersepsi + pylon, `#5` kubah kaca Reichstag besar + bendera Jerman, `#6` kurva breakout hijau + candlestick + bendera China, `#7` klinik putih besar + Palang Merah raksasa + asap hitam, `#8` bendera India + hemisiklus kursi 3-cincin + kolonnade parlemen, `#9` Mahkamah Agung Kanada atap tembaga hijau + bendera Kanada, `#10` gedung pengadilan neoklasik Kenya + bendera Kenya + palu hakim, `#11` mangkuk tanah liat kosong besar + 2 tangkai gandum kering (mengganti peta mini 2px rev-9), `#12` bendera Meksiko & AS besar berdampingan + tanda larang merah, `#13` siluet skater Malinin besar di atas arena es + busur emas.
+3. **Hero `#1–#3` (`256 × 116 px`) + `WHY IT MATTERS`:**
+   - Hero `#1` (Wellington): Beehive siluet flat kontras tinggi + hemisiklus 130 kursi besar tanpa kotak frame + legend bersih `OPP 58 / TOP 7 / GOV 65`.
+   - Hero `#2` (New York): Fasad neoklasik NYSE bersih (tanpa gedung samping sibuk/bendera bertumpuk) + kurva reli hijau zamrud raksasa & candlestick.
+   - Hero `#3` (Gulf of Oman): Kapal *Pacific Archer* besar + api/asap buritan + jet tempur besar bersih di langit senja — **inset map sibuk bertumpuk label kecil `IRAN`/`OMAN`/`GULF OF OMAN` dihapus total**.
+   - Ditambahkan baris `WHY IT MATTERS` merah-tebal + 1 kalimat konteks faktual di bawah body ketiga hero (diambil 100% dari fakta terverifikasi rev-9 tanpa klaim baru).
+4. **Badge Deskriptif Ditambahkan di Samping Badge Tier (Tier Tidak Diganti):**
+   - Hero: `65 OF 130`, `S&P +1.60%`, `SHIP DISABLED`.
+   - Sekunder `#4–#13`: `155 DRONES`, `€556BN`, `CSI +4.2%`, `MSF CLINIC HIT`, `+50% SEATS`, `UPHELD`, `GUILTY`, `16 HOTSPOTS`, `FORMAL PROTEST`, `114.81`.
+   - Badge tier solid (`OFFICIAL` hijau / `REPORTED` biru / `[CLAIM]` merah) tetap utuh di strip eyebrow & seluruh 24 baris `ALSO ON`; footer dihitung dari `tierTally` (`OFFICIAL 22 • REPORTED 12 • CLAIM 3`).
+5. **Headline Sekunder & `ALSO ON` Lebih Bersih:** Headline sekunder `maxSize 13.5, weight 1.74, tracking 0.050` kontras hitam murni di atas putih dengan ruang nafas `4 px` sebelum credit; `ALSO ON` membuang 24 blok kode region ganda dan memakai kotak nomor berwarna region (`14`–`37`) + teks lega + pil tier solid yang mudah dihitung.
+6. **Peta Dunia Diperbesar & NZ Terlihat Penuh Tanpa Tertutup Pin:** Proyeksi equirectangular dipotong lintang kutub (`lon -142..+192, lat -54..+74`) sehingga seluruh benua & Selandia Baru ~40% lebih besar; poligon Pulau Utara + Pulau Selatan NZ diperjelas dan Pin `#1` ditempatkan di utara NZ (`[176.0, -25.0]`) dengan garis penunjuk tegas ke Wellington (`[175.0, -40.8]`) sehingga **100% kedua pulau NZ terbuka jelas**; jarak minimum antar-pin `16.53 px` (`0` overlap dari `78` pasangan).
+
+### 20.2 Verifikasi Mekanis & Audit Visual Dalam Sesi (Dari Render Final)
+
+- **Render 2× Deterministik (`run1/entry.png` vs `run2/entry.png`):** **`BYTE_IDENTICAL=PASS`** (`cmp` exit `0`)
+- **PNG 1024px (`rev10-entry.png`):** `1024 × 1024` RGB8, **`431,949` bytes** (`421.8 KiB`, `-16,940 B` vs rev-9 `448,889 B`, jauh di bawah batas `1 MiB`), PIL `verify()` PASS
+- **SHA-256 1024px:** `9877be174bb2f4964a1c21c8820cfb8864adc14f7b3d722c7c5a84120a7d5a7e`
+- **PNG 300px (`rev10-entry-300px.png`, metode Python PIL `Image.Resampling.LANCZOS`):** `300 × 300` RGB, **`143,270` bytes**
+- **SHA-256 300px:** `7c066c0c10b4d8a012d6375284b792f1880f2e8736871739ee208de85a4fed8d`
+- **Exact Stdout Audit:**
+  ```text
+  sections=6, stories=37, regions=11, subzones=12, scenes=13, beats=13, also_on=24, official=22, reported=12, forecast=0, claim=3, estimates_labelled=0, clipped=0
+  Regions: W. EUROPE=5, E. EUROPE=4, M. EAST=5, AFRICA=4, E. ASIA=4, SE ASIA=2, S. ASIA=2, N. AMERICA=4, LATAM=2, OCEANIA=3, WORLD=2
+  Beats: Politics=5, Economy=5, Tech=4, Diplomacy=4, Conflict=6, Defence=1, Trade=3, Climate=1, Health=1, Disaster=2, Justice=2, Science=1, Sports=2
+  ```
+- **Audit Badge 37/37 DARI RENDER (crop `heroes_numbers_z2.png`, `scenes_1024_z2.png`, `also_on_badges_z2.png`, `date_footer_z2.png`):**
+  - Hero `#1–#3`: OFFICIAL 2 (`#1`, `#2`), REPORTED 1 (`#3`), CLAIM 0
+  - Sekunder `#4–#13`: OFFICIAL 7 (`#5`, `#6`, `#9`, `#10`, `#11`, `#12`, `#13`), REPORTED 3 (`#4`, `#7`, `#8`), CLAIM 0
+  - ALSO ON `#14–#37`: OFFICIAL 13 (`#15`, `#16`, `#18`, `#19`, `#25`, `#28`, `#30`, `#31`, `#32`, `#34`, `#35`, `#36`, `#37`), REPORTED 8 (`#14`, `#17`, `#20`, `#21`, `#24`, `#27`, `#29`, `#33`), `[CLAIM]` 3 (`#22`, `#23`, `#26`)
+  - **Total dari piksel render:** `OFFICIAL 22 / REPORTED 12 / CLAIM 3` = **SAMA PERSIS** dengan footer & stdout audit ✓
+- **Audit Kontradiksi 37/37:** 0 kontradiksi (semua angka headline, body, `WHY IT MATTERS`, callout pill, dan panel `THE DAY IN NUMBERS` sinkron penuh; `FORBIDDEN_TOKENS=0`, `UNSUPPORTED_GLYPHS=0`).
+- **Audit Peta Pin-by-Pin (`world_map_z3.png` + `nz_corner_z8.png` + `map_300px_z3.png`):** 13 pin akurat, 0 overlap (`min_dist = 16.53 px` antara `#4` & `#5`), kedua pulau NZ terbuka penuh & jelas bahkan di 300px.
+- **Audit 300px Sekunder (`scenes_300px_per_card_z3.png` + `card_04..13_300px_z3.png`):** **10/10** headline sekunder terbaca + 10/10 ilustrasi terbaca sebagai gambar bercerita tanpa teks.
+- **README.md & `.makefun/`:** Tidak diubah. Tidak commit/push/bundle/check/duel/submit (urusan koordinator).
