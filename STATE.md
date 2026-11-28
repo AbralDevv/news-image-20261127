@@ -624,3 +624,44 @@ Commit `6020f63` passed 14/16 kit checks and failed 2 authorship/revision checks
 - **`1024 x 1024 px`:** **PASS — clear upgrade over rev-4, zero regressions.** All 3 hero illustrations have noticeably stronger architectural/atmospheric depth (hemicycle sector wedges + Beehive ribs, storm anvil + pylon truss cross-arms + dual rain sheets, NYSE dentils/sculpture + draped flag folds + chart grid/nodes); all 10 small scenes have cleaner badge-to-art separation (`#8`, `#12`, `#13` verified clear) and sharper navy-and-white location capsules; all text, counts, 13 map pins, `DATE CHECK` box, and footer are crisp with `clipped=0`.
 - **`300 x 300 px` (`out1/entry_300px.png`):** **PASS — improved over rev-4, zero regressions.** `Friday 27 November 2026`, crimson strapline, 7 colored pills, 3 deepened heroes (hemicycle color blocs, forked lightning/pylon, NYSE/US flag/green rally curve), all 6 glowing Numbers-column figures (`800,000`, `65/130`, `+1.60%`, `+4.2%`, `12,021`, `16`), bolder small-scene location capsules, and crimson `DATE CHECK` border read sharply at thumbnail width.
 - **Handover:** Untracked `out1/` & `out2/` left out of git; commit, push, kit bundle/check, duel, and submit left strictly to coordinator Muse.
+
+
+---
+
+## 15. REVISION 5 — Friday-Only Date Integrity, Hormuz Hero #3 & 10-Exclusion DATE CHECK (28 Nov 2026)
+
+> **Builder:** Antigravity Neon (solo, akun1) — Mode SUPERAGENT  
+> **Base Commit:** `69a6b0a38fed64b0cc537540937870bca457ba5d` (Rev-4.1)  
+> **Blueprint:** `/home/hatch/workspace/makefun/work/news-image-20261127-rev5/BLUEPRINT-REV5.md`  
+> **Kit Anchor:** `makefun anchor faefe5f35d2f89f2a37dd6f43d7d359aad7c393f round 34327068` (quoted prior to first write)
+
+### 15.1 Pre-Build Analysis & Independent Live Fact Verification
+- **Why Rev-4.1 lost duel (`0.3`, margin 2 both directions) vs `#1 @tarekujjaman`:**
+  1. **Criterion #1 (fatal):** Hero #2 featured the Thu 26 Nov US Thanksgiving storm (`800,000` outages), and audit caught additional pre-Friday items (`EU budget summit collapse`, `DRC Ebola cumulative release`, `North Korea Swiss office`, `PhonePe IPO`, `Microsoft Storm-0940`, `Bangladesh Hasina`, `AU/Sudan`, `BoM heatwave`).
+  2. **Criterion #2:** Strait of Hormuz (`CLAIM`) was buried as small Scene #4 instead of Hero #3.
+  3. **Criterion #4:** `THE DAY IN NUMBERS` mixed Thursday/cumulative/standing numbers (`800,000`, `12,021`, `16`) and illustrated cards used 5 badge types.
+- **3 Factual Corrections Verified Live vs. `BLUEPRINT-REV5.md`:**
+  1. **`#11 LUSAIL, QATAR` (F1 Qatar GP):** Verified via Formula1.com / Motorsport.com / FIA (27 Nov 2026) that Kimi Antonelli is the **2026 F1 World Champion** (second season), NOT a rookie — updated standfirst from `Mercedes rookie` to `Mercedes champ` (`1:23.217` on Mediums, `0.507s` clear of Russell confirmed).
+  2. **`#16` (`ALSO ON`, `W. EUR`, `Culture`):** Verified via Washington Post / Guardian / AA (27 Nov 2026) that the Marseille vs Levski Sofia Europa League clash erupted **Thu 26 Nov** (11 injured, 5 hospitalized), while **Fri 27 Nov** was when Marseille prosecutors opened twin probes and Macron/Radev condemned it — reworded from `Marseille fan violence leaves 5 in hospital` to `France opens probes into Marseille fan clash` for airtight Criterion #1 compliance.
+  3. **`DATE CHECK` Exclusion #5 (`Macy's parade postponed`):** Verified via Axios / Fast Company / US Magazine that postponement was officially announced **Wed 25 Nov 2026** (moving Thu 26 Nov parade to Sat 28 Nov) — updated `priorDate` from `Thu 26 Nov` to `Wed 25 Nov`.
+  4. *(Clarity polish)* `#9 EAST DARFUR` standfirst punctuated as `Sudan rights group reports Fri: raids over 3-5 days in Darfur and Kordofan.` so the Friday release vs 3–5 day raid window is unambiguous.
+
+### 15.2 Four Clean Edit Passes on `main.ts`
+1. **Pass 1 (`PART 4`):** Removed `CONFIRMED` tier/tag; replaced `hero_storm` with `hero_hormuz`; replaced all 33 `STORIES` with verified Friday-only entries, 6 Friday metrics (`65/130`, `+1.60%`, `+4.2%`, `2.9%`, `44-18`, `14`), 6 UTC stops (`01:00`–`23:00`), 13 zero-overlap pins, and `estimateTokens: ['126M', '$12.9B']` on `A29`; expanded `DATE_GATE_EXCLUSIONS` to 10 entries with multi-token `guardTokens` runtime assertions and structured `DerivedExclusion` return type.
+2. **Pass 2 (`PART 5`):** Deleted `drawHeroStorm` completely; authored bespoke `250 x 144` `drawHeroHormuz` (2-stage dusk sky, Musandam cliffs, Strait of Hormuz mini-map inset with `IRAN`/`OMAN`/`GHAVAM I.` + red pinpoint, burning oil tanker + layered flames + charcoal smoke + water fire reflections, 2nd tanker turning back with curved wake, spiky foreground naval mine clear of `CLAIM`); replaced 6 old small scenes with `scene_tokyo_cpi`, `scene_aflw_final`, `scene_sap_ai`, `scene_rsf_darfur`, `scene_kenya_verdict`, `scene_usaf_cloud`; updated `scene_asia_rally` skyline to Shanghai Oriental Pearl + Seoul N-Tower.
+3. **Pass 3 (`PART 8` & `PART 9`):** Removed `CONFIRMED` from `TIER_COLORS`/`tallyEdition`/footer/`runCli`; updated crimson strapline; wired `hero_wall_st` (Hero #2) and `hero_hormuz` (Hero #3); upgraded `composeDateCheckSection` to `(UTC)` framing + 2 rows x 5 items two-tone ink/bold-crimson exclusions; removed `PowerOutage.us` from footer Sources.
+4. **Pass 4 (Visual Micro-Polish):** Adjusted `OMAN` polygon/label inside the Hormuz mini-map inset so text sits 100% over sand, sharpened naval mine metallic rim & ripples for `300 px` pop, shifted `#5 MELBOURNE` left floodlight tower cleanly right of the badge, and lowered `#8 GLOBAL / 20+` 3rd picket placard cleanly below the badge.
+
+### 15.3 Mechanical Verification & Visual Inspection Proof
+- **Outputs (`../verify/out1/entry.png` vs `out2/entry.png`):** **`BYTE_IDENTICAL=PASS`** (`cmp` exit `0`)
+- **PNG Spec & Size:** `1024 x 1024` RGB8 (`bit=8`, `color=2`), **`461,157` bytes** (`450.3 KiB`, `<= 1,048,576` bytes)
+- **SHA-256:** `bbe88b0181588e14adbb94fdefd27d6f600782788532676323e86c1c2dc64d4e`
+- **Exact Audit Stdout:**
+  ```text
+  sections=6, stories=33, regions=7, subzones=12, scenes=13, beats=10, also_on=20, official=19, reported=10, forecast=1, claim=3, estimates_labelled=2, clipped=0
+  Regions: EUROPE=7, MIDDLE EAST=4, AFRICA=4, ASIA=8, AMERICAS=5, OCEANIA=3, WORLD=2
+  Beats: Politics=6, Economy=5, Tech=3, Diplomacy=5, Conflict=3, Trade=3, Climate=2, Health=1, Culture=4, Disaster=1
+  ```
+- **Forbidden Strings & Glyph Audit:** `0` matches across all forbidden symbols/strings (`TIER_CONFIRMED=0`, `FORBIDDEN_STRINGS=0`), `Thanksgiving storm`/`800,000` appear exclusively inside `DATE_GATE_EXCLUSIONS`, and `0` unsupported glyphs.
+- **Visual QA (`1024 px` + `300 px`):** Confirmed clean separation on all badges/art after Pass 4 (`drawHeroHormuz` mini-map, tanker, smoke, 2nd ship, rim-lit mine, `UNVERIFIED CLAIM`/`CLAIM`; 6 vibrant Friday numbers; all 6 new scenes; 13 zero-overlap pins; crisp 2-row 10-item crimson/ink `DATE CHECK`).
+- **Safety Flags:** None triggered.

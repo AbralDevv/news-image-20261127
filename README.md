@@ -10,38 +10,34 @@
 
 ---
 
-## Revision 4.1 Redesign (Current Entry — Single-Source Catalog + 6-Section Front Page, 33 Stories)
+## Revision 5 Update (Current Entry — 100% Friday-Only Audit, Hormuz Hero #3, 6 Friday Numbers, 10 DATE CHECK Exclusions)
 
-> **Rev-4.1 Update:** Refactored `PART 4` into a single canonical `STORIES` source table with pure derived builders (`deriveHeroTriptych`, `deriveSceneReports`, `deriveAlsoOnStories`, `deriveHeadlineMetrics`, `deriveUtcChronology`, `derivePreFridayExclusions`, `deriveAuditedEstimateTokens`, `assembleEdition`) eliminating parallel duplicated constants, plus deepened vector shading/detail across all 3 hero illustrations and strengthened `300 px` small-scene location badges. **All 33 facts, headlines, numbers, dates, regions, tiers, and `[EST]`/`[CLAIM]` labels are 100% unchanged from Revision 4.**
+> **Rev-5 Upgrade:** Audited every single story and figure against live primary sources to eliminate all pre-Friday leaks (removing the Thu 26 Nov US Thanksgiving storm from Hero #2 and Numbers, plus EU budget summit collapse, DRC Ebola cumulative release, and 5 pre-Friday `ALSO ON` items), promoted **Wall St (`+1.60%`)** to Hero #2 and **Strait of Hormuz (`CLAIM` — Friday Ghavam Island incident)** to Hero #3 with a bespoke `250 x 144 px` vector scene (`drawHeroHormuz` + Hormuz mini-map inset + 2nd tanker turning back + naval mine), rebuilt all 6 `THE DAY IN NUMBERS` figures strictly from Friday data (`5 OFFICIAL + 1 attributed REPORTED`), simplified illustrated-card badges to 3 clean tiers (`OFFICIAL`, `REPORTED`, `CLAIM`), and expanded `DATE CHECK` to **10 named two-tone exclusions** with `(UTC)` framing and runtime multi-token leak guards.
 
-`main.ts` deterministically renders a single `1024 x 1024` RGB8 PNG (`entry.png`, **`459,486` bytes / `448.7 KiB`**) redesigned from the ground up around a high-contrast, 300px-legible **6-section editorial broadsheet** summing up **Friday, 27 November 2026** across **33 stories, 7 bold regions (12 internal sub-zones), 10 thematic beats, and 13 bespoke vector scenes**.
+`main.ts` deterministically renders a single `1024 x 1024` RGB8 PNG (`entry.png`, **`461,157` bytes / `450.3 KiB`**) as a high-contrast, `300 px`-legible **6-section editorial broadsheet** summing up **Friday, 27 November 2026** across **33 verified Friday stories, 7 bold regions (12 internal sub-zones), 10 thematic beats, and 13 bespoke vector scenes**.
 
-### What Changed vs. Revision 3
-- **Giant Dominant Masthead:** Replaced Rev-3's thin nameplate/ribbon with a full-bleed dark navy top bar (`THE WORLD IN ONE DAY` | `33 STORIES • 7 REGIONS • ALL FROM THIS ONE DAY`), giant `59 px` bold navy serif **`Friday 27 November 2026`** spanning ~85% canvas width, crimson bold 3-story strapline, 7 saturated region pills (`EUROPE 7`..`WORLD 2`), and a sleek navy `UTC` chronology strip.
-- **Hard-News Vivid Heroes (`250 x 144 px` each):** Replaced Rev-3's forecast/text-box heroes (Black Friday, St. Petersburg radar, UN shield) with 3 fully illustrated hard-news scenes: (1) Wellington Beehive Parliament + 130-seat Hemicycle (`65/130`, `66 NEEDED`), (2) US East Thanksgiving Storm lightning + snapped power pylon + blacked-out skyline (`800,000` without power), and (3) NYSE neoclassical facade + draped US flag + emerald rally chart (`S&P 500 +1.60%`). Black Friday `126M [EST]` is demoted to Scene `#13` (`FORECAST` + `[EST]`).
-- **Full-Height Dark Navy Numbers Column:** Replaced Rev-3's cramped horizontal 6-tile strip with a bold `204 x 264 px` navy sidebar showcasing 6 hard-news figures (`800,000`, `65/130`, `+1.60%`, `+4.2%`, `12,021`, `16`) with zero forecasts and self-contained captions.
-- **5.6x Larger Panoramic Small Scenes (`188 x 52 px`):** Cut cluttered Rev-3 lower boxes (Markets, Weather & Energy, Global Snapshot, Wire Briefs, Stories by Region, Coverage by Beat, Epistemic Audit) to give 10 illustrated scenes (`#4–#13`) wide panoramic vector artwork in a clean `2 x 5` grid, paired below with a framed 2-column `ALSO ON` digest (`#14–#33`), a `292 x 152 px` equirectangular world map with **13 zero-overlap numbered pins**, a crimson-framed `DATE CHECK` box with **5 named pre-Friday exclusions**, and a 3-line editorial footer.
-- **Zero Contradictions:** Unified **`33 STORIES • 7 REGIONS`** programmatically across top bar, 7 region pills, and footer (`7+4+4+7+6+3+2 = 33`), and purged Rev-3's morning `~660K` storm estimate so only end-of-day `800,000 [REPORTED]` appears.
-
-### Coordinator-Approved Deviations & Pipeline Note
-- **Typography & API Deviations:** `FitBoxOptions` intentionally has no `italic` field (PART 1–3 kept untouched); the strapline renders in **crimson bold**. The masthead date uses `c.checked` (`size: 59`, `scaleX: 1.05`, `serif: true`) so curved ascenders/descenders are never clipped by `fitBoxText`'s tight box clip while keeping PART 1–3 verbatim. `drawSmallScene` takes `(surf, kind, x, y, w, h, accent, onCheck?)` for `188 x 52 px` panels. All copy uses strictly ASCII-safe `FONT_GLYPHS` characters.
-- **Pipeline Note (DeepSeek Fallback):** DeepSeek completed the Rev-4 palette and 33-story catalog (`DS1–DS3`, with `HEADLINE_METRICS` captions synced to `BLUEPRINT-REV4.md` §3 during assembly), then failed 6 consecutive attempts on art + compositor chunks (MillionSeek HTTP 503/502 and 120s timeouts across parallel, sequential, and slim prompts; Sandbase returned empty content after exhausting reasoning budget). Per coordinator instruction, Antigravity Neon authored `PART 5` (3 heroes + 10 panoramic scenes) and `PART 8/9` (6-section compositor + deterministic audit) and completed visual/mechanical finishing.
+### What Changed vs. Revision 4.1
+- **Criterion #1 Date Integrity (Zero Pre-Friday Leaks):** Purged the Thursday 26 Nov Thanksgiving storm (`drawHeroStorm`, `800,000`, `PowerOutage.us`), EU budget summit collapse, DRC Ebola cumulative release (`12,021` / `5,904`), Gaza Rimal overlap, and 6 other pre-Friday or straddling `ALSO ON` entries. Expanded `DATE CHECK` from 5 to **10 named pre-Friday exclusions** rendered in 2 crisp rows x 5 items with bold crimson dates and `(UTC)` framing, enforced at runtime by `guardTokens`.
+- **Upgraded Hard-News Hero Triptych (`250 x 144 px` each):** (1) **Wellington** NZ coalition `65/130` (`66 NEEDED`, `OFFICIAL`), (2) **New York** Wall St rally `S&P +1.60%` (`OFFICIAL`, promoted from Hero #3), and (3) **Strait of Hormuz** IRGC Navy Friday claim north of Ghavam Island (`UNVERIFIED CLAIM`, `CLAIM`, promoted from Scene #4 with new `drawHeroHormuz` artwork + Strait mini-map inset).
+- **100% Friday `THE DAY IN NUMBERS` Column (`204 x 264 px`):** Replaced Thursday/cumulative/standing figures (`800,000`, `12,021`, `16`) with 6 Friday-specific figures linked 1-to-1 to the front-page heroes and scenes: **`65/130`** (NZ seats), **`+1.60%`** (S&P 500 close), **`+4.2%`** (China CSI 300; Kospi `+4.3%`), **`2.9%`** (Tokyo core CPI YoY), **`44-18`** (North Melbourne AFLW three-peat), and **`14`** (RSF raids toll, rights group Fri).
+- **10 Panoramic Illustrated Hard-News Scenes (`188 x 52 px`, `2 x 5` Grid):** Moved the sole `FORECAST` item (Black Friday `126M [EST]; $12.9B online [EST]`) to `ALSO ON #29` so all 13 illustrated panels cover hard news across all 7 regions, adding 6 new bespoke scenes (`Tokyo CPI 2.9%`, `Melbourne AFLW 44-18`, `Walldorf SAP 10K+ AI review`, `East Darfur RSF raids`, `Mombasa Paul Mackenzie guilty`, `US Air Force Cloud One breach`) and polishing `Shanghai/Seoul Asia rally` to show Oriental Pearl + N-Tower.
+- **Cleaner 3-Badge Art Grammar:** Removed the redundant `CONFIRMED` tier so illustrated panels use only 3 crisp badges (`OFFICIAL`, `REPORTED`, `CLAIM`), matching top-leaderboard clarity while keeping `FORECAST` + `[EST]` strictly on `#29`.
 
 ---
 
-## Programmatic Counts & Verification (Revision 4.1)
+## Programmatic Counts & Verification (Revision 5)
 
 - **Dimensions & Format:** `1024 x 1024` RGB8 PNG (`bit_depth=8`, `color_type=2`)
-- **Size:** **`459,486` bytes** (`448.7 KiB`, strictly `<= 1,048,576` bytes)
-- **SHA-256 (2x byte-identical, `cmp` exit `0`):** `eafea6e9234e150f730093de4335156c98cca91031936acc83350e19e54b95e2`
+- **Size:** **`461,157` bytes** (`450.3 KiB`, strictly `<= 1,048,576` bytes)
+- **SHA-256 (2x byte-identical, `cmp` exit `0`):** `bbe88b0181588e14adbb94fdefd27d6f600782788532676323e86c1c2dc64d4e`
 - **Stdout Audit Line:**
   ```text
-  sections=6, stories=33, regions=7, subzones=12, scenes=13, beats=10, also_on=20, official=14, confirmed=8, reported=7, forecast=1, claim=3, estimates_labelled=4, clipped=0
+  sections=6, stories=33, regions=7, subzones=12, scenes=13, beats=10, also_on=20, official=19, reported=10, forecast=1, claim=3, estimates_labelled=2, clipped=0
   ```
-- **Region Pills (7, sum = 33):** `EUROPE=7`, `MIDDLE EAST=4`, `AFRICA=4`, `ASIA=7`, `AMERICAS=6`, `OCEANIA=3`, `WORLD=2`
-- **Beats (10, sum = 33):** `Politics=5`, `Economy=5`, `Conflict=4`, `Diplomacy=4`, `Health=3`, `Tech=3`, `Trade=3`, `Climate=2`, `Culture=2`, `Disaster=2`
-- **Audited `[EST]` Tokens (4/4 labelled):** `126M`, `$12.9B`, `+9.2%` (`#13`), `$12B-$15B` (`#27`)
-- **Visual QA (`1024 px` + `300 px`):** Verified across Revision 4 + Revision 4.1 render passes — deepened Beehive facade ribs & hemicycle sector shading, storm anvil/rain/pylon cross-arms, NYSE pediment relief/flag folds/chart grid, stronger `14.8 px` small-scene location capsules, and clean badge-to-art separation (`#8`, `#12`, `#13`). Zero text overlaps, zero missing glyphs, zero pin collisions on map (`1–13`), and clean `300 x 300 px` legibility.
+- **Region Pills (7, sum = 33):** `EUROPE=7`, `MIDDLE EAST=4`, `AFRICA=4`, `ASIA=8`, `AMERICAS=5`, `OCEANIA=3`, `WORLD=2`
+- **Beats (10, sum = 33):** `Politics=6`, `Economy=5`, `Diplomacy=5`, `Culture=4`, `Conflict=3`, `Tech=3`, `Trade=3`, `Climate=2`, `Health=1`, `Disaster=1`
+- **Audited `[EST]` Tokens (2/2 labelled):** `126M`, `$12.9B` (`#29` Black Friday)
+- **Visual QA (`1024 px` + `300 px`):** Verified across dual render + micro-polish pass (`OMAN` inset land placement, naval mine rim contrast, `#5 MELBOURNE` floodlight clearance, `#8 GLOBAL / 20+` placard clearance). Zero text clipping (`clipped=0`), zero unsupported glyphs, zero forbidden strings, zero map-pin collisions (`1–13`), sharp `300 x 300 px` legibility.
 
 ---
 
@@ -52,55 +48,60 @@
 | # | Location | Region (`Sub-Zone`) | Beat | Tier | Headline | Source |
 |---:|---|---|---|---|---|---|
 | **1** | WELLINGTON | `OCEANIA` (`OCEANIA`) | Politics | `OFFICIAL` | NZ coalition falls one seat short in final count | Electoral Commission • ABC • Reuters |
-| **2** | US EAST | `AMERICAS` (`N. AMER`) | Disaster | `REPORTED` | Thanksgiving storm cuts power to 800,000 | PowerOutage.us • Reuters • WaPo |
-| **3** | NEW YORK | `AMERICAS` (`N. AMER`) | Economy | `OFFICIAL` | Wall St rally caps best week in 19 months | NYSE close • CNBC • Quartz |
+| **2** | NEW YORK | `AMERICAS` (`N. AMER`) | Economy | `OFFICIAL` | Wall St rally caps best week in 19 months | NYSE close • CNBC • Morningstar |
+| **3** | STRAIT OF HORMUZ | `MIDDLE EAST` (`M. EAST`) | Conflict | `CLAIM` | Iran claims tanker hit mine in Hormuz | IRGC/Fars • Anadolu Agency • AP |
 
 ### Section 3 — 10 Illustrated Panoramic Scenes (`#4–#13`, `188 x 52 px` Art)
 
 | # | Location | Region (`Sub-Zone`) | Beat | Tier | Headline | Source |
 |---:|---|---|---|---|---|---|
-| **4** | HORMUZ | `MIDDLE EAST` (`M. EAST`) | Conflict | `CLAIM` | Iran claims tanker hit mine in Hormuz | IRGC • AP • The Hill |
-| **5** | GAZA CITY | `MIDDLE EAST` (`M. EAST`) | Conflict | `REPORTED` | Israeli strike hits Gaza Rimal building | AA • MEE (27 Nov) |
-| **6** | TOKYO/SHANGHAI | `ASIA` (`E. ASIA`) | Economy | `OFFICIAL` | Asia surges: Kospi +4.3%, CSI 300 +4.2% | AP • Reuters • Bloomberg |
-| **7** | BRUSSELS | `EUROPE` (`W. EUR`) | Politics | `OFFICIAL` | EU summit ends with no budget deal | EU Council • AP • Reuters |
-| **8** | GERMANY/EU | `EUROPE` (`W. EUR`) | Trade | `CONFIRMED` | Amazon strikes hit 20+ nations, 11 German sites | UNI Global • ver.di • AA |
-| **9** | DR CONGO | `AFRICA` (`S.S. AFR`) | Health | `OFFICIAL` | DR Congo Ebola hits 12,021 cases (cumul.) | DRC Health Min. • NPR • CBC |
-| **10** | GENEVA/UN | `WORLD` (`GLOBAL`) | Health | `OFFICIAL` | UN warns 16 acute hunger zones worsen | UN FAO/WFP • Reuters |
+| **4** | TOKYO | `ASIA` (`E. ASIA`) | Economy | `OFFICIAL` | Tokyo core inflation hits 2.9%; Nikkei +2.11% | Japan MIC • Reuters |
+| **5** | MELBOURNE | `OCEANIA` (`OCEANIA`) | Culture | `OFFICIAL` | North Melbourne seals historic AFLW three-peat | AFL.com.au • Guardian |
+| **6** | SHANGHAI/SEOUL | `ASIA` (`E. ASIA`) | Economy | `OFFICIAL` | Asia surges: Kospi +4.3%, CSI 300 +4.2% | KRX • CSI • Reuters |
+| **7** | WALLDORF | `EUROPE` (`W. EUR`) | Tech | `REPORTED` | SAP weighs 10,000+ job cuts in AI overhaul | Bloomberg • Dow Jones |
+| **8** | GLOBAL / 20+ | `WORLD` (`GLOBAL`) | Trade | `REPORTED` | Amazon strikes hit 20+ nations, 11 German sites | UNI Global • ver.di • AA |
+| **9** | EAST DARFUR | `AFRICA` (`N. AFR`) | Conflict | `REPORTED` | RSF raids kill at least 14, monitors say | Sudan Rights Obs. • AA |
+| **10** | MOMBASA | `AFRICA` (`S.S. AFR`) | Politics | `OFFICIAL` | Kenya cult leader guilty in 123 starvations | Kenya Courts • Al Jazeera |
 | **11** | LUSAIL, QATAR | `MIDDLE EAST` (`M. EAST`) | Culture | `OFFICIAL` | F1 Qatar GP: Antonelli fastest in FP1 | Formula 1 • Sky Sports |
-| **12** | KYIV | `EUROPE` (`E. EUR`) | Diplomacy | `CONFIRMED` | Zelenskyy slams Trump Putin 'friend' jibe | BBC • AP (27 Nov) |
-| **13** | UNITED STATES | `AMERICAS` (`N. AMER`) | Economy | `FORECAST` | Black Friday: 126M shoppers expected [EST] | NRF • Adobe [EST] |
+| **12** | KYIV | `EUROPE` (`E. EUR`) | Diplomacy | `REPORTED` | Zelenskyy blasts Trump Putin 'friend' remark | BBC • Guardian (27 Nov) |
+| **13** | US AIR FORCE | `AMERICAS` (`N. AMER`) | Tech | `REPORTED` | Hackers breach US Air Force 'Cloud One' | Reuters Exclusive • Guardian |
 
 ### Section 4 — 20 `ALSO ON FRIDAY 27 NOVEMBER` Stories (`#14–#33`)
 
 | # | Region (`Sub-Zone`) | Beat | Tier | One-Line Report | Source |
 |---:|---|---|---|---|---|
-| **14** | `EUROPE` (`W. EUR`) | Economy | `OFFICIAL` | France Q3 GDP cut to -0.2%; recession confirmed | INSEE, Guardian |
-| **15** | `EUROPE` (`W. EUR`) | Politics | `CONFIRMED` | Sanchez defies polls in final Spain rallies | Reuters |
-| **16** | `EUROPE` (`W. EUR`) | Climate | `OFFICIAL` | Dutch seize 26 rare turtles at Schiphol airport | Reuters, NVWA |
-| **17** | `EUROPE` (`E. EUR`) | Conflict | `CONFIRMED` | NATO scrambles jets; Latvia fires anti-drone | AA, ERR |
-| **18** | `MIDDLE EAST` (`M. EAST`) | Conflict | `CLAIM` | Coalition downs Houthi drone; 11 dead [CLAIM] | AP, Coalition |
-| **19** | `AFRICA` (`N. AFR`) | Health | `OFFICIAL` | UN: Sudan famine rising; half of shelters shut | UN, Al-Monitor |
-| **20** | `AFRICA` (`N. AFR`) | Diplomacy | `OFFICIAL` | AU backs Ethiopia Sudan talks; Khartoum balks | Sudan Tribune, AU |
-| **21** | `AFRICA` (`S.S. AFR`) | Trade | `OFFICIAL` | Coca-Cola HBC seals Africa bottler takeover | BusinessWire, Reuters |
-| **22** | `ASIA` (`E. ASIA`) | Diplomacy | `CONFIRMED` | North Korea shuts Swiss office, expels envoy | AP, WaPo |
-| **23** | `ASIA` (`E. ASIA`) | Tech | `REPORTED` | Restricted Nvidia Blackwell racks in Shanghai | Bloomberg |
-| **24** | `ASIA` (`SE ASIA`) | Trade | `CONFIRMED` | ASEAN, CPTPP & EU wrap Hanoi tariff talks | VietnamPlus, Reuters |
-| **25** | `ASIA` (`SE ASIA`) | Climate | `OFFICIAL` | Thailand pins Myanmar mines for river arsenic | Reuters, The Hindu |
-| **26** | `ASIA` (`S. ASIA`) | Politics | `CONFIRMED` | Bangladesh warns Hasina faces arrest Dec 16 | Al Jazeera, Guardian |
-| **27** | `ASIA` (`S. ASIA`) | Economy | `REPORTED` | PhonePe restarts $12B-$15B [EST] IPO bid | Reuters, Fin. Express |
-| **28** | `AMERICAS` (`N. AMER`) | Tech | `REPORTED` | Hackers breach US Air Force 'Cloud One' | Reuters Exclusive |
-| **29** | `AMERICAS` (`LATAM`) | Diplomacy | `REPORTED` | Reuters: US pressed Venezuela, Iraq to quit OPEC | Reuters Exclusive |
-| **30** | `AMERICAS` (`LATAM`) | Politics | `CLAIM` | Costa Rica bars UN envoy Albanese [CLAIM] | Al-Monitor, AA |
-| **31** | `OCEANIA` (`OCEANIA`) | Culture | `CONFIRMED` | Overton 5-12 bowls Australia out for 108 | Sky Sports, Guardian |
-| **32** | `OCEANIA` (`OCEANIA`) | Disaster | `OFFICIAL` | BoM warns extreme heatwave risk in W. Australia | BoM Australia |
-| **33** | `WORLD` (`GLOBAL`) | Tech | `REPORTED` | Microsoft: Storm-0940 uses ARTEX AI attack agents | Microsoft Threat Intel |
+| **14** | `EUROPE` (`W. EUR`) | Economy | `OFFICIAL` | France Q3 GDP cut to -0.2%; recession confirmed | INSEE |
+| **15** | `EUROPE` (`W. EUR`) | Politics | `REPORTED` | Spain campaign ends Fri; Sanchez defies polls | Reuters, Guardian |
+| **16** | `EUROPE` (`W. EUR`) | Culture | `REPORTED` | France opens probes into Marseille fan clash | AFP, France 24 |
+| **17** | `EUROPE` (`W. EUR`) | Climate | `OFFICIAL` | Dutch reveal seizure of 26 rare Schiphol turtles | NVWA, Reuters |
+| **18** | `EUROPE` (`E. EUR`) | Politics | `REPORTED` | Belgrade students pick chemist Saicic for vote | PBS, Anadolu |
+| **19** | `MIDDLE EAST` (`M. EAST`) | Conflict | `CLAIM` | Yemen Al-Turba strike kills 11, Houthis claim | AP, New Arab |
+| **20** | `MIDDLE EAST` (`M. EAST`) | Diplomacy | `OFFICIAL` | Turkey summons Georgia envoy on Batumi clash | Al-Monitor, Hurriyet |
+| **21** | `AFRICA` (`S.S. AFR`) | Trade | `OFFICIAL` | Coca-Cola HBC seals $2.6B Africa bottler deal | BusinessWire, Reuters |
+| **22** | `AFRICA` (`N. AFR`) | Disaster | `CLAIM` | Pakistan probes unverified Libya boat capsizing | Tribune, Arab News |
+| **23** | `ASIA` (`E. ASIA`) | Diplomacy | `OFFICIAL` | Seoul returns six North Koreans found adrift | Yonhap, Japan Times |
+| **24** | `ASIA` (`E. ASIA`) | Tech | `REPORTED` | Restricted Nvidia Blackwell racks in Shanghai | Bloomberg |
+| **25** | `ASIA` (`SE ASIA`) | Trade | `OFFICIAL` | ASEAN, CPTPP & EU wrap Hanoi tariff talks | VietnamPlus, AsiaOne |
+| **26** | `ASIA` (`SE ASIA`) | Climate | `OFFICIAL` | Thailand to give Myanmar river arsenic proof | Reuters, Mining.com |
+| **27** | `ASIA` (`S. ASIA`) | Politics | `OFFICIAL` | India top court orders Madurai hill lamp lit | The Hindu, India Today |
+| **28** | `ASIA` (`S. ASIA`) | Diplomacy | `OFFICIAL` | Islamabad hosts Makkah defence-pact talks | MFA Turkey, The Hindu |
+| **29** | `AMERICAS` (`N. AMER`) | Economy | `FORECAST` | Black Friday: 126M [EST]; $12.9B online [EST] | NRF, Adobe [EST] |
+| **30** | `AMERICAS` (`LATAM`) | Diplomacy | `REPORTED` | Reuters: US pressed Venezuela, Iraq on OPEC | Reuters Exclusive |
+| **31** | `AMERICAS` (`LATAM`) | Politics | `OFFICIAL` | Brazil top court keeps ex-BRB chief detained | Poder360, Band |
+| **32** | `OCEANIA` (`OCEANIA`) | Culture | `OFFICIAL` | Overton 5-12 bowls Australia out for 108 | Sky Sports |
+| **33** | `WORLD` (`GLOBAL`) | Health | `OFFICIAL` | UN FAO/WFP warns hunger deepening into 2027 | UN FAO/WFP, Reuters |
 
-### Section 5 — `DATE CHECK` Named Pre-Friday Exclusions (Zero Shown as 27 Nov News)
-- `Kuwait strike, 2 killed (Thu 26 Nov)`
+### Section 5 — `DATE CHECK` Named Pre-Friday Exclusions (10 Items, Zero Shown as 27 Nov News)
+- `US Thanksgiving storm outages (Thu 26 Nov)`
+- `Kuwait drone strike, 2 Italians killed (Thu 26 Nov)`
+- `EU budget summit collapses (Thu 26 Nov)`
+- `Depardieu sent to trial (Thu 26 Nov)`
+- `Macy's parade postponed (Wed 25 Nov)`
 - `Gaza strikes, 10 killed (Thu 26 Nov)`
-- `Macy's parade postponed (Thu 26 Nov)`
+- `DRC Ebola toll update (Thu 26 Nov)`
+- `Guinea-Bissau vote moved to 2028 (Thu 26 Nov)`
 - `Bangchak refinery blast (Thu 26 Nov)`
-- `Savasleyka airbase strike (Tue 25 Nov)`
+- `Cairo tanker fire, 31 dead (Wed 25 Nov)`
 
 ---
 
